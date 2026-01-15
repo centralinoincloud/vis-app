@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-video-codecs"
+description = "Enables the set_video_codecs command without any pre-configured scope."
+commands.allow = ["set_video_codecs"]
+
+[[permission]]
+identifier = "deny-set-video-codecs"
+description = "Denies the set_video_codecs command without any pre-configured scope."
+commands.deny = ["set_video_codecs"]

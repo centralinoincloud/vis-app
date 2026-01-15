@@ -1,0 +1,6 @@
+{
+  "build": {
+    "beforeDevCommand": "cross-replace npm run start -- --host $TAURI_DEV_HOST --port 1421",
+    "devUrl": "http://localhost:1421"
+  }
+}

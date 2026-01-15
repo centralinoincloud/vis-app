@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-receive-video-frames"
+description = "Enables the receive_video_frames command without any pre-configured scope."
+commands.allow = ["receive_video_frames"]
+
+[[permission]]
+identifier = "deny-receive-video-frames"
+description = "Denies the receive_video_frames command without any pre-configured scope."
+commands.deny = ["receive_video_frames"]

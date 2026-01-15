@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/b.andrea/dev/vis-app/src-tauri/gen/android/app/src/main/java/it/duemilanet/visx/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

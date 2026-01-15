@@ -1,0 +1,54 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop",
+  "windows": ["*"],
+  "platforms": ["linux", "macOS", "windows"],
+  "permissions": [
+    "core:default",
+    "store:default",
+    "os:default",
+    "dialog:default",
+    "fs:default",
+    "deep-link:default",
+    "process:default",
+    "cli:default",
+    "positioner:default",
+    "linphone:default",
+    "os:allow-hostname",
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-minimize",
+    "core:window:allow-unminimize",
+    "core:window:allow-set-focus",
+    "core:window:allow-set-position",
+    "core:window:allow-set-size",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:webview:allow-create-webview-window",
+    "core:app:allow-default-window-icon",
+    "opener:allow-default-urls",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "get-installed-package-info",
+          "cmd": "powershell",
+          "args": [
+            "-command",
+            "Get-AppxPackage 2000Net.VISX | ConvertTo-Json"
+          ],
+          "sidecar": false
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "ms-windows-store:*"
+        }
+      ]
+    }
+  ]
+}

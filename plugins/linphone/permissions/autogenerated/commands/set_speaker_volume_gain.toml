@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-speaker-volume-gain"
+description = "Enables the set_speaker_volume_gain command without any pre-configured scope."
+commands.allow = ["set_speaker_volume_gain"]
+
+[[permission]]
+identifier = "deny-set-speaker-volume-gain"
+description = "Denies the set_speaker_volume_gain command without any pre-configured scope."
+commands.deny = ["set_speaker_volume_gain"]

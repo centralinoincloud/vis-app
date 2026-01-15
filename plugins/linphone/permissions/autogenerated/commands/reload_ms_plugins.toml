@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-reload-ms-plugins"
+description = "Enables the reload_ms_plugins command without any pre-configured scope."
+commands.allow = ["reload_ms_plugins"]
+
+[[permission]]
+identifier = "deny-reload-ms-plugins"
+description = "Denies the reload_ms_plugins command without any pre-configured scope."
+commands.deny = ["reload_ms_plugins"]

@@ -1,0 +1,385 @@
+{
+  "plugin_permissions": {
+    "firebase": {
+      "postNotification": {
+        "title": "Notifiche",
+        "message": "Abilita le notifiche per ricevere le telefonate"
+      }
+    }
+  },
+  "auth": {
+    "login": "Accedi",
+    "forgot_password": "Password dimenticata",
+    "logout": "Esci",
+    "logout_confirm": "Sei sicuro di voler uscire?",
+    "reset_password": "Reimposta password",
+    "reset_password_help": "Se l'indirizzo email inserito è presente sui nostri sistemi, riceverai una mail con il link di reset della tua password.",
+    "change_password": "Cambia password",
+    "password_changed": "Password cambiata",
+    "current_password": "Password attuale",
+    "new_password": "Nuova password",
+    "new_password_confirm": "Conferma nuova password",
+    "password_reset_success": "Richiesta inviata. Segui le istruzioni contenute nella mail per reimpostare la tua password",
+    "password_changed_success": "Password reimpostata correttamente",
+    "password_requirements": "Inserisci una password di lunghezza compresa tra 8 e 15 caratteri e che contenga almeno un numero, una lettera minuscola, una lettera maiuscola e uno dei seguenti caratteri speciali: @#$!%*?&^-_",
+    "password_mismatch": "Le password inserite non combaciano.",
+    "2fa_enabled_success": "Autenticazione a 2 fattori abilitata",
+    "enable_2fa_short": "Abilita 2FA",
+    "disable_2fa_short": "Disabilita 2FA",
+    "enable_2fa_help": "Inquadra il codice QR con la tua app Authenticator, poi inserisci il codice generato nel campo di seguito e fai click su \"Abilita 2FA\". Se non puoi utilizzare la fotocamera, inserisci manualmente il codice qui sotto nella tua app.",
+    "check_2fa_otp_help": "Inserisci il codice generato dalla tua app Authenticator",
+    "check_2fa_backup_code_help": "Inserisci un codice di backup",
+    "remember_me": "Rimani connesso",
+    "use_otp": "Utilizza OTP",
+    "use_backup_code": "Utilizza codice di backup",
+    "2fa": "Autenticazione a 2 fattori",
+    "enable_2fa": "Abilita autenticazione a 2 fattori",
+    "disable_2fa": "Disabilita autenticazione a 2 fattori",
+    "disable_2fa_confirm": "Sei sicuro di voler disabilitare l'autenticazione a 2 fattori? Dovrai ripetere la procedura di attivazione sulla tua app Authenticator per attivarla nuovamente.",
+    "password": "Password",
+    "backup_codes": "Codici di backup",
+    "backup_codes_help": "I codici di backup servono per poter accedere a VIS quando la tua app Authenticator non è disponibile. Assicurati di custodirli in un luogo sicuro. Ogni codice è valido per un unico utilizzo.",
+    "regenerate_backup_codes": "Rigenera codici di backup",
+    "regenerate_backup_codes_confirm": "Sei sicuro di voler rigenerare i codici di backup? Verranno invalidati tutti i codici generati in precedenza.",
+    "download_backup_codes": "Scarica codici di backup"
+  },
+  "feedback": {
+    "feedback": "Feedback",
+    "subject": "Oggetto",
+    "message": "Messaggio",
+    "rating": "Valutazione",
+    "submit": "Invia",
+    "thanks": "Grazie per il tuo feedback!"
+  },
+  "presence": {
+    "set_status": "Imposta stato",
+    "statuses": {
+      "unknown": "Sconosciuto",
+      "busy": "Occupato",
+      "available": "Disponibile",
+      "unavailable": "Non disponibile",
+      "away": "Assente",
+      "donotdisturb": "Non disturbare"
+    }
+  },
+  "phone": {
+    "phone": "Telefono",
+    "phone_line": "Linea",
+    "search_or_call": "Cerca o chiama",
+    "type_number": "Digita numero",
+    "manage_phones": "Gestisci telefoni",
+    "do_ring": "Squilla",
+    "register": "Registra",
+    "unregister": "Deregistra",
+    "no_vis_phone": "Nessun telefono VIS X phone disponibile",
+    "no_vis_phone_warning": "Non esistono telefoni VIS X assegnati al tuo utente. Contatta l'amministratore del tuo tenant.",
+    "select_vis_phone": "Seleziona telefono VIS X",
+    "select_vis_phone_help": "Tutti i tuoi telefoni VIS X sono già assegnati ad altri dispositivi. Selezionane uno qui sotto per riassegnarlo a questo dispositivo."
+  },
+  "call": {
+    "answer": "Rispondi",
+    "answer_video": "Rispondi (con video)",
+    "reject": "Rifiuta",
+    "drop": "Termina",
+    "enable_video": "Abilita video",
+    "disable_video": "Disabilita video",
+    "mute": "Disattiva microfono",
+    "unmute": "Riattiva microfono",
+    "hold": "Attesa",
+    "unhold": "Riprendi",
+    "transfer": "Trasferisci",
+    "transfer_call": "Trasferisci chiamata",
+    "search_or_type_number": "Cerca o digita numero",
+    "incoming_call": "Chiamata in arrivo",
+    "no_calls": "Nessuna chiamata in corso",
+    "no_call_available": "Nessuna chiamata disponibile",
+    "no_active_call": "Nessuna chiamata attiva",
+    "ongoing_call": "Chiamata in corso",
+    "ongoing_calls": "Chiamate in corso",
+    "unknown_number": "Numero sconosciuto",
+    "pickup": "Pickup",
+    "keypad": "Tastierino",
+    "busy": "Occupato",
+    "number_unassigned": "Numero inesistente",
+    "outcomes": {
+      "terminated": "Terminata",
+      "rejected": "Rifiutata",
+      "busy": "Occupato",
+      "unassigned": "Numero errato",
+      "missed": "Persa",
+      "not_answered": "Non risposta",
+      "transferred": "Trasferita"
+    },
+    "type": {
+      "outgoing": "In uscita",
+      "incoming": "In entrata"
+    },
+    "lost_call": "Chiamata persa",
+    "lost_calls": "Chiamate perse",
+    "call_back": "Richiama",
+    "anonymous": "Chiamata anonima",
+    "anonymous_enabled": "Chiamata anonima attiva",
+    "microphone_volume": "Volume microfono",
+    "speaker_volume": "Volume altoparlante"
+  },
+  "update": {
+    "update_available": "Aggiornamento disponibile",
+    "update_confirm": "Vuoi aggiornare ora VIS X? L'applicazione verrà chiusa."
+  },
+  "settings": {
+    "settings": "Impostazioni",
+    "preferences": "Preferenze",
+    "notifications": "Notifiche",
+    "calls": "Chiamate",
+    "microphone": "Microfono",
+    "speaker": "Altoparlante",
+    "darkmode": "Modalità scura",
+    "language": "Lingua",
+    "camera": "Videocamera",
+    "ringtone": "Suoneria",
+    "chat": "Chat",
+    "lost_calls": "Chiamate perse",
+    "call_pickup": "Call pickup",
+    "volume": "Volume",
+    "device": "Dispositivo",
+    "floating_window": "Finestra ancorata",
+    "floating_window_anchor": "Posizione finestra ancorata",
+    "advanced": "Avanzate",
+    "enable_ipv6": "Abilita IPv6",
+    "override_sip_server": "Override server SIP",
+    "codecs": {
+      "codecs": "Codec",
+      "type": "Tipologia",
+      "name": "Nome",
+      "channels": "Canali",
+      "clock_rate": "Clock rate",
+      "enabled": "Abilitato"
+    },
+    "download_openh264_codec": "Download codec OpenH264",
+    "download_openh264_codec_license_disclaimer": "Il codec video OpenH264 è fornito da Cisco Systems, Inc. Devi accettare il contratto di licenza per poterlo utilizzare nelle chiamate.",
+    "download_openh264_codec_accept": "Accetta e scarica",
+    "reset_codecs": "Reimposta codec",
+    "info": "Informazioni"
+  },
+  "window_anchor": {
+    "top": "In alto",
+    "left": "A sinistra",
+    "right": "A destra",
+    "bottom": "In basso"
+  },
+  "lines": {
+    "lines": "Interni",
+    "line": "Interno",
+    "my_lines": "I miei interni",
+    "no_line_available": "Nessun interno presente",
+    "no_answer_timeout_seconds": "Timeout nessuna risposta (secondi)",
+    "forwards": "Inoltri",
+    "forward_to": "Inoltra a",
+    "forward_all": "Inoltra tutte",
+    "forward_busy_internal": "Inoltra interne (occupato)",
+    "forward_busy_external": "Inoltra esterne (occupato)",
+    "forward_no_answer_internal": "Inoltra interne (nessuna risposta)",
+    "forward_no_answer_external": "Inoltra esterne (nessuna risposta)",
+    "forward_not_registered_internal": "Inoltra interne (non registrato)",
+    "forward_not_registered_external": "Inoltra esterne (non registrato)"
+  },
+  "departments": {
+    "departments": "Reparti",
+    "department": "Reparto"
+  },
+  "speed_dials": {
+    "speed_dials": "Chiamate abbreviate"
+  },
+  "extensions": {
+    "extensions": "Interni",
+    "all_extensions": "Tutti gli interni"
+  },
+  "users": {
+    "users": "Utenti",
+    "user_profile": "Profilo utente",
+    "profile": "Profilo",
+    "my_profile": "Il mio profilo",
+    "security": "Sicurezza",
+    "username": "Nome utente",
+    "first_name": "Nome",
+    "last_name": "Cognome"
+  },
+  "chat": {
+    "chat": "Chat",
+    "chats": "Chat",
+    "select_or_start_chat": "Seleziona o avvia una chat",
+    "no_messages": "Nessun messaggio",
+    "new_chat": "Nuova chat",
+    "new_group": "Nuovo gruppo",
+    "search_contact": "Cerca contatto",
+    "send": "Invia",
+    "message": "Messaggio",
+    "select_user": "Seleziona utente",
+    "manage_users": "Gestisci utenti",
+    "roles": {
+      "admin": "Amministratore",
+      "user": "Membro"
+    },
+    "name": "Nome chat",
+    "you": "Tu",
+    "delete_chat": "Elimina chat",
+    "delete_chat_confirm": "Sei sicuro di voler eliminare questa chat?",
+    "delete_message": "Elimina messaggio",
+    "delete_message_confirm": "Sei sicuro di voler eliminare questo messaggio?"
+  },
+  "user": {
+    "invalid_login": "Credenziali errate",
+    "pwd_equal_previous": "Non è possibile impostare una password uguale o simile a quelle inserite in precedenza",
+    "pwd_equal_history": "Non è possibile impostare una password uguale o simile a quelle inserite in precedenza",
+    "invalid_code": "Codice non valido",
+    "current_pwd_invalid": "Password non valida"
+  },
+  "contacts": {
+    "address_book": "Rubrica"
+  },
+  "remote_destinations": {
+    "remote_destinations": "Single number reach",
+    "no_remote_destination_available": "Nessun single number reach presente"
+  },
+  "ivr_flows": {
+    "ivr_flows": "Risponditori",
+    "no_ivr_flow_available": "Nessun risponditore disponibile",
+    "ivr_flow_disabled": "Risponditore disabilitato",
+    "script_node_start": "Inizio",
+    "script_node_end": "Fine",
+    "plan_script_node": "Pianifica"
+  },
+  "calls": {
+    "pickup": "Pickup"
+  },
+  "theme": {
+    "light_mode": "Modalità chiara",
+    "dark_mode": "Modalità scura"
+  },
+  "languages": {
+    "language": "Lingua"
+  },
+  "window": {
+    "minimize": "Minimizza",
+    "maximize": "Schermo intero"
+  },
+  "notifications": {
+    "notifications": "Notifiche",
+    "no_new": "Nessuna nuova notifica",
+    "clear": "Pulisci",
+    "mark_all_read": "Segna tutte come lette",
+    "position": "Posizione",
+    "positions": {
+      "top_center": "In alto al centro",
+      "bottom_left": "In basso a sinistra",
+      "bottom_right": "In basso a destra"
+    }
+  },
+  "recents": {
+    "recents": "Recenti",
+    "recent_calls": "Chiamate recenti",
+    "clear_recents": "Elimina chiamate recenti",
+    "clear_recents_confirm": "Sei sicuro di voler eliminare tutte le chiamate recenti?",
+    "no_recent_calls": "Nessuna chiamata recente"
+  },
+  "recordings": {
+    "recordings": "Registrazioni",
+    "no_recording_available": "Nessuna registrazione disponibile",
+    "select_a_recording": "Seleziona una registrazione",
+    "send_recording": "Invia registrazione",
+    "recording_sent": "Registrazione inviata",
+    "delete_recording": "Elimina registrazione",
+    "delete_recording_confirm": "Sei sicuro di voler eliminare questa registrazione?",
+    "recording_deleted": "Registrazione eliminata"
+  },
+  "voicemail": {
+    "voicemail": "Casella vocale",
+    "no_message_available": "Nessun messaggio disponibile",
+    "select_a_message": "Seleziona un messaggio",
+    "send_message": "Invia messaggio",
+    "message_sent": "Messaggio inviato",
+    "delete_message": "Elimina messaggio",
+    "delete_message_confirm": "Sei sicuro di voler eliminare questo messaggio?",
+    "message_deleted": "Messaggio eliminato"
+  },
+  "validation": {
+    "password": {
+      "lenght": "Lunghezza",
+      "number": "Numero",
+      "uppercase": "Lettera maiuscola",
+      "lowercase": "Lettera minuscola",
+      "special": "Carattere speciale"
+    }
+  },
+  "weekdays": {
+    "1": "Lunedì",
+    "2": "Martedì",
+    "3": "Mercoledì",
+    "4": "Giovedì",
+    "5": "Venerdì",
+    "6": "Sabato",
+    "7": "Domenica"
+  },
+  "changelog": {
+    "2.1.5": "Risolto bug registrazione telefono|Risolto bug uscita audio chiamat|Risolto bug microfono su drop chiamata in attesa|Risolto bug finestra trasferimento",
+    "2.0.0": "Aggiunta gestione script IVR|Aggiunta gestione Single Number Reach|Risolto bug aggiornamento stato BLF|Risolto bug funzionalità presence|Aggiunto supporto per Windows Arm64|Aggiunto selettore posizione finestra ancorata|Migliorata funzionalità trascrizione chiamate",
+    "1.8.5": "Aggiunta funzione chiamata anonima|Aggiunto pannello impostazioni dispositivi in chiamata|Rimosso redirect automatico alla tab telefono quando si fa partire una chiamata",
+    "1.8.0": "Aggiunta funzione finestra ancorata|Aggiunta funzione trascrizione chiamate|Risolto bug selezione automatica proxy SIP|Migliorato supporto periferiche audio/video|Aggiunta verifica automatica disponibilità aggiornamenti",
+    "1.7.0": "Aggiunto supporto PBX Asterisk|Aggiunto supporto registrazione multilinea|Aggiunta funzione controllo telefoni|Aggiunto supporto luci (BLF)|Aggiunta funzione click to call|Aggiunto dettaglio validazione password|Ristrutturata funzione rubrica",
+    "1.2.2": "La finestra principale ora viene portata in primo piano al click di una notifica anche se minimizzata|La finestra attiva non perde più il focus quando si apre un popup (notifiche, chiamate in arrivo/perse, call pickup)|Risolto problema freeze finestra durante la prima registrazione|Risolto problema registrazione automatica in caso di caduta di connessione",
+    "1.2.1": "Migliorato indicatore stato chiamata|Migliorato layout chiamate recenti e chiamate in corso|Corretto bug trasferimento con consultazione|Corretto bug cambio identità chiamante su trasferimento|Ridotto l'intervallo tra i tentativi di registrazione in caso di caduta della connessione",
+    "1.2.0": "Aggiunta icona su indicatore inoltro|Cliccando su rifiuta nel popup della chiamata in arrivo non viene più portata in primo piano la finestra principale e la chiamata viene impostata correttamente come rifiutata|Nella ricerca del numero è ora inclusa anche l'azienda dei contatti|Risolto bug freeze su apertura chat|Nuovo sistema gestione chiamate",
+    "1.1.0": "Aggiunta pagina registrazioni|Aggiunta pagina casella vocale|Aggiunta pagina gestione interni|Aggiunta funzione gestione inoltro su schermata telefono|Il call pickup non viene più visualizzato come trasferimento nelle chiamate recenti"
+  },
+  "common": {
+    "more": "Altro",
+    "device": "Dispositivo",
+    "field_required": "Questo campo è obbligatorio",
+    "invalid_format": "Formato non valido",
+    "invalid_value": "Valore non valido",
+    "status": "Stato",
+    "preview": "Anteprima",
+    "ok": "OK",
+    "yes": "Sì",
+    "no": "No",
+    "close": "Chiudi",
+    "whoops": "Ops! Qualcosa è andato storto!",
+    "email_address": "Indirizzo email",
+    "mobile_number": "Numero di cellulare",
+    "password": "Password",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "error": "Errore",
+    "back": "Indietro",
+    "code": "Codice",
+    "copied": "Copiato",
+    "cancel": "Annulla",
+    "confirm": "Conferma",
+    "search": "Cerca",
+    "delete": "Elimina",
+    "reload": "Ricarica",
+    "send": "Invia",
+    "download": "Scarica",
+    "number": "Numero",
+    "name": "Nome",
+    "add": "Aggiungi",
+    "remove": "Rimuovi",
+    "disable": "Disabilita",
+    "mobile": "Cellulare",
+    "copy": "Copia",
+    "do_call": "Chiama",
+    "do_call_video": "Chiama (video)",
+    "do_chat": "Chatta",
+    "send_email": "Invia email",
+    "save": "Salva",
+    "saved": "Salvato",
+    "phone_number_requirements": "Il prefisso nazionale (es. +39) è facoltativo",
+    "crop_image": "Ritaglia immagine",
+    "enabled_fem": "Abilitata",
+    "disabled_fem": "Disablitata",
+    "no_item_found": "Nessun elemento trovato",
+    "item_not_found": "Elemento non trovato",
+    "select_an_item": "Seleziona un elemento",
+    "expand": "Espandi"
+  }
+}

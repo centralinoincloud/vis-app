@@ -1,0 +1,45 @@
+[package]
+name = "vis-app"
+version = "2.1.5"
+description = "VIS X"
+authors = ["2000net"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "vis_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5.3", features = [] }
+
+[dependencies]
+tauri = { version = "2.9.5", features = ["tray-icon"] }
+tauri-plugin-store = "2.4.2"
+tauri-plugin-fs = "2.4.5"
+tauri-plugin-dialog = "2.6.0"
+tauri-plugin-os = "2.3.2"
+tauri-plugin-deep-link = "2.4.6"
+tauri-plugin-log = "2.8.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = { version = "2.3.7", features = ["deep-link"] }
+tauri-plugin-process = "2.3.1"
+tauri-plugin-cli = "2.4.1"
+tauri-plugin-positioner = { version = "2.3.1", features = ["tray-icon"] }
+tauri-plugin-shell = "2.3.4"
+tauri-plugin-opener = "2.5.3"
+sentry = "0.46.1"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-safe-area-insets = { path = "../plugins/safe-area-insets" }
+sentry = { version = "0.46.1", default-features = false, features = ["backtrace", "contexts", "debug-images", "panic", "release-health", "backtrace", "rustls"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tauri-plugin-linphone = { path = "../plugins/linphone" }

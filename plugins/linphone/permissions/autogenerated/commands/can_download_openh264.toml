@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-can-download-openh264"
+description = "Enables the can_download_openh264 command without any pre-configured scope."
+commands.allow = ["can_download_openh264"]
+
+[[permission]]
+identifier = "deny-can-download-openh264"
+description = "Denies the can_download_openh264 command without any pre-configured scope."
+commands.deny = ["can_download_openh264"]

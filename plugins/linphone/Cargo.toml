@@ -1,0 +1,24 @@
+[package]
+name = "tauri-plugin-linphone"
+version = "2.1.5"
+edition = "2021"
+rust-version = "1.77.2"
+exclude = ["/dist-js", "/guest-js", "/node_modules"]
+links = "tauri-plugin-linphone"
+
+[dependencies]
+tauri = "2.9.5"
+serde = "1.0.228"
+serde_json = "1.0.149"
+thiserror = "2.0.17"
+log = "0.4.29"
+parking_lot = "0.12.5"
+simple_logger = "5.1.0"
+reqwest = "0.13.1"
+bzip2 = "0.6.1"
+base64 = "0.22.1"
+
+[build-dependencies]
+tauri-plugin = { version = "2.5.2", features = ["build"] }
+bindgen = "0.72.1"
+dotenvy = "0.15.7"

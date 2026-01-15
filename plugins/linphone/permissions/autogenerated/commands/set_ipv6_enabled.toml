@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-ipv6-enabled"
+description = "Enables the set_ipv6_enabled command without any pre-configured scope."
+commands.allow = ["set_ipv6_enabled"]
+
+[[permission]]
+identifier = "deny-set-ipv6-enabled"
+description = "Denies the set_ipv6_enabled command without any pre-configured scope."
+commands.deny = ["set_ipv6_enabled"]

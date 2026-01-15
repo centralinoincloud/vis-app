@@ -1,0 +1,240 @@
+@include color-mode(dark) {
+
+  .topbar, .menu, .callbar, .phone-dropdown {
+    background-color: $gray-800;
+  }
+
+  .calls-list::-webkit-scrollbar-thumb {
+    background-color: $gray-700;
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-link-active-color: #{$gray-500};
+    --bs-dropdown-link-active-bg: #{$gray-800};
+  }
+
+  .menu-item {
+
+    &:hover, &.active.no-show-calls {
+      background-color: $gray-700;
+    }
+
+  }
+
+  .card {
+    --bs-card-bg: #{$gray-800};
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: $gray-800;
+  }
+
+  .tooltip {
+
+    --bs-tooltip-bg: #{$gray-900};
+    --bs-tooltip-color: #{$gray-100};
+
+    .tooltip-inner {
+      border: 1px solid $gray-700;
+    }
+
+  }
+
+  .keypad-btn {
+
+    &.digit {
+
+      border-color: $gray-700;
+      background-color: $gray-800;
+
+      &:hover {
+        background-color: $gray-700;
+      }
+
+    }
+
+    &.call {
+
+      border-color: $gray-600;
+      background-color: $gray-700;
+
+      &:hover {
+        background-color: $gray-600;
+      }
+
+    }
+
+  }
+
+  .sip-blf {
+
+    .status-badge {
+      border-color: $border-color-dark;
+      background-color: $gray-800;
+    }
+
+    &:not(.empty):hover {
+
+      background-color: $gray-800;
+
+      .status-badge {
+        background-color: $gray-900;
+      }
+
+    }
+
+  }
+
+  .placeholder {
+    background-color: $gray-700 !important;
+  }
+
+  .toast {
+    --bs-toast-bg: #{rgba($gray-900, .9)};
+  }
+
+  .chat-wrapper {
+    background-color: $gray-900;
+  }
+
+  .chat {
+
+    &:hover, &.selected {
+      background-color: $gray-800;
+    }
+
+  }
+
+  .chat-message {
+
+    color: $white;
+    background-color: $gray-700;
+
+    &.own {
+      background-color: $primary;
+    }
+
+    .user, .time {
+      font-size: 12px;
+    }
+
+    .user {
+      color: $gray-300;
+    }
+
+    .time {
+      color: $gray-400;
+    }
+
+  }
+
+  .modal-header, .modal-footer, .section-header, .split-view-header, .split-view-footer, .split-view-item-header {
+    background-color: $gray-800;
+  }
+
+  .selectable {
+
+    &:hover, &.active {
+      background-color: $gray-700;
+    }
+
+  }
+
+  .clickable:hover {
+    background-color: $gray-700;
+  }
+
+  .ng-dropdown-panel {
+
+    background-color: $input-bg !important;
+    border-color: $input-border-color !important;
+
+    .ng-option {
+
+      background-color: $input-bg !important;
+
+      .ng-option-label {
+        color: $input-color;
+      }
+
+      &.ng-option-disabled {
+
+        .ng-option-label {
+          color: $gray-600;
+        }
+
+      }
+
+    }
+
+  }
+
+  .ng-select-disabled > .ng-select-container {
+    background-color: $gray-700;
+  }
+
+  .ng-select {
+
+    .ng-value {
+      color: $input-color;
+    }
+
+    .ng-select-container {
+      background-color: $input-bg !important;
+      border-color: $input-border-color !important;
+    }
+
+    .ng-arrow-wrapper .ng-arrow {
+      border-color: $input-border-color transparent transparent !important;
+    }
+
+    &.ng-select-disabled {
+
+      .ng-select-container {
+        background-color: $gray-700 !important;
+      }
+
+    }
+
+  }
+
+  .notification {
+
+    &.unread {
+      background-color: $gray-800;
+    }
+
+    &:hover {
+      background-color: $gray-700;
+    }
+
+  }
+
+  .phone-search-icon {
+    background-color: $gray-800;
+  }
+
+  .call-keypad-btn {
+
+    border-color: $gray-700;
+    background-color: $gray-800;
+
+    &:hover {
+      background-color: $gray-700;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+
+    .selectable {
+
+      &.active-md {
+        background-color: $gray-700;
+      }
+    }
+  }
+
+  .bg-body-subtle {
+    background-color: darken($body-bg-dark, 3%);
+  }
+}

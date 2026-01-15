@@ -1,0 +1,161 @@
+@include color-mode(light) {
+
+  .topbar, .menu, .callbar, .phone-dropdown {
+    background-color: $gray-200;
+  }
+
+  .calls-list::-webkit-scrollbar-thumb {
+    background-color: $gray-400;
+  }
+
+  .menu-item {
+
+    &:hover, &.active.no-show-calls {
+      background-color: $gray-200;
+    }
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: $gray-200;
+  }
+
+  .keypad-btn {
+
+    &.digit {
+
+      border-color: $gray-300;
+      background-color: $gray-200;
+
+      &:hover {
+        background-color: $gray-300;
+      }
+    }
+
+    &.call {
+
+      border-color: $gray-400;
+      background-color: $gray-300;
+
+      &:hover {
+        background-color: $gray-400;
+      }
+    }
+  }
+
+  .sip-blf {
+
+    &:not(.empty):hover, &.active {
+
+      background-color: $gray-200;
+
+      .status-badge {
+        background-color: $gray-200;
+      }
+    }
+  }
+
+  .placeholder {
+    background-color: $gray-400 !important;
+  }
+
+  .btn-success {
+    color: $gray-200;
+  }
+
+  .chat-wrapper {
+    background-color: $white;
+  }
+
+  .chat {
+
+    &:hover, &.selected {
+      background-color: $gray-200;
+    }
+  }
+
+  .chat-message {
+
+    background-color: $gray-300;
+
+    &.own {
+
+      color: $white;
+      background-color: $primary;
+
+      .user {
+        color: $gray-300;
+      }
+
+      .time {
+        color: $gray-400;
+      }
+
+    }
+
+    .user {
+      color: $gray-700;
+    }
+
+    .time {
+      color: $gray-600;
+    }
+  }
+
+  .modal-header, .modal-footer, .section-header, .split-view-header, .split-view-footer, .split-view-item-header {
+    background-color: $gray-200;
+  }
+
+  .selectable {
+
+    &:hover, &.active {
+      background-color: $gray-200;
+    }
+  }
+
+  .clickable:hover {
+    background-color: $gray-200;
+  }
+
+  .ng-select-disabled .ng-select-container {
+    background-color: $gray-200 !important;
+  }
+
+  .notification {
+
+    &.unread {
+      background-color: $gray-200;
+    }
+
+    &:hover {
+      background-color: $gray-300;
+    }
+  }
+
+  .phone-search-icon {
+    background-color: $gray-200;
+  }
+
+  .call-keypad-btn {
+
+    border-color: $gray-300;
+    background-color: $gray-200;
+
+    &:hover {
+      background-color: $gray-300;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+
+    .selectable {
+
+      &.active-md {
+        background-color: $gray-200;
+      }
+    }
+  }
+
+  .bg-body-subtle {
+    background-color: lighten($body-bg, 2%);
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "182553642549",
+    "project_id": "vis-x-132c4",
+    "storage_bucket": "vis-x-132c4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:182553642549:android:74c90ab48e96633673137c",
+        "android_client_info": {
+          "package_name": "it.duemilanet.visx"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2hkjSc_2GbB9c9r_fkXa8iY2_RO19IWw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

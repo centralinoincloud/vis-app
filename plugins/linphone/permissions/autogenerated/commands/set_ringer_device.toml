@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-ringer-device"
+description = "Enables the set_ringer_device command without any pre-configured scope."
+commands.allow = ["set_ringer_device"]
+
+[[permission]]
+identifier = "deny-set-ringer-device"
+description = "Denies the set_ringer_device command without any pre-configured scope."
+commands.deny = ["set_ringer_device"]

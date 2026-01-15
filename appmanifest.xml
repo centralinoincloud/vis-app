@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10">
+  <Identity Name="2000Net.VISX" Version="" Publisher="CN=ABB388BA-CBD8-4BBB-9872-88ED9AA97778" ProcessorArchitecture="" />
+  <Properties>
+    <DisplayName>VIS X</DisplayName>
+    <PublisherDisplayName>2000Net</PublisherDisplayName>
+    <Logo>assets/StoreLogo.png</Logo>
+  </Properties>
+  <Resources>
+    <Resource Language="it-it" />
+    <Resource Language="en-us" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+  <Applications>
+    <Application Id="visx" Executable="vis-app.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements DisplayName="VIS X" Description="VIS X"	Square150x150Logo="assets/Square150x150Logo.png"
+                          Square44x44Logo="assets/Square44x44Logo.png" BackgroundColor="transparent" />
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="vis-app.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="visx" Enabled="true" DisplayName="VIS X" />
+        </desktop:Extension>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="tel">
+            <uap:Logo>assets\icon.png</uap:Logo>
+            <uap:DisplayName>VIS X</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

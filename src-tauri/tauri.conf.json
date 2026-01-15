@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vis-app",
+  "version": "2.1.5",
+  "identifier": "it.duemilanet.visx",
+  "build": {
+    "beforeDevCommand": "npm run start -- --port 1420 --ssl",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "https://localhost:1420",
+    "frontendDist": "../dist/vis-app/browser"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "VIS X",
+        "fullscreen": false,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true,
+        "width": 1200,
+        "height": 900,
+        "minWidth": 550,
+        "minHeight": 750
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "android": {
+      "minSdkVersion": 28
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["tel"]
+      }
+    },
+    "cli": {
+      "args": [
+        {
+          "name": "arg1",
+          "index": 1,
+          "takesValue": true
+        }
+      ]
+    }
+  }
+}
