@@ -1,9 +1,11 @@
 import {
   Component,
+  computed,
   DestroyRef,
   effect,
   HostListener,
   Injector,
+  NgZone,
   OnDestroy,
   OnInit,
   Signal,
@@ -11,11 +13,22 @@ import {
 } from '@angular/core';
 import {MenuComponent} from "./menu.component";
 import {Router, RouterOutlet} from "@angular/router";
-import {combineLatest, filter, first, firstValueFrom, forkJoin, from, interval, mergeMap, of, timer} from "rxjs";
+import {
+  combineLatest,
+  concatMap,
+  filter,
+  first,
+  firstValueFrom,
+  forkJoin,
+  from,
+  interval,
+  mergeMap,
+  of,
+  timer
+} from "rxjs";
 import {catchError, finalize} from "rxjs/operators";
 import {ChatHub} from "../hubs/chat-hub";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
-import {TauriService} from "../services/tauri.service";
 import {Call} from "../models/call";
 import {CallbarComponent} from "./callbar.component";
 import {CallsComponent} from "./calls.component";
@@ -31,7 +44,6 @@ import {RecentsService} from "../services/recents.service";
 import {NotificationsService} from "../services/notifications.service";
 import {CacheService} from "../services/cache.service";
 import {AuthService} from "../services/auth.service";
-import {AuthTokenService} from "../services/auth-token.service";
 import {LostCallsService} from "../services/lost-calls.service";
 import {ModalService} from "../services/modal.service";
 import {ChangelogModalComponent} from "./modals/changelog-modal.component";
@@ -42,7 +54,6 @@ import {PresenceService} from "../services/presence.service";
 import {ToastService} from "../services/toast.service";
 import {CallMonitoringHub} from "../hubs/call-monitoring-hub";
 import {Hub} from "../hubs/hub";
-import {CallIncomingPayload} from "../models/call-incoming-payload";
 import {ManagePhonesService} from "../services/manage-phones.service";
 import {Position} from "@tauri-apps/plugin-positioner";
 import {UpdateService} from "../services/update.service";
@@ -53,14 +64,24 @@ import {WindowAnchor} from "../models/window-anchor";
 import {PresenceHub} from "../hubs/presence-hub";
 import {DebugComponent} from "./debug.component";
 import {LayoutService} from "../services/layout.service";
-import {Logger} from "../../logger";
 import {Language} from "../models/language";
 import {LinphoneService} from "../services/linphone.service";
 import {DebugService} from "../services/debug.service";
 import {DownloadOpenH264ModalComponent} from "./modals/download-open-h264-modal.component";
 import {MediaCodecType} from "../models/media-codec-type";
-import {UnlistenFn} from "@tauri-apps/api/event";
+import {emit, UnlistenFn} from "@tauri-apps/api/event";
 import {environment} from "../../main";
+import {IncomingCallsPayload} from "../models/incoming-calls-payload";
+import {exit} from "@tauri-apps/plugin-process";
+import {getCurrentWindow, Window} from "@tauri-apps/api/window";
+import {openUrl} from "@tauri-apps/plugin-opener";
+import {platform} from "@tauri-apps/plugin-os";
+import {createWindow, createWindowWithPayload, isDev, isMobile, listenAsObservable} from "../common/tauri-utils";
+import {getVersion} from "@tauri-apps/api/app";
+import {Command} from "@tauri-apps/plugin-shell";
+import {onOpenUrl} from "@tauri-apps/plugin-deep-link";
+import {CallDirection} from "../models/call-direction";
+import {CallStatus} from "../models/call-status";
 
 @Component({
   standalone: true,
@@ -109,6 +130,10 @@ export class MainComponent implements OnInit, OnDestroy {
 
   protected readonly showDebug: Signal<boolean> = this.layoutService.showDebug;
 
+  private readonly incomingCalls: Signal<Call[]> = computed<Call[]>(() =>
+    this.phoneService.calls().filter(call =>
+      call.direction == CallDirection.Incoming && call.status == CallStatus.Initial));
+
   private readonly hubs: Hub[] = [
     this.callPickupHub,
     this.presenceHub,
@@ -116,7 +141,7 @@ export class MainComponent implements OnInit, OnDestroy {
     this.callMonitoringHub
   ];
 
-  private unlistenFns: UnlistenFn[] = [];
+  private readonly unlistenFns: UnlistenFn[] = [];
 
   constructor(private readonly router: Router,
               private readonly callPickupHub: CallPickupHub,
@@ -134,10 +159,8 @@ export class MainComponent implements OnInit, OnDestroy {
               private readonly presenceService: PresenceService,
               private readonly searchService: SearchService,
               private readonly authService: AuthService,
-              private readonly authTokenService: AuthTokenService,
               private readonly managePhonesService: ManagePhonesService,
               private readonly mediaService: MediaService,
-              private readonly tauriService: TauriService,
               private readonly modalService: ModalService,
               private readonly toastService: ToastService,
               private readonly storageService: StorageService,
@@ -146,11 +169,11 @@ export class MainComponent implements OnInit, OnDestroy {
               private readonly linphoneService: LinphoneService,
               private readonly injector: Injector,
               private readonly destroyRef: DestroyRef,
-              private readonly logger: Logger) {
+              private readonly ngZone: NgZone) {
 
     effect(async () => {
 
-      const token = this.authTokenService.token();
+      const token = this.authService.token();
 
       for (const hub of this.hubs) {
 
@@ -169,45 +192,34 @@ export class MainComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (!this.tauriService.isMobile) {
+    if (!isMobile) {
 
-      effect(async () => {
+      effect(async () => await emit<Language>('language_changed', this.settingsService.language()));
 
-        const language = this.settingsService.language()
-
-        for (const window of await this.tauriService.getAllWindows())
-          await window.emit<Language>('language_changed', language);
-      });
-
-      effect(async () => {
-
-        const darkMode = this.settingsService.darkMode()
-
-        for (const window of await this.tauriService.getAllWindows())
-          await window.emit<boolean>('dark_mode_changed', darkMode);
-      });
+      effect(async () => await emit<boolean>('dark_mode_changed', this.settingsService.darkMode()));
 
       effect(async () => {
 
         const floatingWindowAnchor = this.settingsService.floatingWindowAnchor();
 
-        await untracked(async () => await this.tauriService.emit<[WindowAnchor, number]>(
+        await untracked(async () => await emit<[WindowAnchor, number]>(
           'floating_position', [floatingWindowAnchor, this.settingsService.floatingWindowOffset()]));
       });
 
       effect(async () => {
 
-        const floatingWindow = this.settingsService.floatingWindow();
+        const floatingWindowEnabled = this.settingsService.floatingWindow();
 
-        const window = await this.tauriService.getWindowByLabel('floating');
+        const floatingWindow = await Window.getByLabel('floating');
 
-        if (floatingWindow) {
+        if (floatingWindowEnabled) {
 
-          if (window) {
-            await window.show();
+          if (floatingWindow) {
+            await floatingWindow.show();
           } else {
 
-            await this.tauriService.createWindow(
+            await createWindow(
+              this.ngZone,
               'floating',
               'floating',
               {
@@ -216,7 +228,7 @@ export class MainComponent implements OnInit, OnDestroy {
                 visible: false,
                 focus: false,
                 shadow: false,
-                transparent: this.tauriService.platform != 'macos',
+                transparent: platform() != 'macos',
                 alwaysOnTop: true,
                 skipTaskbar: true,
                 resizable: false
@@ -225,7 +237,7 @@ export class MainComponent implements OnInit, OnDestroy {
           }
 
         } else {
-          await window?.close();
+          await floatingWindow?.close();
         }
       });
     }
@@ -245,25 +257,28 @@ export class MainComponent implements OnInit, OnDestroy {
       next: presenceInfo => this.presenceService.updatePresenceInfo(presenceInfo)
     });
 
-    this.tauriService.onOpenUrl().pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: async urls => {
+    this.unlistenFns.push(await onOpenUrl(async urls => {
 
-        const url = urls.find(url => url.startsWith('tel:'));
+      const url = urls.find(url => url.startsWith('tel:'));
 
-        if (!url)
-          return;
+      if (!url)
+        return;
 
-        await this.tauriService.show();
-        await this.tauriService.unminimize();
-        await this.tauriService.focus();
+      const currentWindow = getCurrentWindow();
 
-        await this.router.navigate(['/phone'], { queryParams: { url }});
-      }
-    });
+      await currentWindow.show();
+      await currentWindow.unminimize();
+      await currentWindow.setFocus();
 
-    if (!this.tauriService.isMobile) {
+      await this.router.navigate(['/phone'], { queryParams: { url }});
+    }));
+
+    if (!isMobile) {
+
+      toObservable(this.incomingCalls, { injector: this.injector }).pipe(
+        takeUntilDestroyed(this.destroyRef),
+        concatMap(() => from(this.handleIncomingCalls()))
+      ).subscribe();
 
       this.callMonitoringHub.onCallEvent.pipe(
           takeUntilDestroyed(this.destroyRef),
@@ -280,7 +295,7 @@ export class MainComponent implements OnInit, OnDestroy {
       ).subscribe({
         next: async ([alert, _]) => {
 
-          if (!this.settingsService.callPickupNotifications())
+          if (this.settingsService.disableAllNotifications() || !this.settingsService.callPickupNotifications())
             return;
 
           if (alert.callingNumber == 'anonymous') {
@@ -317,80 +332,32 @@ export class MainComponent implements OnInit, OnDestroy {
               break;
           }
 
-          await this.tauriService.createWindowWithPayload<PickupAlertPayload>(
-              `pickup_alert_${nanoid()}`,
-              'pickup-alert',
-              {
-                pickupAlert: alert,
-                volume: this.settingsService.notificationsVolume(),
-                output: this.mediaService.notificationsOutputDeviceId(),
-                position: notificationsPosition
-              },
-              {
-                width: notificationsPosition == 'top-center' ? 500 : 400,
-                height: notificationsPosition == 'top-center' ? 100 : 140,
-                resizable: false,
-                position,
-                visible: false,
-                focus: false,
-                alwaysOnTop: true,
-                skipTaskbar: true,
-                autoclose: 60000
-              }
+          await createWindowWithPayload<PickupAlertPayload>(
+            this.ngZone,
+            `pickup_alert_${nanoid()}`,
+            'pickup-alert',
+            {
+              pickupAlert: alert,
+              volume: this.settingsService.notificationsVolume(),
+              output: this.mediaService.notificationsOutputDeviceId(),
+              position: notificationsPosition
+            },
+            {
+              width: notificationsPosition == 'top-center' ? 500 : 400,
+              height: notificationsPosition == 'top-center' ? 100 : 140,
+              resizable: false,
+              position,
+              visible: false,
+              focus: false,
+              alwaysOnTop: true,
+              skipTaskbar: true,
+              autoclose: 60000
+            }
           );
         }
       });
 
-      this.phoneService.onCallIncoming.pipe(
-          takeUntilDestroyed(this.destroyRef)
-      ).subscribe({
-        next: async call => {
-
-          if (!this.settingsService.callsNotifications())
-            return;
-
-          const notificationsPosition = this.settingsService.notificationsPosition();
-
-          let position: Position;
-
-          switch (notificationsPosition) {
-
-            case "top-center":
-              position = Position.TopCenter;
-              break;
-
-            case "bottom-right":
-              position = Position.BottomRight;
-              break;
-
-            case "bottom-left":
-              position = Position.BottomLeft;
-              break;
-          }
-
-          await this.tauriService.createWindowWithPayload<CallIncomingPayload>(
-              `call_incoming_${call.id}`,
-              'call-incoming',
-              {
-                call,
-                position: notificationsPosition,
-              },
-              {
-                width: notificationsPosition == 'top-center' ? 500 : 250,
-                height: notificationsPosition == 'top-center' ? 100 : 140,
-                resizable: false,
-                position,
-                visible: false,
-                focus: false,
-                alwaysOnTop: true,
-                skipTaskbar: true,
-                autoclose: 60000
-              }
-          );
-        }
-      });
-
-      this.tauriService.listen<string>('call_answer').pipe(
+      listenAsObservable<string>(this.ngZone, 'call_answer').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: async id => {
@@ -400,15 +367,17 @@ export class MainComponent implements OnInit, OnDestroy {
           if (!call)
             return;
 
-          await this.tauriService.show();
-          await this.tauriService.unminimize();
-          await this.tauriService.focus();
+          const currentWindow = getCurrentWindow();
+
+          await currentWindow.show();
+          await currentWindow.unminimize();
+          await currentWindow.setFocus();
 
           await this.phoneService.accept(call);
         }
       });
 
-      this.tauriService.listen<string>('call_reject').pipe(
+      listenAsObservable<string>(this.ngZone, 'call_reject').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: async id => {
@@ -420,96 +389,89 @@ export class MainComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.tauriService.listen<Call>('lost_call_callback').pipe(
+      listenAsObservable<string>(this.ngZone, 'lost_call_callback').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
-        next: async call => {
-          await this.tauriService.show();
-          await this.tauriService.unminimize();
-          await this.tauriService.focus();
-          await this.phoneService.call(call.number);
+        next: async number => {
+
+          const currentWindow = getCurrentWindow();
+
+          await currentWindow.show();
+          await currentWindow.unminimize();
+          await currentWindow.setFocus();
+
+          await this.phoneService.call(number);
         }
       });
 
-      this.tauriService.listen<number>('floating_offset').pipe(
+      listenAsObservable<number>(this.ngZone, 'floating_offset').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: offset => this.settingsService.setFloatingWindowOffset(offset)
       });
 
-      this.tauriService.listen('floating_position_request').pipe(
+      listenAsObservable(this.ngZone, 'floating_ready').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
-        next: () => this.tauriService.emit<[WindowAnchor, number]>(
-          'floating_position',
-          [this.settingsService.floatingWindowAnchor(), this.settingsService.floatingWindowOffset()]
-        )
+        next: async () => {
+
+          await emit<[WindowAnchor, number]>('floating_position',
+            [this.settingsService.floatingWindowAnchor(), this.settingsService.floatingWindowOffset()]);
+
+          await emit<Call | null>('active_call', this.phoneService.activeCall());
+
+          await emit<ContactSearchItem[]>('contact_search_items', this.searchService.contactSearchItems());
+
+          await emit<PresenceInfo[]>('presence_info', this.presenceService.presenceInfo());
+        }
       });
 
-      this.tauriService.listen('active_call_request').pipe(
-        takeUntilDestroyed(this.destroyRef)
-      ).subscribe({
-        next: () => this.tauriService.emit<Call | null>('active_call', this.phoneService.activeCall())
-      });
-
-      this.tauriService.listen('contact_search_items_request').pipe(
-        takeUntilDestroyed(this.destroyRef)
-      ).subscribe({
-        next: () => this.tauriService.emit<ContactSearchItem[]>('contact_search_items', this.searchService.contactSearchItems())
-      });
-
-      this.tauriService.listen('presence_info_request').pipe(
-        takeUntilDestroyed(this.destroyRef)
-      ).subscribe({
-        next: () => this.tauriService.emit<PresenceInfo[]>('presence_info', this.presenceService.presenceInfo())
-      });
-
-      this.tauriService.listen<string>('call').pipe(
+      listenAsObservable<string>(this.ngZone, 'call').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: number => this.phoneService.call(number)
       });
 
-      this.tauriService.listen<Call>('accept').pipe(
+      listenAsObservable<Call>(this.ngZone, 'accept').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.accept(call)
       });
 
-      this.tauriService.listen<Call>('reject').pipe(
+      listenAsObservable<Call>(this.ngZone, 'reject').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.reject(call)
       });
 
-      this.tauriService.listen<Call>('cancel').pipe(
+      listenAsObservable<Call>(this.ngZone, 'cancel').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.cancel(call)
       });
 
-      this.tauriService.listen<Call>('drop').pipe(
+      listenAsObservable<Call>(this.ngZone, 'drop').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.drop(call)
       });
 
-      this.tauriService.listen<Call>('toggle_mute').pipe(
+      listenAsObservable<Call>(this.ngZone, 'toggle_mute').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.toggleMute(call)
       });
 
-      this.tauriService.listen<Call>('toggle_hold').pipe(
+      listenAsObservable<Call>(this.ngZone, 'toggle_hold').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
         next: call => this.phoneService.toggleHold(call)
       });
 
-      this.tauriService.listen<PickupAlert>('call_pickup').pipe(
+      listenAsObservable<PickupAlert>(this.ngZone, 'call_pickup').pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
-        next: async pickupAlert => {
+        next: async alert => {
 
           const activeLine = this.phoneService.activeLine();
 
@@ -518,12 +480,14 @@ export class MainComponent implements OnInit, OnDestroy {
 
           this.phoneService.setAutoAcceptPickupCalls(true);
 
-          await this.tauriService.show();
-          await this.tauriService.unminimize();
-          await this.tauriService.focus();
+          const currentWindow = getCurrentWindow();
 
-          this.callControlApiService.pickup(pickupAlert.code, pickupAlert.tenantCode,
-            activeLine.number, pickupAlert.calledNumber).pipe(
+          await currentWindow.show();
+          await currentWindow.unminimize();
+          await currentWindow.setFocus();
+
+          this.callControlApiService.pickup(alert.code, alert.tenantCode,
+            activeLine.number, alert.calledNumber).pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => {
 
@@ -540,12 +504,6 @@ export class MainComponent implements OnInit, OnDestroy {
       this.phoneService.setupLinphoneEventListeners();
 
       await this.linphoneService.initialize();
-
-      this.linphoneService.onAudioDevicesListUpdated(async () => {
-
-        await this.mediaService.reloadLinphoneDevices();
-
-      }).then(unlistenFn => this.unlistenFns.push(unlistenFn));
 
       await this.settingsService.reloadCodecs(MediaCodecType.Audio);
 
@@ -577,7 +535,7 @@ export class MainComponent implements OnInit, OnDestroy {
       }
     }
 
-    const version = await this.tauriService.getVersion();
+    const version = await getVersion();
 
     const lastInstalledVersion = await this.storageService.getLastInstalledVersion();
 
@@ -638,19 +596,27 @@ export class MainComponent implements OnInit, OnDestroy {
           this.lostCallsService.init()
         ]);
 
-        combineLatest([
-          timer(0, 60000),
-          toObservable(this.authService.user, { injector: this.injector }),
-          toObservable(this.authService.tenant, { injector: this.injector })
-        ]).pipe(
-          takeUntilDestroyed(this.destroyRef)
-        ).subscribe({
-          next: () => this.phoneService.register()
-        });
+        // WINDOWS_ONLY: Auto re-register on user/tenant change or every 60s
+        // On mobile, Linphone SDK handles registration persistence automatically
+        // Modified by Claude Code on 2025-11-22
+        if (isMobile) {
+          await this.phoneService.register();
+        } else {
+
+          combineLatest([
+            timer(0, 60000),
+            toObservable(this.authService.user, {injector: this.injector}),
+            toObservable(this.authService.tenant, {injector: this.injector})
+          ]).pipe(
+            takeUntilDestroyed(this.destroyRef)
+          ).subscribe({
+            next: () => this.phoneService.register()
+          });
+        }
       }
     });
 
-    if (this.tauriService.platform == 'windows' && !(await this.tauriService.isDev()) && environment.msStoreAppId)
+    if (platform() == 'windows' && !(await isDev()) && environment.msStoreAppId)
       timer(0, 86400000).pipe(
         takeUntilDestroyed(this.destroyRef)
       ).subscribe({
@@ -659,7 +625,7 @@ export class MainComponent implements OnInit, OnDestroy {
           try {
 
             const installedVersionNumber = parseInt(
-              JSON.parse((await this.tauriService.run('get-installed-package-info')).stdout).Version
+              JSON.parse((await Command.create('get-installed-package-info').execute()).stdout).Version
                 .replaceAll('.', ''));
 
             const latestMsStoreVersionNumber = parseInt(
@@ -675,8 +641,8 @@ export class MainComponent implements OnInit, OnDestroy {
                 'update.update_confirm',
                 {
                   accept: async () => {
-                    await this.tauriService.openUrl(`ms-windows-store://pdp/?ProductId=${environment.msStoreAppId}`);
-                    await this.tauriService.exit();
+                    await openUrl(`ms-windows-store://pdp/?ProductId=${environment.msStoreAppId}`);
+                    await exit(0);
                   }
                 }
               );
@@ -694,18 +660,12 @@ export class MainComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: () => this.debugService.cleanup()
     });
-
-    interval(60000).pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: () => this.logger.cleanup()
-    });
   }
 
   async ngOnDestroy() {
 
-    if (!this.tauriService.isMobile)
-      await (await this.tauriService.getWindowByLabel('floating'))?.close();
+    if (!isMobile)
+      await (await Window.getByLabel('floating'))?.close();
 
     for (const hub of this.hubs)
       await hub.disconnect();
@@ -716,8 +676,6 @@ export class MainComponent implements OnInit, OnDestroy {
         unlistenFn();
       } catch (error) {}
     }
-
-    this.unlistenFns = [];
 
     await this.phoneService.unregister();
 
@@ -731,9 +689,50 @@ export class MainComponent implements OnInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   protected onKeyDown(event: KeyboardEvent) {
 
-    if (this.tauriService.isMobile || !(event.ctrlKey && event.shiftKey && event.key.toLowerCase() == 'q'))
+    if (isMobile || !(event.ctrlKey && event.shiftKey && event.key.toLowerCase() == 'q'))
       return;
 
     this.layoutService.setShowDebug(true);
+  }
+
+  private async handleIncomingCalls() {
+
+    if (this.settingsService.disableAllNotifications() || !this.settingsService.callsNotifications())
+      return;
+
+    const linesCount = this.phoneService.lines().length;
+
+    const notificationPosition = this.settingsService.notificationsPosition();
+
+    const incomingCallsWindowLabel = 'incoming_calls';
+
+    const incomingCallsWindow = await Window.getByLabel(incomingCallsWindowLabel);
+
+    if (!incomingCallsWindow) {
+
+      await createWindowWithPayload<IncomingCallsPayload>(
+        this.ngZone,
+        incomingCallsWindowLabel,
+        'incoming-calls',
+        { linesCount, calls: this.incomingCalls(), notificationPosition },
+        {
+          width: 0,
+          height: 0,
+          resizable: false,
+          visible: false,
+          focus: false,
+          alwaysOnTop: true,
+          skipTaskbar: true,
+          autoclose: 60000
+        }
+      );
+
+    } else {
+
+      await emit<IncomingCallsPayload>(
+        `${incomingCallsWindowLabel}_refresh`,
+        { linesCount, calls: this.incomingCalls(), notificationPosition }
+      );
+    }
   }
 }

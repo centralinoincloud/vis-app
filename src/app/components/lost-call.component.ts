@@ -1,16 +1,18 @@
-import {Component, DestroyRef, OnInit} from '@angular/core';
+import {Component, DestroyRef, NgZone, OnInit} from '@angular/core';
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
 import {TranslateModule} from "@ngx-translate/core";
-import {TauriService} from "../services/tauri.service";
 import {NotificationPosition} from "../models/notification-position";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 import {faPhone, faTimes} from "@fortawesome/free-solid-svg-icons";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {first, timer} from "rxjs";
+import {timer} from "rxjs";
 import {LostCallPayload} from "../models/lost-call-payload";
 import {ItemCircleComponent} from "./ui/item-circle.component";
 import {Call} from "../models/call";
 import {NgClass} from "@angular/common";
+import {getCurrentWindow} from "@tauri-apps/api/window";
+import {isMobile, onceAsObservable} from "../common/tauri-utils";
+import {emit} from "@tauri-apps/api/event";
 
 @Component({
   standalone: true,
@@ -34,7 +36,7 @@ import {NgClass} from "@angular/common";
       <div class="px-2" [ngClass]="{ 'd-flex align-items-center justify-content-between': position == 'top-center' }">
         <div class="d-flex align-items-center mb-2">
           @if (call.numberInfo) {
-            <ui-item-circle [imageUrl]="call.numberInfo.imageUrl" [text]="call.numberInfo.name"
+            <ui-item-circle [imageUrl]="call.numberInfo.imageUrl ?? null" [text]="call.numberInfo.name"
                             size="sm" class="me-2" />
           }
           <div class="d-flex flex-column">
@@ -64,14 +66,13 @@ export class LostCallComponent implements OnInit {
   protected readonly fasTimes: IconDefinition = faTimes;
   protected readonly fasPhone: IconDefinition = faPhone;
 
-  constructor(private readonly tauriService: TauriService,
-              private readonly destroyRef: DestroyRef) {}
+  constructor(private readonly destroyRef: DestroyRef,
+              private readonly ngZone: NgZone) {}
 
   async ngOnInit() {
 
-    this.tauriService.listen<LostCallPayload>(`${this.tauriService.getWindow().label}_init`).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      first()
+    onceAsObservable<LostCallPayload>(this.ngZone, `${getCurrentWindow().label}_init`).pipe(
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: async payload => {
 
@@ -79,13 +80,13 @@ export class LostCallComponent implements OnInit {
 
         this.position = payload.position;
 
-        await this.tauriService.show();
+        await getCurrentWindow().show();
 
         const audio = new Audio('/notification.mp3');
 
         audio.volume = payload.volume;
 
-        if (!this.tauriService.isMobile && payload.output)
+        if (!isMobile && payload.output)
           await audio.setSinkId(payload.output);
 
         await audio.play();
@@ -98,17 +99,20 @@ export class LostCallComponent implements OnInit {
       next: async () => {
 
         if (!this.call)
-          await this.tauriService.close();
+          await getCurrentWindow().close();
       }
     });
 
-    await this.tauriService.emit(`${this.tauriService.getWindow().label}_ready`);
+    await emit(`${getCurrentWindow().label}_ready`);
   }
 
   protected async callBack() {
-    await this.tauriService.emit('lost_call_callback', this.call);
-    await this.tauriService.close();
-  };
 
-  protected close = () => this.tauriService.close();
+    if (this.call)
+      await emit<string>('lost_call_callback', this.call.number);
+
+    await getCurrentWindow().close();
+  }
+
+  protected readonly close = () => getCurrentWindow().close();
 }

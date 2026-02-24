@@ -1,43 +1,44 @@
 @include color-mode(light) {
 
   .topbar, .menu, .callbar, .phone-dropdown {
-    background-color: $gray-200;
+    background-color: $blue-100;
   }
 
   .calls-list::-webkit-scrollbar-thumb {
-    background-color: $gray-400;
+    background-color: $blue-300;
   }
 
   .menu-item {
 
-    &:hover, &.active.no-show-calls {
-      background-color: $gray-200;
+    &:hover, &.active {
+      background-color: $blue-150;
     }
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: $gray-200;
+    background-color: $blue-200;
   }
 
   .keypad-btn {
 
     &.digit {
 
-      border-color: $gray-300;
-      background-color: $gray-200;
+      border-color: $blue-200;
+      background-color: $blue-100;
 
       &:hover {
-        background-color: $gray-300;
+        background-color: $blue-150;
       }
     }
 
     &.call {
 
-      border-color: $gray-400;
-      background-color: $gray-300;
+      border-color: #193760;
+      background-color: #193760;
+      color: white;
 
       &:hover {
-        background-color: $gray-400;
+        background-color: #0f2340;
       }
     }
   }
@@ -46,102 +47,114 @@
 
     &:not(.empty):hover, &.active {
 
-      background-color: $gray-200;
+      background-color: $blue-100;
 
       .status-badge {
-        background-color: $gray-200;
+        background-color: $blue-100;
       }
     }
   }
 
   .placeholder {
-    background-color: $gray-400 !important;
+    background-color: $blue-300 !important;
   }
 
   .btn-success {
-    color: $gray-200;
+    color: $blue-100;
+  }
+
+  .btn-secondary {
+    background-color: #193760;
+    border-color: #193760;
+    color: white;
+
+    &:hover {
+      background-color: #0f2340;
+      border-color: #0f2340;
+      color: white;
+    }
   }
 
   .chat-wrapper {
-    background-color: $white;
+    background-color: #ffffff;
   }
 
   .chat {
 
     &:hover, &.selected {
-      background-color: $gray-200;
+      background-color: $blue-100;
     }
   }
 
   .chat-message {
 
-    background-color: $gray-300;
+    background-color: $blue-150;
 
     &.own {
 
-      color: $white;
+      color: #ffffff;
       background-color: $primary;
 
       .user {
-        color: $gray-300;
+        color: $blue-200;
       }
 
       .time {
-        color: $gray-400;
+        color: $blue-300;
       }
 
     }
 
     .user {
-      color: $gray-700;
+      color: $navy-700;
     }
 
     .time {
-      color: $gray-600;
+      color: $navy-600;
     }
   }
 
   .modal-header, .modal-footer, .section-header, .split-view-header, .split-view-footer, .split-view-item-header {
-    background-color: $gray-200;
+    background-color: $blue-100;
   }
 
   .selectable {
 
     &:hover, &.active {
-      background-color: $gray-200;
+      background-color: $blue-100;
     }
   }
 
   .clickable:hover {
-    background-color: $gray-200;
+    background-color: $blue-100;
   }
 
   .ng-select-disabled .ng-select-container {
-    background-color: $gray-200 !important;
+    background-color: $blue-100 !important;
   }
 
   .notification {
 
     &.unread {
-      background-color: $gray-200;
+      background-color: $blue-100;
     }
 
     &:hover {
-      background-color: $gray-300;
+      background-color: $blue-150;
     }
   }
 
   .phone-search-icon {
-    background-color: $gray-200;
+    background-color: $blue-100;
   }
 
   .call-keypad-btn {
 
-    border-color: $gray-300;
-    background-color: $gray-200;
+    border-color: $blue-200;
+    background-color: $blue-100;
 
     &:hover {
-      background-color: $gray-300;
+      background-color: $blue-150;
     }
   }
 
@@ -150,12 +163,52 @@
     .selectable {
 
       &.active-md {
-        background-color: $gray-200;
+        background-color: $blue-100;
       }
     }
   }
 
   .bg-body-subtle {
-    background-color: lighten($body-bg, 2%);
+    background-color: #ffffff;
+  }
+
+  .border-bottom, .border-top, .border-start, .border-end, .border {
+    border-color: $blue-200 !important;
+  }
+
+  .input-group-text {
+    background-color: $blue-50;
+    border-color: $blue-200;
+    color: $primary;
+  }
+
+  .form-control {
+    border-color: $blue-200;
+
+    &:focus {
+      border-color: $info;
+      box-shadow: 0 0 0 0.2rem rgba($info, 0.15);
+    }
+  }
+
+  .text-muted {
+    color: $navy-500 !important;
+  }
+
+  .btn-link {
+    color: $primary;
+
+    &:hover {
+      color: darken($primary, 10%);
+    }
+  }
+
+  .contact-item:hover {
+    background-color: $blue-100;
+  }
+
+  .member:hover {
+    background-color: $blue-100;
+    border-radius: 8px;
   }
 }

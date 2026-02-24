@@ -4,7 +4,21 @@ import {CacheService} from "./cache.service";
 import {NumberType} from "../models/number-type";
 import {NumberParentType} from "../models/number-parent-type";
 import {DEFAULT_USER_IMAGE} from "./user-api.service";
-import {TauriService} from "./tauri.service";
+import {isMobile} from "../common/tauri-utils";
+import {emit} from "@tauri-apps/api/event";
+
+// Device contacts bridge interface
+// Android: synchronous methods returning boolean/string
+// iOS: asynchronous methods returning Promise<boolean>/Promise<any[]>
+declare global {
+  interface Window {
+    DeviceContacts?: {
+      hasPermission(): boolean | Promise<boolean>;
+      searchContacts(query: string, limit?: number): string | Promise<any[]>;
+      requestPermission(): boolean | Promise<boolean>;
+    };
+  }
+}
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +43,7 @@ export class SearchService {
         .map(contact => ({
           name: contact.name,
           type: NumberType.Phone,
+          typeLabel: 'Telefono',
           parentType: NumberParentType.Contact,
           parentId: contact.id,
           number: contact.phone!,
@@ -39,6 +54,7 @@ export class SearchService {
         .map(contact => ({
           name: contact.name,
           type: NumberType.Phone,
+          typeLabel: 'Telefono 2',
           parentType: NumberParentType.Contact,
           parentId: contact.id,
           number: contact.phone2!,
@@ -49,6 +65,7 @@ export class SearchService {
         .map(contact => ({
           name: contact.name,
           type: NumberType.Mobile,
+          typeLabel: 'Cellulare',
           parentType: NumberParentType.Contact,
           parentId: contact.id,
           number: contact.mobile!,
@@ -59,6 +76,7 @@ export class SearchService {
         .map(user => ({
           name: `${user.firstName} ${user.lastName}`,
           type: NumberType.Line,
+          typeLabel: 'Interno',
           parentType: NumberParentType.User,
           parentId: user.id,
           number: user.mainLineNumber!.toString(),
@@ -71,6 +89,7 @@ export class SearchService {
         .map(user => ({
           name: `${user.firstName} ${user.lastName}`,
           type: NumberType.Mobile,
+          typeLabel: 'Cellulare',
           parentType: NumberParentType.User,
           parentId: user.id,
           number: user.mobilePhone,
@@ -83,6 +102,7 @@ export class SearchService {
         .map(line => ({
           name: line.name,
           type: NumberType.Line,
+          typeLabel: 'Linea',
           parentType: NumberParentType.Line,
           parentId: line.id,
           number: line.number.toString(),
@@ -93,6 +113,7 @@ export class SearchService {
         .map(department => ({
           name: department.name,
           type: NumberType.Department,
+          typeLabel: 'Reparto',
           parentType: NumberParentType.Department,
           parentId: department.id,
           number: department.answeringNumber!,
@@ -101,6 +122,7 @@ export class SearchService {
       ...speedDials.map(speedDial => ({
         name: `*${speedDial.position} - ${speedDial.name}`,
         type: NumberType.Phone,
+        typeLabel: 'Selezione rapida',
         parentType: NumberParentType.SpeedDial,
         parentId: speedDial.id,
         number: speedDial.number,
@@ -109,10 +131,112 @@ export class SearchService {
     ].sort((a, b) => a.name > b.name ? 1 : -1);
   });
 
-  constructor(private readonly cacheService: CacheService,
-              private readonly tauriService: TauriService) {
+  constructor(private readonly cacheService: CacheService) {
 
-    if (!tauriService.isMobile)
-      effect(() => this.tauriService.emit<ContactSearchItem[]>('contact_search_items', this.contactSearchItems()));
+    if (!isMobile) {
+      effect(() => emit<ContactSearchItem[]>('contact_search_items', this.contactSearchItems()));
+    } else {
+
+      effect(() => {
+        (window as any).__contactSearchItems = this.contactSearchItems();
+        console.log('[SearchService] Exposed', this.contactSearchItems().length, 'contacts to window.__contactSearchItems');
+      });
+    }
+  }
+
+  /**
+   * Search device contacts via native bridge (Android and iOS).
+   * Returns ContactSearchItem[] with source='device' for device contacts.
+   * @param query Search query (min 2 characters, or empty to get all)
+   * @param limit Maximum results (default 50)
+   * @param loadAll If true, bypass 2-char minimum and load all contacts
+   */
+  async searchDeviceContacts(query: string, limit: number = 50, loadAll: boolean = false): Promise<ContactSearchItem[]> {
+    if (!isMobile) {
+      return [];
+    }
+
+    // Check if DeviceContacts bridge is available
+    if (!window.DeviceContacts) {
+      console.log('[SearchService] DeviceContacts bridge not available');
+      return [];
+    }
+
+    // Min 2 characters for search (unless loadAll is true)
+    if (!loadAll && query.length < 2) {
+      return [];
+    }
+
+    try {
+      console.log('[SearchService] Searching device contacts for:', query);
+
+      // Call native bridge - handles both sync (Android) and async (iOS)
+      const result = window.DeviceContacts.searchContacts(query, limit);
+
+      let deviceContacts: Array<{
+        name: string;
+        number: string;
+        photoUri: string | null;
+        source: string;
+        numberType?: string;  // "Cellulare", "Casa", "Lavoro", etc.
+      }>;
+
+      if (result instanceof Promise) {
+        // iOS: async result (already parsed array)
+        deviceContacts = await result;
+      } else {
+        // Android: sync JSON string
+        deviceContacts = JSON.parse(result);
+      }
+
+      console.log('[SearchService] Found', deviceContacts.length, 'device contacts');
+
+      // Convert to ContactSearchItem format
+      const items: ContactSearchItem[] = deviceContacts.map(contact => ({
+        name: contact.name,
+        type: NumberType.Mobile,
+        typeLabel: contact.numberType || 'Telefono',
+        parentType: NumberParentType.DeviceContact,
+        parentId: 0,
+        number: contact.number,
+        searchString: contact.name,
+        imageUrl: contact.photoUri ?? undefined,
+        source: 'device'
+      }));
+
+      return items;
+    } catch (e) {
+      console.error('[SearchService] Error searching device contacts:', e);
+      return [];
+    }
+  }
+
+  /**
+   * Check if device contacts permission is granted (Android and iOS).
+   */
+  async hasDeviceContactsPermission(): Promise<boolean> {
+    if (!isMobile || !window.DeviceContacts) {
+      return false;
+    }
+    const result = window.DeviceContacts.hasPermission();
+    if (result instanceof Promise) {
+      return await result;
+    }
+    return result;
+  }
+
+  /**
+   * Request device contacts permission (Android and iOS).
+   * Returns true if permission was granted, false otherwise.
+   */
+  async requestDeviceContactsPermission(): Promise<boolean> {
+    if (!isMobile || !window.DeviceContacts) {
+      return false;
+    }
+    const result = window.DeviceContacts.requestPermission();
+    if (result instanceof Promise) {
+      return await result;
+    }
+    return result;
   }
 }

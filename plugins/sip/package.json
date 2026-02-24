@@ -1,0 +1,33 @@
+{
+  "name": "tauri-plugin-sip",
+  "version": "0.1.0",
+  "description": "Tauri plugin for SIP registration using Linphone SDK",
+  "author": "VisPhone",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist-js/index.js",
+      "require": "./dist-js/index.cjs"
+    }
+  },
+  "main": "./dist-js/index.cjs",
+  "module": "./dist-js/index.js",
+  "types": "./dist-js/index.d.ts",
+  "files": [
+    "dist-js"
+  ],
+  "devDependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "rollup": "^4.29.1",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "rollup-plugin-typescript2": "^0.36.0",
+    "typescript": "^5.7.2"
+  },
+  "peerDependencies": {
+    "@tauri-apps/api": "^2.2.0"
+  }
+}

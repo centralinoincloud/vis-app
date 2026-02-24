@@ -1,0 +1,12 @@
+﻿{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeDevCommand": "cross-replace npm run start -- --port 1421 --host $TAURI_DEV_HOST --serve-path / --disable-host-check",
+    "devUrl": "http://localhost:1421"
+  },
+  "bundle": {
+    "iOS": {
+      "developmentTeam": "4NW9EYV9FX"
+    }
+  }
+}

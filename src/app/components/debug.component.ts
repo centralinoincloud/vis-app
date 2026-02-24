@@ -19,7 +19,7 @@ import {
   faCircleInfo,
   faEraser,
   faPhone, faSearch,
-  faTimes, faUserNinja, faWaveSquare
+  faTimes, faUserNinja
 } from "@fortawesome/free-solid-svg-icons";
 import {SipCall} from "../models/sip-call";
 import {SipMessage} from "../models/sip-message";
@@ -28,7 +28,6 @@ import {ModalService} from "../services/modal.service";
 import {DatePipe, JsonPipe} from "@angular/common";
 import {RawSipMessage} from "../models/raw-sip-message";
 import {SipMessageDirection} from "../models/sip-message-direction";
-import {LogMessage} from "../models/log-message";
 import {PhoneLine} from "../models/phone-line";
 import {Settings} from "../models/settings";
 import {SettingsService} from "../services/settings.service";
@@ -65,30 +64,30 @@ import {SipSubscription} from "../models/sip-subscription";
     <div class="d-flex flex-column h-100">
       <div class="d-flex border-bottom" data-tauri-drag-region>
         <div class="user-select-none p-3">
-          <fa-icon [icon]="fasBug" class="me-3"/>
+          <fa-icon [icon]="fasBug" class="me-3" />
           <span class="fw-semibold">DEBUG</span>
         </div>
         <div class="flex-grow-1" data-tauri-drag-region></div>
         <div class="d-flex align-items-center">
-          @if (tabSplitView.activeTab() && ['logs', 'sip_provider_logs', 'sip_messages_sent', 'sip_messages_received',
-            'sip_calls'].includes(tabSplitView.activeTab()!.key)) {
+          @if (tabSplitView.activeTab() && ['logs', 'sip_messages_sent', 'sip_messages_received', 'sip_calls']
+                .includes(tabSplitView.activeTab()!.key)) {
             <div class="clickable text-center mw-6 p-3" (click)="clear();">
-              <fa-icon [icon]="fasEraser"/>
+              <fa-icon [icon]="fasEraser" />
             </div>
           }
           <div class="clickable text-center mw-6 p-3" (click)="close();">
-            <fa-icon [icon]="fasTimes"/>
+            <fa-icon [icon]="fasTimes" />
           </div>
         </div>
       </div>
       <div class="flex-grow-1 minh-0">
         <ui-tab-split-view #tabSplitView [tabs]="tabs">
           <ng-template #tabSplitViewTabHeaderEnd let-tab>
-            @if (['logs', 'sip_provider_logs', 'sip_messages_sent', 'sip_messages_received', 'sip_calls'].includes(tab.key)) {
+            @if (['logs', 'sip_messages_sent', 'sip_messages_received', 'sip_calls'].includes(tab.key)) {
               <div class="pe-3">
                 <div class="input-group">
-                  <fa-icon [icon]="fasSearch" class="input-group-text"/>
-                  <input [(ngModel)]="searchQuery" class="form-control" [placeholder]="'Search'"/>
+                  <fa-icon [icon]="fasSearch" class="input-group-text" />
+                  <input [(ngModel)]="searchQuery" class="form-control" [placeholder]="'Search'" />
                 </div>
               </div>
             }
@@ -129,20 +128,12 @@ import {SipSubscription} from "../models/sip-subscription";
                 <div class="bg-info-subtle border-bottom fs-6 px-3 py-1">settings</div>
                 <div class="d-flex flex-column border-bottom gap-1 px-3 py-2">
                   @for (item of object.entries(settings()); track item[0]) {
-                    <div class="d-flex justify-content-between gap-3 small lh-3">
+                    <div class="d-flex gap-3 small lh-3">
                       <div class="text-truncate w-50">{{ item[0] }}</div>
-                      <code>
-                        <pre class="m-0">{{ item[1] | json }}</pre>
-                      </code>
+                      <code class="text-end w-50">{{ item[1] | json }}</code>
                     </div>
                   }
                 </div>
-              }
-              @case ('sip_provider_logs') {
-                @for (message of sipProviderLogs(); track message.id; let index = $index) {
-                  <div class="text-break px-3 py-1" [class.border-top]="index > 0"
-                       [innerText]="message.message.trim()"></div>
-                }
               }
               @case ('sip_messages_sent') {
                 @for (message of outgoingSipMessages(); track message.rawMessage.id; let index = $index) {
@@ -185,7 +176,7 @@ import {SipSubscription} from "../models/sip-subscription";
                 }
               }
               @case ('impersonate') {
-                <app-debug-impersonate/>
+                <app-debug-impersonate />
               }
             }
           </ng-template>
@@ -196,7 +187,7 @@ import {SipSubscription} from "../models/sip-subscription";
 })
 export class DebugComponent implements AfterViewInit {
 
-  @ViewChild('tabSplitView') tabSplitViewComponent?: TabSplitViewComponent;
+  @ViewChild('tabSplitView') protected readonly tabSplitViewComponent?: TabSplitViewComponent;
 
   private readonly _logs: WritableSignal<(Log & { text: string })[]> = signal<(Log & { text: string })[]>([]);
 
@@ -210,18 +201,6 @@ export class DebugComponent implements AfterViewInit {
       logs = logs.filter(log => log.text.toLowerCase().includes(searchQuery.toLowerCase()));
 
     return logs;
-  });
-
-  protected readonly sipProviderLogs: Signal<LogMessage[]> = computed<LogMessage[]>(() => {
-
-    let sipProviderLogs = this.debugService.sipProviderLogs();
-
-    const searchQuery = this.searchQuery();
-
-    if (searchQuery.trim())
-      sipProviderLogs = sipProviderLogs.filter(log => log.message.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    return sipProviderLogs.sort((a, b) => a.time > b.time ? 1 : -1);
   });
 
   protected readonly incomingSipMessages: Signal<{ rawMessage: RawSipMessage, message?: SipMessage }[]> =
@@ -280,7 +259,6 @@ export class DebugComponent implements AfterViewInit {
   protected readonly tabs: Tab[] = [
     { key: 'logs', label: 'Logs', icon: faBarsStaggered },
     { key: 'status', label: 'Status', icon: faCircleInfo },
-    { key: 'sip_provider_logs', label: 'SIP provider logs', icon: faWaveSquare },
     { key: 'sip_messages_sent', label: 'SIP messages (sent)', icon: faArrowUp },
     { key: 'sip_messages_received', label: 'SIP messages (received)', icon: faArrowDown },
     { key: 'sip_calls', label: 'SIP calls', icon: faPhone },
@@ -352,10 +330,6 @@ export class DebugComponent implements AfterViewInit {
 
       case 'logs':
         this.logger.clear();
-        break;
-
-      case 'sip_provider_logs':
-        this.debugService.clearLogs();
         break;
 
       case 'sip_messages_sent':

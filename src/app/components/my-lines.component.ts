@@ -28,7 +28,7 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
         <div class="border-bottom">
           <div class="d-flex align-items-center">
             <div class="clickable text-center user-select-none border-end mw-6 p-3" (click)="selectedLine = undefined">
-              <fa-icon [icon]="fasChevronLeft"></fa-icon>
+              <fa-icon [icon]="fasChevronLeft" />
             </div>
             <ui-item-circle [text]="selectedLine!.name" [size]="'sm'" class="ps-3" />
             <div class="flex-grow-1 text-truncate user-select-none w-0 p-3">

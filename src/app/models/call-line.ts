@@ -4,4 +4,5 @@ export interface CallLine {
   number: string;
   name: string;
   provider: PhoneLineProvider;
+  deviceName: string;
 }

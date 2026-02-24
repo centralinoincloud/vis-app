@@ -5,6 +5,7 @@ import {PresenceStatus} from "./presence-status";
 export interface ContactSearchItem {
   name: string;
   type: NumberType;
+  typeLabel: string;  // "Cellulare", "Telefono", "Interno", etc.
   parentId: number;
   parentType: NumberParentType;
   number: string;
@@ -12,4 +13,5 @@ export interface ContactSearchItem {
   imageUrl?: string;
   presenceStatus?: PresenceStatus;
   searchString: string;
+  source?: 'api' | 'device';
 }

@@ -2,28 +2,34 @@ import {computed, effect, Injectable, Signal, signal, WritableSignal} from '@ang
 import {SettingsService} from "./settings.service";
 import {LinphoneService} from "./linphone.service";
 import {MediaDevice} from "../models/media-device";
+import {isMobile} from "../common/tauri-utils";
 
 @Injectable({
   providedIn: 'root'
 })
 export class MediaService {
 
-  private readonly audioDevices: WritableSignal<MediaDevice[]> = signal<MediaDevice[]>([]);
+  private readonly nativeAudioDevices: WritableSignal<MediaDevice[]> = signal<MediaDevice[]>([]);
 
-  private readonly videoDevices: WritableSignal<MediaDevice[]> = signal<MediaDevice[]>([]);
+  private readonly nativeVideoDevices: WritableSignal<MediaDevice[]> = signal<MediaDevice[]>([]);
 
-  readonly audioInputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
-    this.audioDevices().filter(device => device.input));
+  private readonly webViewAudioDevices: WritableSignal<MediaDevice[]> = signal<MediaDevice[]>([]);
 
-  readonly audioOutputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
-    this.audioDevices().filter(device => device.output));
+  readonly nativeAudioInputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
+    this.nativeAudioDevices().filter(device => device.input));
 
-  readonly videoInputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
-    this.videoDevices().filter(device => device.input));
+  readonly nativeAudioOutputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
+    this.nativeAudioDevices().filter(device => device.output));
+
+  readonly webViewAudioOutputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
+    this.webViewAudioDevices().filter(device => device.output));
+
+  readonly nativeVideoInputDevices: Signal<MediaDevice[]> = computed<MediaDevice[]>(() =>
+    this.nativeVideoDevices().filter(device => device.input));
 
   readonly audioInputDeviceId: Signal<string | null> = computed<string | null>(() => {
 
-    const audioInputDevices = this.audioInputDevices();
+    const audioInputDevices = this.nativeAudioInputDevices();
 
     const audioInputDeviceId = this.settingsService.audioInputDeviceId();
 
@@ -33,7 +39,7 @@ export class MediaService {
 
   readonly audioOutputDeviceId: Signal<string | null> = computed<string | null>(() => {
 
-    const audioOutputDevices = this.audioOutputDevices();
+    const audioOutputDevices = this.nativeAudioOutputDevices();
 
     const audioOutputDeviceId = this.settingsService.audioOutputDeviceId();
 
@@ -43,7 +49,7 @@ export class MediaService {
 
   readonly videoInputDeviceId: Signal<string | null> = computed<string | null>(() => {
 
-    const videoInputDevices = this.videoInputDevices();
+    const videoInputDevices = this.nativeVideoInputDevices();
 
     const videoInputDeviceId = this.settingsService.videoInputDeviceId();
 
@@ -53,7 +59,7 @@ export class MediaService {
 
   readonly ringerDeviceId: Signal<string | null> = computed<string | null>(() => {
 
-    const audioOutputDevices = this.audioOutputDevices();
+    const audioOutputDevices = this.nativeAudioOutputDevices();
 
     const ringerDeviceId = this.settingsService.ringerDeviceId();
 
@@ -63,7 +69,7 @@ export class MediaService {
 
   readonly notificationsOutputDeviceId: Signal<string | null> = computed<string | null>(() => {
 
-    const audioOutputDevices = this.audioOutputDevices();
+    const audioOutputDevices = this.webViewAudioOutputDevices();
 
     const notificationsOutputDeviceId = this.settingsService.notificationsOutputDeviceId();
 
@@ -107,15 +113,33 @@ export class MediaService {
     });
   }
 
-  readonly init: () => Promise<void> = () => this.reloadLinphoneDevices();
+  async init() {
 
-  async reloadLinphoneDevices() {
+    await this.reloadDevices();
 
-    this.audioDevices.set((await this.linphoneService.getAudioDevices()).map(device =>
+    navigator.mediaDevices.addEventListener('devicechange', () => this.reloadDevices());
+  };
+
+  async reloadDevices() {
+
+    if (isMobile)
+      return;
+
+    this.nativeAudioDevices.set((await this.linphoneService.getAudioDevices()).map(device =>
       ({ deviceId: device.id, name: device.name, input: ['all', 'record'].includes(device.capabilities),
         output: ['all', 'play'].includes(device.capabilities) })));
 
-    this.videoDevices.set((await this.linphoneService.getVideoDevices()).map(device =>
+    this.nativeVideoDevices.set((await this.linphoneService.getVideoDevices()).map(device =>
       ({ deviceId: device, name: device, input: true, output: false })));
+
+    this.webViewAudioDevices.set((await navigator.mediaDevices.enumerateDevices())
+      .filter(device => ['audioinput', 'audiooutput'].includes(device.kind))
+      .map(device => ({
+        deviceId: device.deviceId,
+        name: device.label,
+        input: device.kind == 'audioinput',
+        output: device.kind == 'audiooutput'
+      }))
+    );
   }
 }

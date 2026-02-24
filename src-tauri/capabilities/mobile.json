@@ -11,6 +11,6 @@
     "fs:default",
     "deep-link:default",
     "safe-area-insets:default",
-    "opener:allow-default-urls"
+    "sip:default"
   ]
 }

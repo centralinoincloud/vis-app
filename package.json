@@ -1,6 +1,6 @@
 {
   "name": "vis-app",
-  "version": "2.1.5",
+  "version": "2.3.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "tauri": "dotenvx run -- tauri",
     "build:plugins": "node scripts/build_plugins.mjs",
-    "make:release": "node scripts/make_release.mjs"
+    "make:release": "node scripts/make_release.mjs",
+    "set:version": "node scripts/set_version.mjs"
   },
   "private": true,
   "dependencies": {

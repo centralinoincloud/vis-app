@@ -29,7 +29,7 @@ import {ModalComponent} from "../ui/modal.component";
                          placeholder="{{ 'chat.select_user' | translate }}">
                 @for (user of users; track user.id) {
                   <ng-option [value]="user">
-                    <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;"/>
+                    <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;" />
                     <span>{{ user.firstName }} {{ user.lastName }}</span>
                   </ng-option>
                 }
@@ -49,7 +49,7 @@ import {ModalComponent} from "../ui/modal.component";
             @if (user) {
               <div class="d-flex align-items-center me-3">
                 <img [src]="userImages[user.id]" class="rounded-circle border me-2"
-                     style="width: 32px; height: 32px;"/>
+                     style="width: 32px; height: 32px;" />
                 <span>{{ user.firstName }} {{ user.lastName }}</span>
               </div>
             }
@@ -57,7 +57,7 @@ import {ModalComponent} from "../ui/modal.component";
               <div class="d-flex align-items-center justify-content-between mt-3">
                 <div class="d-flex align-items-center me-3">
                   <img [src]="userImages[selectedUser.id]"
-                       class="rounded-circle border me-2" style="width: 32px; height: 32px;"/>
+                       class="rounded-circle border me-2" style="width: 32px; height: 32px;" />
                   <span>{{ selectedUser.firstName }} {{ selectedUser.lastName }}</span>
                 </div>
                 <button class="btn btn-warning rounded-circle" (click)="removeUser(selectedUser)"

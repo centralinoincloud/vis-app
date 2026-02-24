@@ -1,0 +1,106 @@
+.build-docker:
+  stage: build
+  services:
+    - docker:28
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE: $CI_REGISTRY_IMAGE
+    DOCKERFILE: Dockerfile
+    EXTRA_OPTS: ""
+  script:
+    - echo $CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker buildx create --driver docker-container --name gitlab_job_$CI_JOB_ID
+    - >
+      docker buildx build
+      --progress=plain
+      --builder gitlab_job_$CI_JOB_ID
+      --cache-to type=registry,ref=$IMAGE/cache:$CI_COMMIT_REF_NAME,mode=max
+      --cache-from type=registry,ref=$IMAGE/cache:$CI_COMMIT_REF_NAME
+      --tag $IMAGE:$(if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then echo latest; else echo $CI_COMMIT_REF_NAME; fi)
+      --tag $IMAGE:${CI_COMMIT_REF_NAME}_$CI_COMMIT_SHA
+      --label "org.opencontainers.image.created=$CI_COMMIT_TIMESTAMP"
+      --label "org.opencontainers.image.authors=$CI_COMMIT_AUTHOR"
+      --label "org.opencontainers.image.url=$CI_PROJECT_URL"
+      --label "org.opencontainers.image.title=$CI_PROJECT_TITLE"
+      --label "org.opencontainers.image.source=$CI_PROJECT_URL"
+      --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
+      --file $DOCKERFILE
+      --push
+      $EXTRA_OPTS
+      .
+  after_script:
+    - docker buildx rm --builder gitlab_job_$CI_JOB_ID
+
+.build-package:
+  before_script:
+    - npm install
+    - npm run build:plugins
+  after_script:
+    - |
+      curl --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file ./$PACKAGE_OUTPUT_PATH \
+        $CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/$(cat ./package.json | jq -r .name)_$CI_COMMIT_REF_NAME/$(cat ./package.json | jq -r .version)/$PACKAGE_FILENAME
+
+build-base:
+  extends: .build-docker
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/build_base
+    DOCKERFILE: Dockerfile.base
+
+build-windows-base:
+  extends: .build-docker
+  needs: [build-base]
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/build_windows_base
+    DOCKERFILE: Dockerfile.windows
+    EXTRA_OPTS: |
+      --build-arg BUILD_BASE_IMAGE=$CI_REGISTRY_IMAGE/build_base
+      --build-arg BUILD_BASE_TAG=${CI_COMMIT_REF_NAME}_$CI_COMMIT_SHA
+
+build-android-base:
+  extends: .build-docker
+  needs: [build-base]
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/build_android_base
+    DOCKERFILE: Dockerfile.android
+    EXTRA_OPTS: |
+      --build-arg BUILD_BASE_IMAGE=$CI_REGISTRY_IMAGE/build_base
+      --build-arg BUILD_BASE_TAG=${CI_COMMIT_REF_NAME}_$CI_COMMIT_SHA
+
+build-windows-x86_64:
+  extends: .build-package
+  stage: build
+  needs: [build-windows-base]
+  image: $CI_REGISTRY_IMAGE/build_windows_base:${CI_COMMIT_REF_NAME}_$CI_COMMIT_SHA
+  variables:
+    PACKAGE_OUTPUT_PATH: src-tauri/target/x86_64-pc-windows-msvc/release/vis-app-windows-x86_64.zip
+    PACKAGE_FILENAME: vis-app-windows-x86_64.zip
+    LINPHONE_WIN_SDK_PATH: $CI_PROJECT_DIR/linphone-sdk/win64
+  script:
+    - |
+      wget -nv \
+        https://gitlab.2000net.it/api/v4/projects/298/repository/files/linphone-sdk-win64-5.4.73.zip/raw?ref=main \
+        --header="PRIVATE-TOKEN: $VIS_GROUP_CI_TOKEN" \
+        -O linphone-sdk.zip
+    - unzip -q linphone-sdk.zip
+    - npm run tauri build -- --ci --no-bundle --runner cargo-xwin --target x86_64-pc-windows-msvc
+    - |
+      cd src-tauri/target/x86_64-pc-windows-msvc/release
+      zip -r vis-app-windows-x86_64.zip \
+        vis-app.exe \
+        *.dll \
+        *.pdb \
+        ringtone.wav \
+        mediastreamer \
+        share
+
+build-android-aarch64:
+  extends: .build-package
+  stage: build
+  needs: [build-android-base]
+  image: $CI_REGISTRY_IMAGE/build_android_base:${CI_COMMIT_REF_NAME}_$CI_COMMIT_SHA
+  variables:
+    PACKAGE_OUTPUT_PATH: src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk
+    PACKAGE_FILENAME: app-arm64-debug.apk
+  script:
+    - npm run tauri android build -- --ci --debug --apk --target aarch64 --split-per-abi

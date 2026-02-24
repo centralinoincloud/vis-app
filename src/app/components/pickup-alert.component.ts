@@ -1,17 +1,19 @@
-import {Component, DestroyRef, OnInit} from '@angular/core';
+import {Component, DestroyRef, NgZone, OnInit} from '@angular/core';
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {ItemCircleComponent} from "./ui/item-circle.component";
 import {TranslateModule} from "@ngx-translate/core";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 import {faArrowRight, faPhone, faPhoneFlip, faTimes} from "@fortawesome/free-solid-svg-icons";
-import {TauriService} from "../services/tauri.service";
 import {PickupAlert} from "../models/pickup-alert";
-import {first, timer} from "rxjs";
+import {timer} from "rxjs";
 import {PickupNotificationPolicy} from "../models/pickup-notification-policy";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {PickupAlertPayload} from "../models/pickup-alert-payload";
 import {NotificationPosition} from "../models/notification-position";
 import {NgClass} from "@angular/common";
+import {getCurrentWindow} from "@tauri-apps/api/window";
+import {isMobile, onceAsObservable} from "../common/tauri-utils";
+import {emit} from "@tauri-apps/api/event";
 
 @Component({
   standalone: true,
@@ -35,7 +37,7 @@ import {NgClass} from "@angular/common";
       <div class="px-2" [ngClass]="{ 'd-flex align-items-center justify-content-between': position == 'top-center' }">
         <div class="d-flex align-items-center justify-content-between mb-2 me-1">
           <div class="d-flex align-items-center">
-            <ui-item-circle [imageUrl]="alert.callingImageUrl" [text]="alert.callingName || '?'"
+            <ui-item-circle [imageUrl]="alert.callingImageUrl ?? null" [text]="alert.callingName || '?'"
                             size="sm" class="me-2" />
             <div class="d-flex flex-column" style="width: 120px;">
               @if (alert.callingName) {
@@ -49,7 +51,7 @@ import {NgClass} from "@angular/common";
             <fa-icon [icon]="fasArrowRight" />
           </div>
           <div class="d-flex align-items-center">
-            <ui-item-circle [imageUrl]="alert.calledImageUrl" [text]="alert.calledName || '?'"
+            <ui-item-circle [imageUrl]="alert.calledImageUrl ?? null" [text]="alert.calledName || '?'"
                             size="sm" class="me-2" />
             <div class="d-flex flex-column" style="width: 120px;">
               @if (alert.calledName) {
@@ -78,14 +80,13 @@ export class PickupAlertComponent implements OnInit {
   protected readonly fasPhoneFlip: IconDefinition = faPhoneFlip;
   protected readonly fasArrowRight: IconDefinition = faArrowRight;
 
-  constructor(private readonly tauriService: TauriService,
-              private readonly destroyRef: DestroyRef) {}
+  constructor(private readonly destroyRef: DestroyRef,
+              private readonly ngZone: NgZone) {}
 
   async ngOnInit() {
 
-    this.tauriService.listen<PickupAlertPayload>(`${this.tauriService.getWindow().label}_init`).pipe(
+    onceAsObservable<PickupAlertPayload>(this.ngZone, `${getCurrentWindow().label}_init`).pipe(
       takeUntilDestroyed(this.destroyRef),
-      first()
     ).subscribe({
       next: async payload => {
 
@@ -93,7 +94,7 @@ export class PickupAlertComponent implements OnInit {
 
         this.position = payload.position;
 
-        await this.tauriService.show();
+        await getCurrentWindow().show();
 
         if (this.alert.notificationPolicy == PickupNotificationPolicy.AudioAndVisualAlert) {
 
@@ -101,7 +102,7 @@ export class PickupAlertComponent implements OnInit {
 
           audio.volume = payload.volume;
 
-          if (!this.tauriService.isMobile && payload.output)
+          if (!isMobile && payload.output)
             await audio.setSinkId(payload.output);
 
           await audio.play();
@@ -110,7 +111,7 @@ export class PickupAlertComponent implements OnInit {
         timer(8000).pipe(
           takeUntilDestroyed(this.destroyRef)
         ).subscribe({
-          next: () => this.tauriService.close()
+          next: () => getCurrentWindow().close()
         });
       }
     });
@@ -121,17 +122,20 @@ export class PickupAlertComponent implements OnInit {
       next: async () => {
 
         if (!this.alert)
-          await this.tauriService.close();
+          await getCurrentWindow().close();
       }
     });
 
-    await this.tauriService.emit(`${this.tauriService.getWindow().label}_ready`);
+    await emit(`${getCurrentWindow().label}_ready`);
   }
 
   protected async pickup() {
-    await this.tauriService.emit('call_pickup', this.alert);
-    await this.tauriService.close();
+
+    if (this.alert)
+      await emit<PickupAlert>('call_pickup', this.alert);
+
+    await getCurrentWindow().close();
   }
 
-  protected readonly close = () => this.tauriService.close();
+  protected readonly close: () => Promise<void> = () => getCurrentWindow().close();
 }

@@ -18,16 +18,22 @@ export class Logger {
 
   private clearCallbacks: (() => void)[] = [];
 
+  private consoleFilters: ((level: LogLevel, ...data: any[]) => boolean)[] = [];
+
   patchConsole() {
 
     window.console = {
       ...window.console,
-      log: (...data: any[]) => this.info(data),
+      log: (...data: any[]) => this.info(...data),
       debug: (...data: any[]) => this.debug(...data),
-      info: (...data: any[]) => this.info(data),
+      info: (...data: any[]) => this.info(...data),
       warn: (...data: any[]) => this.warn(...data),
       error: (...data: any[]) => this.error(...data)
     }
+  }
+
+  filterConsole(filter: (level: LogLevel, ...data: any[]) => boolean) {
+    this.consoleFilters.push(filter);
   }
 
   readonly getLogs = (): Log[] => this._logs;
@@ -78,24 +84,30 @@ export class Logger {
 
   private log(level: LogLevel, ...data: any[]) {
 
-    switch (level) {
+    let logToConsole: boolean = true;
 
-      case "debug":
-        this.console.debug(...data);
-        break;
+    for (const filter of this.consoleFilters)
+      logToConsole = filter(level, ...data);
 
-      case "info":
-        this.console.info(...data);
-        break;
+    if (logToConsole)
+      switch (level) {
 
-      case "warn":
-        this.console.warn(...data);
-        break;
+        case "debug":
+          this.console.debug(...data);
+          break;
 
-      case "error":
-        this.console.error(...data);
-        break;
-    }
+        case "info":
+          this.console.info(...data);
+          break;
+
+        case "warn":
+          this.console.warn(...data);
+          break;
+
+        case "error":
+          this.console.error(...data);
+          break;
+      }
 
     const log: Log = { time: new Date().getTime(), level, data };
 

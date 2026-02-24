@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   computed,
   input,
@@ -18,7 +18,8 @@ import {
   faHashtag, faInfoCircle,
   faMobilePhone,
   faPhone,
-  faSearch
+  faSearch,
+  faTimes
 } from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
@@ -58,13 +59,31 @@ import {presenceColor} from "../../common/presence-utils";
   ],
   template: `
     <ui-split-view #splitView [items]="filteredItems()" [itemSize]="57" [trackBy]="trackBy">
-      <ng-template #splitViewHeader>
-        <div class="input-group">
-          <fa-icon [icon]="fasSearch" class="d-block input-group-text rounded-0 border-0 border-end mw-6 p-3" />
-          <input [(ngModel)]="searchQuery" class="form-control form-control-clear rounded-0 p-3"
-                 [placeholder]="'common.search' | translate"/>
-        </div>
-      </ng-template>
+      @if (title() || showSearch()) {
+        <ng-template #splitViewHeader>
+          @if (title()) {
+            <div class="d-flex align-items-center border-bottom">
+              @if (icon()) {
+                <fa-icon [icon]="icon()!" class="d-block text-center fs-5 mw-4 ms-3" />
+              }
+              <div class="flex-grow-1 text-truncate user-select-none fw-semibold w-0 p-3">
+                {{ title()! | translate }}
+              </div>
+            </div>
+          }
+          @if (showSearch()) {
+            <div class="input-group">
+              <fa-icon [icon]="fasSearch" class="d-block input-group-text rounded-0 border-0 border-end mw-6 p-3" />
+              <input [(ngModel)]="searchQuery" class="form-control form-control-clear rounded-0 p-3"
+                     [placeholder]="'common.search' | translate"/>
+              @if (searchQuery()) {
+                <fa-icon [icon]="fasTimes" class="d-flex align-items-center input-group-text rounded-0 border-0 px-3 cursor-pointer"
+                         (click)="clearSearch()" />
+              }
+            </div>
+          }
+        </ng-template>
+      }
       <ng-template #splitViewListItem let-item>
         <div class="contact-item d-flex align-items-center h-100">
           <ui-item-circle [text]="item.name" [imageUrl]="item.imageUrl" [initials]="item.initials"
@@ -96,7 +115,7 @@ import {presenceColor} from "../../common/presence-utils";
              || (item.userId && item.userId != user()?.id)) {
           <div class="d-flex align-items-center border-bottom gap-3 p-3">
             @if (item.line && (item.type != itemType.User || item.userId != user()?.id)) {
-              <button class="btn btn-secondary" (click)="call(item.line)">
+              <button class="btn btn-secondary" (click)="call(item.line, item.name, item.imageUrl)">
                 <fa-icon [icon]="fasPhone" class="me-2" />
                 <span>{{ 'common.do_call' | translate }}</span>
               </button>
@@ -143,7 +162,7 @@ import {presenceColor} from "../../common/presence-utils";
                 </div>
                 <div class="d-flex align-items-center">
                   <button class="btn btn-secondary rounded-circle mw-5 me-2" [triggers]="'hover'"
-                          [ngbTooltip]="'common.do_call' | translate" (click)="call(phone)">
+                          [ngbTooltip]="'common.do_call' | translate" (click)="call(phone, item.name, item.imageUrl)">
                     <fa-icon [icon]="fasPhone" />
                   </button>
                   <button class="btn btn-secondary rounded-circle mw-5" [triggers]="'hover'"
@@ -165,7 +184,7 @@ import {presenceColor} from "../../common/presence-utils";
               </div>
               <div class="d-flex align-items-center">
                 <button class="btn btn-secondary rounded-circle mw-5 me-2" [triggers]="'hover'"
-                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.mobile)">
+                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.mobile, item.name, item.imageUrl)">
                   <fa-icon [icon]="fasPhone" />
                 </button>
                 <button class="btn btn-secondary rounded-circle mw-5" [triggers]="'hover'"
@@ -186,7 +205,7 @@ import {presenceColor} from "../../common/presence-utils";
               </div>
               <div class="d-flex align-items-center">
                 <button class="btn btn-secondary rounded-circle mw-5 me-2" [triggers]="'hover'"
-                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.line)">
+                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.line, item.name, item.imageUrl)">
                   <fa-icon [icon]="fasPhone" />
                 </button>
                 <button class="btn btn-secondary rounded-circle mw-5" [triggers]="'hover'"
@@ -207,7 +226,7 @@ import {presenceColor} from "../../common/presence-utils";
               </div>
               <div class="d-flex align-items-center">
                 <button class="btn btn-secondary rounded-circle mw-5 me-2" [triggers]="'hover'"
-                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.answeringNumber)">
+                        [ngbTooltip]="'common.do_call' | translate" (click)="call(item.answeringNumber, item.name, item.imageUrl)">
                   <fa-icon [icon]="fasPhone" />
                 </button>
                 <button class="btn btn-secondary rounded-circle mw-5" [triggers]="'hover'"
@@ -226,7 +245,7 @@ import {presenceColor} from "../../common/presence-utils";
               @for (member of item.members; track member) {
                 <div class="p-3" style="width: 130px;">
                   <div class="member d-flex flex-column align-items-center justify-content-center mb-1"
-                       [ngbTooltip]="'common.do_call' | translate" [triggers]="'hover'" (click)="call(member.line!)">
+                       [ngbTooltip]="'common.do_call' | translate" [triggers]="'hover'" (click)="call(member.line!, member.name, member.imageUrl)">
                     <ui-item-circle [text]="member.name" [imageUrl]="member.imageUrl" [initials]="member.initials"
                                     [color]="member.color" size="xxxl" class="mb-3"
                                     [dotColor]="presenceColor(member.presenceStatus)" />
@@ -288,6 +307,12 @@ export class ContactsViewComponent {
 
   readonly inputItems: InputSignal<ContactViewModel[]> = input<ContactViewModel[]>([], { alias: 'items' });
 
+  readonly showSearch: InputSignal<boolean> = input<boolean>(true);
+
+  readonly title: InputSignal<string | undefined> = input<string | undefined>(undefined);
+
+  readonly icon: InputSignal<IconDefinition | undefined> = input<IconDefinition | undefined>(undefined);
+
   protected readonly items: Signal<ContactViewModel[]> = computed<ContactViewModel[]>(() => {
 
     const presenceInfo = this.presenceService.presenceInfo();
@@ -308,9 +333,30 @@ export class ContactsViewComponent {
 
     let items = this.items();
 
-    if (searchQuery.trim())
-      items = items.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase())
-        || item.company?.toLowerCase().includes(searchQuery.toLowerCase()));
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      const results: ContactViewModel[] = [];
+
+      for (const item of items) {
+        // If the group/department name matches, include the whole group
+        if (item.name.toLowerCase().includes(query)
+            || item.company?.toLowerCase().includes(query)
+            || item.answeringNumber?.toLowerCase().includes(query)) {
+          results.push(item);
+        } else if (item.members) {
+          // Otherwise, find matching lines and add them as individual items
+          // Search by line number or line name (member.name contains "number - name")
+          const matchingMembers = item.members.filter(member =>
+            member.name.toLowerCase().includes(query)
+            || member.line?.toLowerCase().includes(query)
+          );
+          // Add each matching line as a standalone item (not inside a group)
+          results.push(...matchingMembers);
+        }
+      }
+
+      items = results;
+    }
 
     return items.sort((a, b) => a.name > b.name ? 1 : -1);
   });
@@ -338,6 +384,7 @@ export class ContactsViewComponent {
   protected readonly fasArrowsSplitUpAndLeft: IconDefinition = faArrowsSplitUpAndLeft;
   protected readonly fasClipboard: IconDefinition = faClipboard;
   protected readonly fasInfoCircle: IconDefinition = faInfoCircle;
+  protected readonly fasTimes: IconDefinition = faTimes;
 
   constructor(private readonly router: Router,
               private readonly recentsService: RecentsService,
@@ -345,8 +392,8 @@ export class ContactsViewComponent {
               private readonly authService: AuthService,
               private readonly phoneService: PhoneService) {}
 
-  protected readonly call = (number: string) =>
-    this.phoneService.call(number);
+  protected readonly call = (number: string, name?: string, imageUrl?: string) =>
+    this.phoneService.call(number, name ? { name, imageUrl } : undefined);
 
   protected readonly chat = (userId: number) =>
     this.router.navigate(['/chat'], { queryParams: { user_id: userId } });
@@ -356,6 +403,11 @@ export class ContactsViewComponent {
 
   protected readonly copy = (value: string) =>
     navigator.clipboard.writeText(value);
+
+  protected clearSearch() {
+    this.searchQuery.set('');
+    this.splitViewComponent?.setSelectedItem(null);
+  }
 
   selectItem(item: ContactViewModel) {
 

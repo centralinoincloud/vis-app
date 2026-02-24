@@ -307,6 +307,18 @@
           "markdownDescription": "Denies the accept command without any pre-configured scope."
         },
         {
+          "description": "Enables the add_participant command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-participant",
+          "markdownDescription": "Enables the add_participant command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_participant command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-participant",
+          "markdownDescription": "Denies the add_participant command without any pre-configured scope."
+        },
+        {
           "description": "Enables the call command without any pre-configured scope.",
           "type": "string",
           "const": "allow-call",
@@ -367,6 +379,18 @@
           "markdownDescription": "Denies the download_openh264 command without any pre-configured scope."
         },
         {
+          "description": "Enables the enter_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-enter-conference",
+          "markdownDescription": "Enables the enter_conference command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the enter_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-enter-conference",
+          "markdownDescription": "Denies the enter_conference command without any pre-configured scope."
+        },
+        {
           "description": "Enables the get_accounts command without any pre-configured scope.",
           "type": "string",
           "const": "allow-get-accounts",
@@ -415,6 +439,18 @@
           "markdownDescription": "Denies the get_calls command without any pre-configured scope."
         },
         {
+          "description": "Enables the get_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-conference",
+          "markdownDescription": "Enables the get_conference command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-conference",
+          "markdownDescription": "Denies the get_conference command without any pre-configured scope."
+        },
+        {
           "description": "Enables the get_video_codecs command without any pre-configured scope.",
           "type": "string",
           "const": "allow-get-video-codecs",
@@ -449,6 +485,18 @@
           "type": "string",
           "const": "deny-initialize",
           "markdownDescription": "Denies the initialize command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the leave_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-leave-conference",
+          "markdownDescription": "Enables the leave_conference command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the leave_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-leave-conference",
+          "markdownDescription": "Denies the leave_conference command without any pre-configured scope."
         },
         {
           "description": "Enables the pause command without any pre-configured scope.",
@@ -499,6 +547,18 @@
           "markdownDescription": "Denies the reload_ms_plugins command without any pre-configured scope."
         },
         {
+          "description": "Enables the remove_participant command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-participant",
+          "markdownDescription": "Enables the remove_participant command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_participant command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-participant",
+          "markdownDescription": "Denies the remove_participant command without any pre-configured scope."
+        },
+        {
           "description": "Enables the resume command without any pre-configured scope.",
           "type": "string",
           "const": "allow-resume",
@@ -533,6 +593,18 @@
           "type": "string",
           "const": "deny-set-audio-codecs",
           "markdownDescription": "Denies the set_audio_codecs command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_conference_microphone_muted command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-conference-microphone-muted",
+          "markdownDescription": "Enables the set_conference_microphone_muted command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_conference_microphone_muted command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-conference-microphone-muted",
+          "markdownDescription": "Denies the set_conference_microphone_muted command without any pre-configured scope."
         },
         {
           "description": "Enables the set_input_audio_device command without any pre-configured scope.",
@@ -655,6 +727,18 @@
           "markdownDescription": "Denies the set_video_enabled command without any pre-configured scope."
         },
         {
+          "description": "Enables the start_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-start-conference",
+          "markdownDescription": "Enables the start_conference command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-start-conference",
+          "markdownDescription": "Denies the start_conference command without any pre-configured scope."
+        },
+        {
           "description": "Enables the subscribe command without any pre-configured scope.",
           "type": "string",
           "const": "allow-subscribe",
@@ -677,6 +761,18 @@
           "type": "string",
           "const": "deny-terminate",
           "markdownDescription": "Denies the terminate command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the terminate_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-terminate-conference",
+          "markdownDescription": "Enables the terminate_conference command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the terminate_conference command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-terminate-conference",
+          "markdownDescription": "Denies the terminate_conference command without any pre-configured scope."
         },
         {
           "description": "Enables the transfer_to command without any pre-configured scope.",
@@ -715,10 +811,10 @@
           "markdownDescription": "Denies the unregister command without any pre-configured scope."
         },
         {
-          "description": "Default permissions for the plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-register`\n- `allow-unregister`\n- `allow-call`\n- `allow-accept`\n- `allow-decline`\n- `allow-terminate`\n- `allow-pause`\n- `allow-resume`\n- `allow-get-audio-devices`\n- `allow-set-input-audio-device`\n- `allow-set-output-audio-device`\n- `allow-set-ringer-device`\n- `allow-get-video-devices`\n- `allow-set-video-device`\n- `allow-set-ipv6-enabled`\n- `allow-get-audio-codecs`\n- `allow-get-video-codecs`\n- `allow-set-audio-codecs`\n- `allow-set-video-codecs`\n- `allow-reload-ms-plugins`\n- `allow-check-openh264`\n- `allow-can-download-openh264`\n- `allow-download-openh264`\n- `allow-set-microphone-muted`\n- `allow-set-microphone-volume-gain`\n- `allow-set-speaker-volume-gain`\n- `allow-send-dtmf`\n- `allow-get-calls`\n- `allow-get-accounts`\n- `allow-transfer-to`\n- `allow-transfer-to-another`\n- `allow-set-video-enabled`\n- `allow-receive-video-frames`\n- `allow-subscribe`",
+          "description": "Default permissions for the plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-register`\n- `allow-unregister`\n- `allow-call`\n- `allow-accept`\n- `allow-decline`\n- `allow-terminate`\n- `allow-pause`\n- `allow-resume`\n- `allow-get-audio-devices`\n- `allow-set-input-audio-device`\n- `allow-set-output-audio-device`\n- `allow-set-ringer-device`\n- `allow-get-video-devices`\n- `allow-set-video-device`\n- `allow-set-ipv6-enabled`\n- `allow-get-audio-codecs`\n- `allow-get-video-codecs`\n- `allow-set-audio-codecs`\n- `allow-set-video-codecs`\n- `allow-reload-ms-plugins`\n- `allow-check-openh264`\n- `allow-can-download-openh264`\n- `allow-download-openh264`\n- `allow-set-microphone-muted`\n- `allow-set-microphone-volume-gain`\n- `allow-set-speaker-volume-gain`\n- `allow-send-dtmf`\n- `allow-get-calls`\n- `allow-get-accounts`\n- `allow-transfer-to`\n- `allow-transfer-to-another`\n- `allow-set-video-enabled`\n- `allow-receive-video-frames`\n- `allow-subscribe`\n- `allow-start-conference`\n- `allow-terminate-conference`\n- `allow-add-participant`\n- `allow-remove-participant`\n- `allow-set-conference-microphone-muted`\n- `allow-get-conference`\n- `allow-leave-conference`\n- `allow-enter-conference`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Default permissions for the plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-register`\n- `allow-unregister`\n- `allow-call`\n- `allow-accept`\n- `allow-decline`\n- `allow-terminate`\n- `allow-pause`\n- `allow-resume`\n- `allow-get-audio-devices`\n- `allow-set-input-audio-device`\n- `allow-set-output-audio-device`\n- `allow-set-ringer-device`\n- `allow-get-video-devices`\n- `allow-set-video-device`\n- `allow-set-ipv6-enabled`\n- `allow-get-audio-codecs`\n- `allow-get-video-codecs`\n- `allow-set-audio-codecs`\n- `allow-set-video-codecs`\n- `allow-reload-ms-plugins`\n- `allow-check-openh264`\n- `allow-can-download-openh264`\n- `allow-download-openh264`\n- `allow-set-microphone-muted`\n- `allow-set-microphone-volume-gain`\n- `allow-set-speaker-volume-gain`\n- `allow-send-dtmf`\n- `allow-get-calls`\n- `allow-get-accounts`\n- `allow-transfer-to`\n- `allow-transfer-to-another`\n- `allow-set-video-enabled`\n- `allow-receive-video-frames`\n- `allow-subscribe`"
+          "markdownDescription": "Default permissions for the plugin\n#### This default permission set includes:\n\n- `allow-initialize`\n- `allow-register`\n- `allow-unregister`\n- `allow-call`\n- `allow-accept`\n- `allow-decline`\n- `allow-terminate`\n- `allow-pause`\n- `allow-resume`\n- `allow-get-audio-devices`\n- `allow-set-input-audio-device`\n- `allow-set-output-audio-device`\n- `allow-set-ringer-device`\n- `allow-get-video-devices`\n- `allow-set-video-device`\n- `allow-set-ipv6-enabled`\n- `allow-get-audio-codecs`\n- `allow-get-video-codecs`\n- `allow-set-audio-codecs`\n- `allow-set-video-codecs`\n- `allow-reload-ms-plugins`\n- `allow-check-openh264`\n- `allow-can-download-openh264`\n- `allow-download-openh264`\n- `allow-set-microphone-muted`\n- `allow-set-microphone-volume-gain`\n- `allow-set-speaker-volume-gain`\n- `allow-send-dtmf`\n- `allow-get-calls`\n- `allow-get-accounts`\n- `allow-transfer-to`\n- `allow-transfer-to-another`\n- `allow-set-video-enabled`\n- `allow-receive-video-frames`\n- `allow-subscribe`\n- `allow-start-conference`\n- `allow-terminate-conference`\n- `allow-add-participant`\n- `allow-remove-participant`\n- `allow-set-conference-microphone-muted`\n- `allow-get-conference`\n- `allow-leave-conference`\n- `allow-enter-conference`"
         }
       ]
     }

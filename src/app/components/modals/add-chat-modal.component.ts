@@ -29,7 +29,7 @@ import {ModalComponent} from "../ui/modal.component";
       <modal-body>
         <div class="p-3">
           <input [(ngModel)]="search" (input)="filterUsers()" type="text"
-                 class="form-control" placeholder="{{ 'common.search' | translate }}"/>
+                 class="form-control" placeholder="{{ 'common.search' | translate }}" />
         </div>
         <div class="overflow-y-auto" style="max-height: 60vh;">
           <div class="d-flex align-items-center clickable px-3 py-2" (click)="addGroup()">
@@ -41,7 +41,7 @@ import {ModalComponent} from "../ui/modal.component";
           </div>
           @for (user of filteredUsers; track user.id) {
             <div (click)="modal.close(user)" class="d-flex align-items-center clickable px-3 py-2 border-top">
-              <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;"/>
+              <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;" />
               <p class="m-0">{{ user.firstName }} {{ user.lastName }}</p>
             </div>
           }
@@ -71,7 +71,7 @@ export class AddChatModalComponent implements OnInit, OnChanges {
 
   protected filteredUsers: User[] = [];
 
-  @Output() protected readonly onAddGroup: EventEmitter<void> = new EventEmitter<void>();
+  @Output() onAddGroup: EventEmitter<void> = new EventEmitter<void>();
 
   protected readonly fasBan: IconDefinition = faBan;
   protected readonly fasUserGroup: IconDefinition = faUserGroup;

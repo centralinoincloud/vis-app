@@ -25,7 +25,7 @@ import {SpinnersComponent} from "../ui/spinners.component";
           <div class="mb-3">{{ 'phone.select_vis_phone_help' | translate }}</div>
           @if (loading) {
             <div class="d-flex justify-content-center">
-              <ui-spinners></ui-spinners>
+              <ui-spinners />
             </div>
           } @else {
             @for (phone of phones; track phone.id) {

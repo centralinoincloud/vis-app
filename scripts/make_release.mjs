@@ -1,7 +1,7 @@
 import { execSync } from 'child_process';
 import { randomBytes } from 'crypto';
 import { join } from "path";
-import { readFile, copyFile, writeFile, mkdir, readdir } from 'fs/promises';
+import { readFile, copyFile, writeFile, mkdir, readdir, cp } from 'fs/promises';
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
 import { useNamespaces } from "xpath";
 import '@dotenvx/dotenvx/config';
@@ -79,16 +79,7 @@ switch (process.argv[2]) {
 
       const targetReleaseDir = join('src-tauri', 'target', target, 'release');
 
-      await copyFile(
-          join(targetReleaseDir, 'vis-app.exe'),
-          join(filesDir, 'vis-app.exe')
-      );
-
-      for (const [src, dest] of assets)
-        await copyFile(
-            join('src-tauri', 'icons', src),
-            join(assetsDir, dest)
-        );
+      await copyFile(join(targetReleaseDir, 'vis-app.exe'), join(filesDir, 'vis-app.exe'));
 
       let mapping = `[ResourceMetadata]
 "ResourceDimensions" "language-it-it"
@@ -99,20 +90,21 @@ switch (process.argv[2]) {
 "${resourcesPath}" "resources.pri"
 "${join(filesDir, 'vis-app.exe')}" "vis-app.exe"`;
 
-      for (const [, asset] of assets)
-        mapping += `\n"${join(assetsDir, asset)}" "${join('assets', asset)}"`;
+      for (const [src, dest] of assets) {
+
+        await copyFile(join('src-tauri', 'icons', src), join(assetsDir, dest));
+
+        mapping += `\n"${join(assetsDir, src)}" "${join('assets', dest)}"`;
+      }
 
       for (const file of await readdir(targetReleaseDir)) {
 
-        if (file.endsWith('.dll') || file === 'ringtone.wav') {
+        if (!file.endsWith('.dll') && !file.endsWith('.pdb') && file !== 'ringtone.wav')
+          continue;
 
-          await copyFile(
-              join(targetReleaseDir, file),
-              join(filesDir, file)
-          );
+        await copyFile(join(targetReleaseDir, file), join(filesDir, file));
 
-          mapping += `\n"${join(filesDir, file)}" "${file}"`;
-        }
+        mapping += `\n"${join(filesDir, file)}" "${file}"`;
       }
 
       const mediaStreamerPluginsDir = join(targetReleaseDir, 'mediastreamer', 'plugins')
@@ -121,15 +113,9 @@ switch (process.argv[2]) {
 
       for (const file of await readdir(mediaStreamerPluginsDir)) {
 
-        if (file.endsWith('.dll')) {
+        await copyFile(join(mediaStreamerPluginsDir, file), join(filesDir, 'mediastreamer', 'plugins', file));
 
-          await copyFile(
-              join(mediaStreamerPluginsDir, file),
-              join(filesDir, 'mediastreamer', 'plugins', file)
-          );
-
-          mapping += `\n"${join(filesDir, 'mediastreamer', 'plugins', file)}" "${join('mediastreamer', 'plugins', file)}"`;
-        }
+        mapping += `\n"${join(filesDir, 'mediastreamer', 'plugins', file)}" "${join('mediastreamer', 'plugins', file)}"`;
       }
 
       const shareBelrGrammarsDir = join(targetReleaseDir, 'share', 'belr', 'grammars')
@@ -138,16 +124,26 @@ switch (process.argv[2]) {
 
       for (const file of await readdir(shareBelrGrammarsDir)) {
 
-        if (file.endsWith('.belr')) {
+        if (!file.endsWith('.belr'))
+          continue;
 
-          await copyFile(
-              join(shareBelrGrammarsDir, file),
-              join(filesDir, 'share', 'belr', 'grammars', file)
-          );
+        await copyFile(
+          join(shareBelrGrammarsDir, file),
+          join(filesDir, 'share', 'belr', 'grammars', file)
+        );
 
-          mapping += `\n"${join(filesDir, 'share', 'belr', 'grammars', file)}" "${join('share', 'belr', 'grammars', file)}"`;
-        }
+        mapping += `\n"${join(filesDir, 'share', 'belr', 'grammars', file)}" "${join('share', 'belr', 'grammars', file)}"`;
       }
+
+      const srcShareSoundsDir = join(targetReleaseDir, 'share', 'sounds', 'linphone');
+
+      const destShareSoundsDir = join(filesDir, 'share', 'sounds', 'linphone');
+
+      await cp(srcShareSoundsDir, destShareSoundsDir,  { recursive: true });
+
+      for (const file of await readdir(destShareSoundsDir, { recursive: true, withFileTypes: true }))
+        if (file.isFile())
+          mapping += `\n"${join(file.parentPath, file.name)}" "${join('share', 'sounds', 'linphone', file.parentPath.replace(destShareSoundsDir, ''), file.name)}"`;
 
       await writeFile(mappingFilePath, mapping);
 

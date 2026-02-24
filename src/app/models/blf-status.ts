@@ -1,4 +1,4 @@
 export enum BlfStatus {
-  Ringing,
-  Busy
+  Ringing = 'ringing',
+  Busy = 'busy'
 }

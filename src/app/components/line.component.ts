@@ -34,7 +34,7 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
           <div class="mb-3">
             <label class="form-label mb-1">{{ 'common.name' | translate }} <em>*</em></label>
             <input formControlName="name" type="text" maxlength="100" class="form-control"
-                   [class.is-invalid]="form.controls['name'].dirty && form.controls['name'].invalid"/>
+                   [class.is-invalid]="form.controls['name'].dirty && form.controls['name'].invalid" />
             @if (form.controls['name'].dirty && form.controls['name'].invalid) {
               <div class="invalid-feedback">{{ 'common.field_required' | translate }}</div>
             }
@@ -42,7 +42,7 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
           <label class="form-label mb-1">{{ 'lines.no_answer_timeout_seconds' | translate }}</label>
           <input formControlName="noAnswerTimeout" type="number" min="1" max="299"
                  class="form-control"
-                 [class.is-invalid]="form.controls['noAnswerTimeout'].dirty && form.controls['noAnswerTimeout'].invalid"/>
+                 [class.is-invalid]="form.controls['noAnswerTimeout'].dirty && form.controls['noAnswerTimeout'].invalid" />
           @if (form.controls['noAnswerTimeout'].dirty && form.controls['noAnswerTimeout'].invalid) {
             <div class="invalid-feedback">{{ 'common.invalid_value' | translate }}</div>
           }
@@ -74,7 +74,7 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
                          [placeholder]="'common.number' | translate" class="form-control"
                          [class.is-invalid]="form.controls['forward' + forward.key + 'Number'].dirty
                               && form.controls['forward' + forward.key + 'Number'].invalid"
-                         (input)="forwardValueChanged()"/>
+                         (input)="forwardValueChanged()" />
                 }
                 @case (forwardMode.Line) {
                   <ng-select [formControlName]="'forward' + forward.key + 'LineId'"
@@ -111,7 +111,7 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
     <button class="btn m-3" (click)="update()" [disabled]="form.invalid || updating || updated"
             [class.btn-primary]="!updated" [class.btn-success]="updated">
       <fa-icon [icon]="updating ? fasSpinner : updated ? fasCheck : fasSave"
-               [class.me-2]="!updating" [animation]="updating ? 'spin-pulse' : undefined"/>
+               [class.me-2]="!updating" [animation]="updating ? 'spin-pulse' : undefined" />
       @if (!updating) {
         <span>{{ 'common.' + (updated ? 'saved' : 'save') | translate }}</span>
       }

@@ -59,7 +59,7 @@ import {PasswordValidationResultComponent} from "./ui/password-validation-result
         <small class="text-muted">{{ 'auth.password_requirements' | translate }}</small>
         @if (form.controls['password'].dirty) {
           <div class="mt-1">
-            <ui-password-validation-result [value]="form.controls['password'].value"/>
+            <ui-password-validation-result [value]="form.controls['password'].value" />
           </div>
         }
       </div>

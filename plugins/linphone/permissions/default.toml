@@ -36,4 +36,12 @@ permissions = [
     "allow-set-video-enabled",
     "allow-receive-video-frames",
     "allow-subscribe",
+    "allow-start-conference",
+    "allow-terminate-conference",
+    "allow-add-participant",
+    "allow-remove-participant",
+    "allow-set-conference-microphone-muted",
+    "allow-get-conference",
+    "allow-leave-conference",
+    "allow-enter-conference",
 ]

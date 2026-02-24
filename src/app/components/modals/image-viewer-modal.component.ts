@@ -15,7 +15,7 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
     <ui-modal [icon]="fasImage" [footer]="false">
       <modal-body>
         <div class="overflow-y-auto rounded-bottom" style="max-height: 80vh;">
-          <img [src]="url" class="w-100"/>
+          <img [src]="url" class="w-100" />
         </div>
       </modal-body>
     </ui-modal>

@@ -10,6 +10,7 @@ import {MediaCodec} from "../models/media-codec";
 import {LinphoneService} from "./linphone.service";
 import {MediaCodecType} from "../models/media-codec-type";
 import {LinphoneCodec} from "tauri-plugin-linphone";
+import {isMobile} from "../common/tauri-utils";
 
 const DEFAULT_SETTINGS: Settings = {
   language: Language.IT,
@@ -18,19 +19,20 @@ const DEFAULT_SETTINGS: Settings = {
   overrideSipServerValue: null,
   floatingWindow: true,
   floatingWindowOffset: 0,
-  floatingWindowAnchor: WindowAnchor.Right,
+  floatingWindowAnchor: WindowAnchor.Top,
   audioInputDeviceId: null,
   audioOutputDeviceId: null,
   videoInputDeviceId: null,
   ringerDeviceId: null,
   notificationsDeviceId: null,
-  anonymous: false,
-  chat: true,
-  calls: true,
-  lostCalls: true,
-  callPickup: true,
-  volume: 1,
-  position: 'bottom-right',
+  anonymousCalls: false,
+  chatNotifications: true,
+  callNotifications: true,
+  lostCallNotifications: true,
+  callPickupNotifications: true,
+  disableAllNotifications: false,
+  notificationsVolume: 1,
+  notificationsPosition: 'bottom-right',
   audioCodecs: [
     { 'channels': 2, 'clockRate': 48000, 'enabled': true, 'name': 'opus', 'position': 0, 'type': MediaCodecType.Audio },
     { 'channels': 1, 'clockRate': 8000, 'enabled': true, 'name': 'G722', 'position': 1, 'type': MediaCodecType.Audio },
@@ -45,7 +47,13 @@ const DEFAULT_SETTINGS: Settings = {
   ],
   downloadOpenH264ModalShown: false,
   ipv6Enabled: true,
-  showDebugEnabled: false
+  showDebugEnabled: false,
+  searchContacts: true,
+  searchUsers: true,
+  searchLines: true,
+  searchDepartments: true,
+  searchSpeedDials: true,
+  searchDevice: true,
 };
 
 @Injectable({
@@ -87,20 +95,22 @@ export class SettingsService {
   readonly notificationsOutputDeviceId: Signal<string | null> =
     computed<string | null>(() => this._settings().notificationsDeviceId);
 
-  readonly anonymousCalls: Signal<boolean> = computed<boolean>(() => this._settings().anonymous);
+  readonly anonymousCalls: Signal<boolean> = computed<boolean>(() => this._settings().anonymousCalls);
 
-  readonly chatNotifications: Signal<boolean> = computed<boolean>(() => this._settings().chat);
+  readonly chatNotifications: Signal<boolean> = computed<boolean>(() => this._settings().chatNotifications);
 
-  readonly callsNotifications: Signal<boolean> = computed<boolean>(() => this._settings().calls);
+  readonly callsNotifications: Signal<boolean> = computed<boolean>(() => this._settings().callNotifications);
 
-  readonly lostCallsNotifications: Signal<boolean> = computed<boolean>(() => this._settings().lostCalls);
+  readonly lostCallsNotifications: Signal<boolean> = computed<boolean>(() => this._settings().lostCallNotifications);
 
-  readonly callPickupNotifications: Signal<boolean> = computed<boolean>(() => this._settings().callPickup);
+  readonly callPickupNotifications: Signal<boolean> = computed<boolean>(() => this._settings().callPickupNotifications);
 
-  readonly notificationsVolume: Signal<number> = computed<number>(() => this._settings().volume);
+  readonly disableAllNotifications: Signal<boolean> = computed<boolean>(() => this._settings().disableAllNotifications);
+
+  readonly notificationsVolume: Signal<number> = computed<number>(() => this._settings().notificationsVolume);
 
   readonly notificationsPosition: Signal<NotificationPosition> =
-    computed<NotificationPosition>(() => this._settings().position);
+    computed<NotificationPosition>(() => this._settings().notificationsPosition);
 
   readonly audioCodecs: Signal<MediaCodec[]> = computed<MediaCodec[]>(() => this._settings().audioCodecs);
 
@@ -113,29 +123,127 @@ export class SettingsService {
 
   readonly showDebugEnabled: Signal<boolean> = computed<boolean>(() => this._settings().showDebugEnabled);
 
+  readonly searchContacts: Signal<boolean> = computed<boolean>(() => this._settings().searchContacts);
+
+  readonly searchUsers: Signal<boolean> = computed<boolean>(() => this._settings().searchUsers);
+
+  readonly searchDevice: Signal<boolean> = computed<boolean>(() => this._settings().searchDevice);
+
+  readonly searchLines: Signal<boolean> = computed<boolean>(() => this._settings().searchLines);
+
+  readonly searchDepartments: Signal<boolean> = computed<boolean>(() => this._settings().searchDepartments);
+
+  readonly searchSpeedDials: Signal<boolean> = computed<boolean>(() => this._settings().searchSpeedDials);
+
   constructor(private readonly storageService: StorageService,
               private readonly translateService: TranslateService,
               private readonly linphoneService: LinphoneService,
               private readonly injector: Injector) {
-``
+
     effect(() => this.translateService.use(this.language()));
 
     effect(() => document.documentElement.setAttribute('data-bs-theme', this.darkMode() ? 'dark' : 'light'));
 
     effect(() => Sentry.getGlobalScope().setContext('settings', Object.entries(this._settings())
       .reduce((data: any, [key, value]) => ({ ...data, [key]: JSON.stringify(value) }), {})));
+
+    if (isMobile) {
+
+      effect(() => {
+
+        const theme = this.darkMode() ? 'dark' : 'light';
+
+        try {
+          (window as any).SecureStorage.saveTheme(theme);
+        } catch (error) {
+          console.error(error);
+          console.error('[SettingsService] Failed to save theme\n');
+        }
+      });
+
+      effect(() => {
+
+        const language = this.language();
+
+        try {
+          (window as any).SecureStorage.saveLanguage(language);
+        } catch (error) {
+          console.error(error);
+          console.error('[SettingsService] Failed to save theme\n');
+        }
+      });
+
+      effect(() => {
+
+        const searchContacts = this.searchContacts();
+
+        const searchUsers = this.searchUsers();
+
+        const searchDevice = this.searchDevice();
+
+        const searchLines = this.searchLines();
+
+        const searchDepartments = this.searchDepartments();
+
+        const searchSpeedDials = this.searchSpeedDials();
+
+        try {
+
+          (window as any).SecureStorage.saveSearchSettings(
+            searchContacts, searchUsers, searchDevice, searchLines, searchDepartments, searchSpeedDials);
+
+        } catch (error) {
+          console.error(error);
+          console.error('[SettingsService] Failed to save search settings\n');
+        }
+      });
+
+      effect(() => {
+
+        const ipv6Enabled = this.ipv6Enabled();
+
+        const audioCodecs = this.audioCodecs();
+
+        const videoCodecs = this.videoCodecs();
+
+        try {
+
+          (window as any).SecureStorage.saveLinphoneSettings(JSON.stringify({
+            network: {
+              ipv6Enabled: ipv6Enabled
+            },
+            codecs: {
+              audio: audioCodecs.map(codec => ({
+                mime: codec.name.toUpperCase(),
+                enabled: codec.enabled
+              })),
+              video: videoCodecs.map(codec => ({
+                mime: codec.name.toUpperCase(),
+                enabled: codec.enabled
+              }))
+            }
+          }));
+
+        } catch (error) {
+          console.error(error);
+          console.error('[SettingsService] Failed to save Linphone settings\n');
+        }
+      });
+    }
   }
 
   get settings(): Signal<Settings> {
     return this._settings.asReadonly();
   }
 
-  readonly setLanguage: (language: Language) => void =
-    language => this._settings.update(settings => ({ ...settings, language }));
+  readonly setLanguage: (language: Language) => void = language =>
+    this._settings.update(settings => ({ ...settings, language }));
 
-  readonly toggleDarkMode: (force?: boolean) => void =
-    force => this._settings.update(settings =>
-      ({ ...settings, darkMode: force != undefined ? force : !settings.darkMode }));
+  readonly setDarkMode: (darkMode: boolean) => void = darkMode =>
+    this._settings.update(settings => ({ ...settings, darkMode }));
+
+  readonly toggleDarkMode: () => void = () =>
+    this._settings.update(settings => ({ ...settings, darkMode: !settings.darkMode }));
 
   readonly toggleOverrideSipServer: (force?: boolean) => void =
     force => this._settings.update(settings =>
@@ -179,26 +287,29 @@ export class SettingsService {
 
   readonly toggleAnonymousCalls: (force?: boolean) => void =
     force => this._settings.update(settings =>
-      ({ ...settings, anonymous: force != undefined ? force : !settings.anonymous }));
+      ({ ...settings, anonymousCalls: force != undefined ? force : !settings.anonymousCalls }));
 
   readonly toggleChatNotifications: () => void =
-    () => this._settings.update(settings => ({ ...settings, chat: !settings.chat }));
+    () => this._settings.update(settings => ({ ...settings, chatNotifications: !settings.chatNotifications }));
 
   readonly toggleCallsNotifications: () => void =
-    () => this._settings.update(settings => ({ ...settings, calls: !settings.calls }));
+    () => this._settings.update(settings => ({ ...settings, callNotifications: !settings.callNotifications }));
 
   readonly toggleLostCallsNotifications: () => void =
-    () => this._settings.update(settings => ({ ...settings, lostCalls: !settings.lostCalls }));
+    () => this._settings.update(settings => ({ ...settings, lostCallNotifications: !settings.lostCallNotifications }));
 
   readonly toggleCallPickupNotifications: () => void =
-    () => this._settings.update(settings => ({ ...settings, callPickup: !settings.callPickup }));
+    () => this._settings.update(settings => ({ ...settings, callPickupNotifications: !settings.callPickupNotifications }));
+
+  readonly toggleDisableAllNotifications: () => void =
+    () => this._settings.update(settings => ({ ...settings, disableAllNotifications: !settings.disableAllNotifications }));
 
   readonly setNotificationsVolume: (notificationsVolume: number) => void =
     notificationsVolume => this._settings.update(settings =>
-      ({ ...settings, volume: notificationsVolume <= 1 && notificationsVolume >= 0 ? notificationsVolume : 1 }));
+      ({ ...settings, notificationsVolume: notificationsVolume <= 1 && notificationsVolume >= 0 ? notificationsVolume : 1 }));
 
   readonly setNotificationsPosition: (position: NotificationPosition) => void = position =>
-      this._settings.update(settings => ({ ...settings, position }));
+      this._settings.update(settings => ({ ...settings, notificationsPosition: position }));
 
   toggleIPv6Enabled: () => void = () => this._settings.update(network =>
     ({ ...network, ipv6Enabled: !network.ipv6Enabled }));
@@ -280,6 +391,24 @@ export class SettingsService {
 
     await this.reloadCodecs(MediaCodecType.Video);
   }
+
+  readonly toggleSearchContacts: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchContacts: !settings.searchContacts }));
+
+  readonly toggleSearchUsers: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchUsers: !settings.searchUsers }));
+
+  readonly toggleSearchDevice: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchDevice: !settings.searchDevice }));
+
+  readonly toggleSearchLines: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchLines: !settings.searchLines }));
+
+  readonly toggleSearchDepartments: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchDepartments: !settings.searchDepartments }));
+
+  readonly toggleSearchSpeedDials: () => void =
+    () => this._settings.update(settings => ({ ...settings, searchSpeedDials: !settings.searchSpeedDials }));
 
   readonly clear: () => void = () => this._settings.set(DEFAULT_SETTINGS);
 

@@ -40,7 +40,7 @@ import {ModalComponent} from "../ui/modal.component";
               @if (image) {
                 <div class="d-flex justify-content-center">
                   <div class="rounded overflow-hidden mb-3" style="width: 200px;">
-                    <img [src]="image" class="w-100"/>
+                    <img [src]="image" class="w-100" />
                   </div>
                 </div>
               }

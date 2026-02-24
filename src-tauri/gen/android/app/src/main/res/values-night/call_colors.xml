@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Call screen colors - DARK THEME (active at night) -->
+
+    <!-- This file is automatically used by Android when device is in dark mode -->
+    <!-- No need to change these, they will override the light theme automatically -->
+</resources>

@@ -1,14 +1,14 @@
-import {computed, effect, Injectable, Injector, Signal, signal, WritableSignal} from '@angular/core';
+import {computed, effect, Injectable, Injector, NgZone, Signal, signal, WritableSignal} from '@angular/core';
 import {Notification} from "../models/notification";
 import {StorageService} from "./storage.service";
 import {NotificationType} from "../models/notification-type";
 import {DateTime} from "luxon";
 import {SettingsService} from "./settings.service";
 import {NotificationPayload} from "../models/notification-payload";
-import {TauriService} from "./tauri.service";
 import {nanoid} from "nanoid";
 import {Position} from "@tauri-apps/plugin-positioner";
 import {MediaService} from "./media.service";
+import {createWindowWithPayload, isMobile} from "../common/tauri-utils";
 
 @Injectable({
   providedIn: 'root'
@@ -21,10 +21,10 @@ export class NotificationsService {
     this._notifications().filter(notification => !notification.read))
 
   constructor(private readonly settingsService: SettingsService,
-              private readonly tauriService: TauriService,
               private readonly storageService: StorageService,
               private readonly mediaService: MediaService,
-              private readonly injector: Injector) {}
+              private readonly injector: Injector,
+              private readonly ngZone: NgZone) {}
 
   get notifications(): Signal<Notification[]> {
     return this._notifications.asReadonly();
@@ -51,11 +51,11 @@ export class NotificationsService {
 
     if (notification.type == NotificationType.Chat) {
 
-      if (!this.settingsService.chatNotifications())
+      if (this.settingsService.disableAllNotifications() || !this.settingsService.chatNotifications())
         return;
     }
 
-    if (this.tauriService.isMobile)
+    if (isMobile)
       return;
 
     let position: Position;
@@ -75,7 +75,8 @@ export class NotificationsService {
         break;
     }
 
-    await this.tauriService.createWindowWithPayload<NotificationPayload>(
+    await createWindowWithPayload<NotificationPayload>(
+      this.ngZone,
       `notification_${notification.id}`,
       'notification',
       {

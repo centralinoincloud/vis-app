@@ -8,7 +8,6 @@ import {Router} from "@angular/router";
 import {RecentsService} from "./recents.service";
 import {SettingsService} from "./settings.service";
 import {CacheService} from "./cache.service";
-import {AuthTokenService} from "./auth-token.service";
 import {UserApiService} from "./user-api.service";
 import {TenantApiService} from "./tenant-api.service";
 import {HttpStatusCode} from "@angular/common/http";
@@ -19,31 +18,34 @@ import * as Sentry from "@sentry/angular";
 })
 export class AuthService {
 
-  private readonly _userId: WritableSignal<number | null> = signal<number | null>(null);
+  private readonly _token: WritableSignal<string | null> = signal<string | null>(null);
+
+  private readonly _refreshToken: WritableSignal<string | null> = signal<string | null>(null);
+
+  private readonly userId: WritableSignal<number | null> = signal<number | null>(null);
 
   private readonly _user: WritableSignal<User | null> = signal<User | null>(null);
 
   private readonly _tenant: WritableSignal<Tenant | null> = signal<Tenant | null>(null);
 
-  private readonly _lastUser: WritableSignal<{ id: number, username: string } | null> =
+  private readonly lastUser: WritableSignal<{ id: number, username: string } | null> =
     signal<{ id: number, username: string } | null>(null);
 
   readonly isLoggedIn: Signal<boolean> = computed<boolean>(() => {
 
-    const token = this.authTokenService.token();
+    const token = this.token();
 
-    const userId = this._userId();
+    const userId = this.userId();
 
     return !!token && !!userId;
   });
 
   readonly lastUsername: Signal<string | null> =
-    computed<string | null>(() => this._lastUser()?.username ?? null);
+    computed<string | null>(() => this.lastUser()?.username ?? null);
 
   constructor(private readonly router: Router,
               private readonly userApiService: UserApiService,
               private readonly tenantApiService: TenantApiService,
-              private readonly authTokenService: AuthTokenService,
               private readonly cacheService: CacheService,
               private readonly recentsService: RecentsService,
               private readonly settingsService: SettingsService,
@@ -63,6 +65,10 @@ export class AuthService {
     });
   }
 
+  get token(): Signal<string | null> {
+    return this._token;
+  }
+
   get user(): Signal<User | null> {
     return this._user;
   }
@@ -73,24 +79,25 @@ export class AuthService {
 
   async login(token: string, refreshToken: string, userId: number) {
 
-    const lastUser = this._lastUser();
+    const lastUser = this.lastUser();
 
     if (lastUser && lastUser.id != userId) {
       this.recentsService.clear();
       this.settingsService.clear();
     }
 
-    this.authTokenService.setToken(token);
-    this.authTokenService.setRefreshToken(refreshToken);
+    this._token.set(token);
 
-    this._userId.set(userId);
+    this._refreshToken.set(refreshToken);
+
+    this.userId.set(userId);
 
     await this.reloadUser();
   }
 
   async reloadUser() {
 
-    const userId = this._userId();
+    const userId = this.userId();
 
     if (!userId)
       return;
@@ -121,7 +128,7 @@ export class AuthService {
 
     this._user.set(user);
 
-    this._lastUser.set({ id: user.id, username: user.username });
+    this.lastUser.set({ id: user.id, username: user.username });
 
     if (user.image && !user.imageUrl)
       firstValueFrom(this.userApiService.getUserImage(user.id))
@@ -150,7 +157,7 @@ export class AuthService {
 
   async refreshToken() {
 
-    const refreshToken = this.authTokenService.refreshToken();
+    const refreshToken = this._refreshToken();
 
     if (!refreshToken)
       return;
@@ -168,11 +175,11 @@ export class AuthService {
     if (!response?.body?.element)
       return;
 
-    this.authTokenService.setToken(response.body.element.token);
+    this._token.set(response.body.element.token);
 
-    this.authTokenService.setRefreshToken(response.body.element.refreshToken);
+    this._refreshToken.set(response.body.element.refreshToken);
 
-    this._userId.set(response.body.element.id);
+    this.userId.set(response.body.element.id);
 
     await this.reloadUser();
   }
@@ -188,14 +195,18 @@ export class AuthService {
       _user ? ({..._user, ...partialUser, imageUrl: imageUrl ?? _user.imageUrl}) : _user);
   };
 
+  getRefreshToken(): string | null {
+    return this._refreshToken();
+  }
+
   async logout(force?: boolean) {
 
-    this.authTokenService.setToken(null);
+    this._token.set(null);
 
     if (force)
-      this.authTokenService.setRefreshToken(null);
+      this._refreshToken.set(null);
 
-    this._userId.set(null);
+    this.userId.set(null);
 
     const user = this._user();
 
@@ -203,25 +214,32 @@ export class AuthService {
       URL.revokeObjectURL(user.imageUrl);
 
     this._user.set(null);
+
     this._tenant.set(null);
 
     this.cacheService.clear();
 
-    await this.router.navigate(['/auth']);
+    await this.router.navigate(['/auth', 'logged-out']);
   }
 
   async init() {
 
-    await this.authTokenService.init();
+    this._token.set(await this.storageService.getToken());
 
-    if (this.authTokenService.refreshToken()) {
+    this._refreshToken.set(await this.storageService.getRefreshToken());
+
+    effect(() => this.storageService.setToken(this._token()), { injector: this.injector });
+
+    effect(() => this.storageService.setRefreshToken(this._refreshToken()), { injector: this.injector });
+
+    if (this._refreshToken()) {
       await this.refreshToken();
     } else {
 
       const userId = await this.storageService.getUserId();
 
       if (userId) {
-        this._userId.set(userId);
+        this.userId.set(userId);
         await this.reloadUser();
       }
     }
@@ -234,6 +252,6 @@ export class AuthService {
     if (!isLoggedIn && !this.router.url.startsWith('/auth'))
       await this.router.navigate(['/auth']);
 
-    effect(() => this.storageService.setUserId(this._userId()), { injector: this.injector });
+    effect(() => this.storageService.setUserId(this.userId()), { injector: this.injector });
   }
 }

@@ -3,14 +3,16 @@ import {
     initialize, register, unregister, call, accept, decline, terminate, pause, resume,
     onRegistrationStateChanged, LinphoneRegistrationStateChangedEvent, LinphoneRegistrationState,
     LinphoneTransportType, onCallStateChanged, LinphoneCall, onCallIdUpdated, LinphoneCallIdUpdatedEvent,
-    setRingerDevice, getAudioDevices, onAudioDevicesListUpdated, setInputAudioDevice,
-    setOutputAudioDevice, getVideoDevices, setVideoDevice, setMicrophoneMuted, sendDtmf, getCalls, transferTo,
-    transferToAnother, setVideoEnabled, receiveRemoteVideoFrames, receivePreviewVideoFrames, LinphoneVideoFrame,
-    onLogMessage, LinphoneLogMessage, setMicrophoneVolumeGain, setSpeakerVolumeGain, onNotifyEvent,
-    LinphoneNotifyEvent, subscribe, getAccounts, LinphoneAccount, onSubscriptionStateChanged,
-    LinphoneSubscriptionStateChangedEvent, LinphoneSubscriptionState, getAudioCodecs, getVideoCodecs,
-    setAudioCodecs, setVideoCodecs, setIpv6Enabled, checkOpenH264, downloadOpenH264, reloadMsPlugins, LinphoneCodec,
-    LinphoneAudioDevice, canDownloadOpenH264
+    setRingerDevice, getAudioDevices, setInputAudioDevice, setOutputAudioDevice, getVideoDevices, setVideoDevice,
+    setMicrophoneMuted, sendDtmf, getCalls, transferTo, transferToAnother, setVideoEnabled, receiveRemoteVideoFrames,
+    receivePreviewVideoFrames, LinphoneVideoFrame, onLogMessage, LinphoneLogMessage, setMicrophoneVolumeGain,
+    setSpeakerVolumeGain, onNotifyEvent, LinphoneNotifyEvent, subscribe, getAccounts, LinphoneAccount,
+    onSubscriptionStateChanged, LinphoneSubscriptionStateChangedEvent, LinphoneSubscriptionState, getAudioCodecs,
+    getVideoCodecs, setAudioCodecs, setVideoCodecs, setIpv6Enabled, checkOpenH264, downloadOpenH264, reloadMsPlugins,
+    LinphoneCodec, LinphoneAudioDevice, canDownloadOpenH264, startConference, onConferenceParticipantAdded,
+    onConferenceParticipantRemoved, terminateConference, addParticipant, removeParticipant, onConferenceStateChanged,
+    setConferenceMicrophoneMuted, LinphoneConference, getConference, LinphoneConferenceParticipant,
+    enterConference, leaveConference
 } from "tauri-plugin-linphone";
 import {UnlistenFn} from "@tauri-apps/api/event";
 import {Channel} from "@tauri-apps/api/core";
@@ -94,6 +96,23 @@ export class LinphoneService {
 
     readonly reloadMsPlugins: () => Promise<void> = () => reloadMsPlugins();
 
+    readonly startConference: (callIds: string[]) => Promise<void> = callIds => startConference(callIds);
+
+    readonly terminateConference: () => Promise<void> = () => terminateConference();
+
+    readonly addParticipant: (callId: string) => Promise<void> = callId => addParticipant(callId);
+
+    readonly removeParticipant: (callId: string) => Promise<void> = callId => removeParticipant(callId);
+
+    readonly setConferenceMicrophoneMuted: (value: boolean) => Promise<void> =
+        value => setConferenceMicrophoneMuted(value);
+
+    readonly getConference: () => Promise<LinphoneConference | null> = () => getConference();
+
+    readonly enterConference: () => Promise<void> = () => enterConference();
+
+    readonly leaveConference: () => Promise<void> = () => leaveConference();
+
     readonly onRegistrationStateChanged: (handler: (payload: LinphoneRegistrationStateChangedEvent) => void) => Promise<UnlistenFn> =
       (handler) => onRegistrationStateChanged(event => handler(event.payload));
 
@@ -102,9 +121,6 @@ export class LinphoneService {
 
     readonly onCallIdUpdated: (handler: (payload: LinphoneCallIdUpdatedEvent) => void) => Promise<UnlistenFn> =
       (handler) => onCallIdUpdated(event => handler(event.payload));
-
-    readonly onAudioDevicesListUpdated: (handler: () => void) => Promise<UnlistenFn> =
-      (handler) => onAudioDevicesListUpdated(() => handler());
 
     readonly onLogMessage: (handler: (payload: LinphoneLogMessage) => void) => Promise<UnlistenFn> =
       (handler) => onLogMessage(event => handler(event.payload));
@@ -115,21 +131,18 @@ export class LinphoneService {
     readonly onSubscriptionStateChanged: (handler: (payload: LinphoneSubscriptionStateChangedEvent) => void) => Promise<UnlistenFn> =
       (handler) => onSubscriptionStateChanged(event => handler(event.payload));
 
-    receiveRemoteVideoFrames(handler: (frame: LinphoneVideoFrame) => void) {
+    readonly onConferenceParticipantAdded: (handler: (payload: LinphoneConferenceParticipant) => void) => Promise<UnlistenFn> =
+      (handler) => onConferenceParticipantAdded(event => handler(event.payload));
 
-        const channel = new Channel<LinphoneVideoFrame>();
+    readonly onConferenceParticipantRemoved: (handler: (payload: LinphoneConferenceParticipant) => void) => Promise<UnlistenFn> =
+      (handler) => onConferenceParticipantRemoved(event => handler(event.payload));
 
-        channel.onmessage = handler;
+    readonly onConferenceStateChanged: (handler: (payload: LinphoneConference) => void) => Promise<UnlistenFn> =
+      (handler) => onConferenceStateChanged(event => handler(event.payload));
 
-        return receiveRemoteVideoFrames(channel);
-    }
+    readonly receiveRemoteVideoFrames: (channel: Channel<LinphoneVideoFrame>) => Promise<void> =
+        channel => receiveRemoteVideoFrames(channel);
 
-    receivePreviewVideoFrames(handler: (frame: LinphoneVideoFrame) => void) {
-
-        const channel = new Channel<LinphoneVideoFrame>();
-
-        channel.onmessage = handler;
-
-        return receivePreviewVideoFrames(channel);
-    }
+    readonly receivePreviewVideoFrames: (channel: Channel<LinphoneVideoFrame>) => Promise<void> =
+      channel => receivePreviewVideoFrames(channel);
 }

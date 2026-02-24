@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single phone number item in the dialog -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Number info -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Description (Mobile, Home, Work, etc.) - shown first -->
+        <TextView
+            android:id="@+id/phone_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mobile"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"/>
+
+        <!-- Phone number - shown below description -->
+        <TextView
+            android:id="@+id/phone_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+39 123 456 7890"
+            android:textSize="13sp"
+            android:textColor="#888888"
+            android:layout_marginTop="2dp"/>
+
+    </LinearLayout>
+
+    <!-- Call button -->
+    <ImageView
+        android:id="@+id/call_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="8dp"
+        android:src="@android:drawable/ic_menu_call"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Call"/>
+
+</LinearLayout>

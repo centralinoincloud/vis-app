@@ -1,5 +1,8 @@
 export function initials(text: string): string {
 
+  if (!text.trim())
+    return '';
+
   const parts: string[] = text
     .split(' ')
     .filter(part => !part.match(/^\*\d+/))

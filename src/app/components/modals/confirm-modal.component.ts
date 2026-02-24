@@ -25,7 +25,7 @@ import {ModalComponent} from "../ui/modal.component";
             <fa-icon [icon]="fasBan" class="me-2" />
             <span>{{ 'common.no' | translate }}</span>
           </button>
-          <button class="btn btn-primary" (click)="modal.close('accept')">
+          <button [class]="'btn ' + (danger ? 'btn-danger' : 'btn-primary')" (click)="modal.close('accept')">
             <fa-icon [icon]="fasCheck" class="me-2" />
             <span>{{ 'common.yes' | translate }}</span>
           </button>
@@ -40,6 +40,8 @@ export class ConfirmModalComponent {
   title!: string;
 
   message!: string;
+
+  danger: boolean = false;
 
   protected readonly fasBan: IconDefinition = faBan;
   protected readonly fasCheck: IconDefinition = faCheck;

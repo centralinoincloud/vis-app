@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DTMF Numpad Dialog - for sending DTMF tones during a call
+     Created by Claude Code on 2025-11-27 -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@drawable/shape_call_bottom_sheet_background">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="Tastierino DTMF"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@android:color/white"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- DTMF display -->
+    <TextView
+        android:id="@+id/dtmf_display"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:textSize="24sp"
+        android:textColor="@android:color/white"
+        android:background="@drawable/edit_text_background"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Numpad grid -->
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3"
+        android:rowCount="4"
+        android:useDefaultMargins="true"
+        android:layout_gravity="center">
+
+        <!-- Row 1 -->
+        <Button android:id="@+id/dtmf_btn_1" android:text="1" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_2" android:text="2" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_3" android:text="3" style="@style/DtmfNumpadButton"/>
+
+        <!-- Row 2 -->
+        <Button android:id="@+id/dtmf_btn_4" android:text="4" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_5" android:text="5" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_6" android:text="6" style="@style/DtmfNumpadButton"/>
+
+        <!-- Row 3 -->
+        <Button android:id="@+id/dtmf_btn_7" android:text="7" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_8" android:text="8" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_9" android:text="9" style="@style/DtmfNumpadButton"/>
+
+        <!-- Row 4 -->
+        <Button android:id="@+id/dtmf_btn_star" android:text="*" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_0" android:text="0" style="@style/DtmfNumpadButton"/>
+        <Button android:id="@+id/dtmf_btn_hash" android:text="#" style="@style/DtmfNumpadButton"/>
+    </GridLayout>
+
+    <!-- Close button -->
+    <Button
+        android:id="@+id/dtmf_close_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="16dp"
+        android:text="Chiudi"
+        android:textColor="@android:color/white"
+        android:backgroundTint="#6b7280"/>
+
+</LinearLayout>

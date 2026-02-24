@@ -27,7 +27,7 @@ import {SipMessageType} from "../../models/sip-message-type";
                 <div class="flex-grow-1 d-flex align-items-center gap-2 w-0 ps-2 pe-3 py-1"
                      [class.justify-content-end]="message.direction == messageDirection.Incoming">
                   @if (message.direction == messageDirection.Outgoing) {
-                    <fa-icon [icon]="fasArrowRight"></fa-icon>
+                    <fa-icon [icon]="fasArrowRight" />
                   }
                   @if (message.type == messageType.Request) {
                     <div>{{ message.method }}</div>
@@ -40,7 +40,7 @@ import {SipMessageType} from "../../models/sip-message-type";
                     }
                   }
                   @if (message.direction == messageDirection.Incoming) {
-                    <fa-icon [icon]="fasArrowLeft"></fa-icon>
+                    <fa-icon [icon]="fasArrowLeft" />
                   }
                 </div>
               </div>

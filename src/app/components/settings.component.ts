@@ -6,7 +6,7 @@ import {
   faClockRotateLeft, faCode,
   faCog, faGlobe,
   faPhone,
-  faScrewdriverWrench,
+  faScrewdriverWrench, faSearch,
   faSliders,
 } from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
@@ -15,13 +15,12 @@ import {faBell} from "@fortawesome/free-regular-svg-icons";
 import {Language} from "../models/language";
 import {FormsModule} from "@angular/forms";
 import {SettingsService} from "../services/settings.service";
-import {TauriService} from "../services/tauri.service";
 import {NotificationPosition} from "../models/notification-position";
 import {ModalService} from "../services/modal.service";
 import {ChangelogModalComponent} from "./modals/changelog-modal.component";
 import {User} from "../models/user";
 import {AuthService} from "../services/auth.service";
-import {KeyValuePipe, NgStyle} from "@angular/common";
+import {NgStyle} from "@angular/common";
 import {WindowAnchor} from "../models/window-anchor";
 import {Tab} from "../models/tab";
 import {TabSplitViewComponent} from "./ui/tab-split-view.component";
@@ -33,6 +32,9 @@ import {MediaCodec} from "../models/media-codec";
 import {DownloadOpenH264ModalComponent} from "./modals/download-open-h264-modal.component";
 import {LinphoneService} from "../services/linphone.service";
 import {CdkDragDrop} from "@angular/cdk/drag-drop";
+import {openUrl} from "@tauri-apps/plugin-opener";
+import {isMobile} from "../common/tauri-utils";
+import {getVersion} from "@tauri-apps/api/app";
 
 @Component({
   standalone: true,
@@ -40,7 +42,6 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
     TranslateModule,
     FontAwesomeModule,
     FormsModule,
-    KeyValuePipe,
     TabSplitViewComponent,
     TableComponent,
     NgStyle
@@ -53,7 +54,7 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
                (click)="onVersionClick()">VIS X v{{ version }}
           </div>
           <div class="clickable text-truncate p-3" (click)="openChangelogModal()">
-            <fa-icon [icon]="fasClockRotateLeft" class="me-3"></fa-icon>
+            <fa-icon [icon]="fasClockRotateLeft" class="me-3"/>
             <span>Changelog</span>
           </div>
         </div>
@@ -81,32 +82,35 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
                   <input class="form-check-input" type="checkbox" role="switch" id="floatingWindowSwitch"
                          [checked]="floatingWindow()" (change)="floatingWindowToggled()">
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'settings.floating_window_anchor' | translate }}</label>
-                  <select class="form-select" [ngModel]="floatingWindowAnchor()"
-                          (ngModelChange)="floatingWindowAnchorChanged($event)">
-                    @for (anchor of windowAnchor | keyvalue: null; track anchor.value) {
-                      <option [value]="anchor.value">{{ ('window_anchor.' + anchor.value) | translate }}</option>
+                @if (floatingWindow()) {
+                  <div class="mb-2">{{ 'settings.floating_window_anchor' | translate }}</div>
+                  <div class="d-flex align-items-center gap-3">
+                    @for (anchor of ['top', 'left', 'right', 'bottom']; track anchor) {
+                      <div class="selectable rounded" [class.active]="floatingWindowAnchor() == anchor"
+                           (click)="setFloatingWindowAnchor(anchor)" style="width: 25%; max-width: 250px;">
+                        <div class="border rounded overflow-hidden">
+                          <img [src]="'/floating/' + anchor + (darkMode() ? '_dark' : '') + '.svg'" class="w-100"/>
+                        </div>
+                        <div class="text-center py-1">{{ 'window_anchor.' + anchor | translate }}</div>
+                      </div>
                     }
-                  </select>
-                </div>
+                  </div>
+                }
               }
             </div>
           }
           @case ('notifications') {
             <div class="p-3">
               @if (!isMobile) {
-                @if (showDevices) {
-                  <div class="mb-3">
-                    <label class="form-label">{{ 'settings.device' | translate }}</label>
-                    <select class="form-select" [ngModel]="notificationsOutputDeviceId()"
-                            (ngModelChange)="notificationsOutputDeviceChanged($event)">
-                      @for (device of audioOutputDevices(); track device) {
-                        <option [value]="device.deviceId">{{ device.name }}</option>
-                      }
-                    </select>
-                  </div>
-                }
+                <div class="mb-3">
+                  <label class="form-label">{{ 'settings.device' | translate }}</label>
+                  <select class="form-select" [ngModel]="notificationsOutputDeviceId()"
+                          (ngModelChange)="notificationsOutputDeviceChanged($event)">
+                    @for (device of webViewAudioOutputDevices(); track device) {
+                      <option [value]="device.deviceId">{{ device.name }}</option>
+                    }
+                  </select>
+                </div>
                 <div class="mb-3">
                   <label for="notificationsVolume" class="form-label">{{ 'settings.volume' | translate }}</label>
                   <div class="d-flex align-items-center">
@@ -117,6 +121,12 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
                   </div>
                 </div>
               }
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label"
+                       for="disableAllNotificationsSwitch">{{ 'notifications.disable_all' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="disableAllNotificationsSwitch"
+                       [checked]="disableAllNotifications()" (change)="disableAllNotificationsToggled()">
+              </div>
               <div class="form-check form-switch mb-3">
                 <label class="form-check-label"
                        for="chatNotificationsSwitch">{{ 'settings.chat' | translate }}</label>
@@ -142,47 +152,44 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
                        [checked]="callPickupNotifications()" (change)="callPickupNotificationsToggled()">
               </div>
               @if (!isMobile) {
-                <div class="mb-3">
-                  <label class="form-label">{{ 'notifications.position' | translate }}</label>
-                  <select class="form-control" [ngModel]="notificationsPosition()"
-                          (ngModelChange)="notificationsPositionChanged($event)">
-                    <option [value]="'top-center'">{{ 'notifications.positions.top_center' | translate }}</option>
-                    <option [value]="'bottom-left'">{{ 'notifications.positions.bottom_left' | translate }}</option>
-                    <option [value]="'bottom-right'">{{ 'notifications.positions.bottom_right' | translate }}</option>
-                  </select>
-                </div>
-                <div class="mb-2">{{ 'common.preview' | translate }}</div>
-                <div class="rounded overflow-hidden" style="max-width: 250px;">
-                  <img [src]="'/notifications/' + notificationsPosition() + '.jpg'" class="w-100"/>
+                <div class="mb-2">{{ 'notifications.position' | translate }}</div>
+                <div class="d-flex align-items-center gap-3">
+                  @for (position of ['bottom-left', 'top-center', 'bottom-right']; track position) {
+                    <div class="selectable rounded" [class.active]="notificationsPosition() == position"
+                         (click)="setNotificationPosition(position)" style="width: 33%; max-width: 250px;">
+                      <div class="border rounded overflow-hidden">
+                        <img [src]="'/notifications/' + position + (darkMode() ? '_dark' : '') + '.svg'" class="w-100"/>
+                      </div>
+                      <div class="text-center py-1">{{ 'notifications.positions.' + position | translate }}</div>
+                    </div>
+                  }
                 </div>
               }
             </div>
           }
           @case ('calls') {
             <div class="p-3">
-              @if (showDevices) {
-                <div class="mb-3">
-                  <label class="form-label">{{ 'settings.microphone' | translate }}</label>
-                  <select class="form-control" [ngModel]="audioInputDeviceId()"
-                          (ngModelChange)="audioInputDeviceChanged($event)">
-                    @for (device of audioInputDevices(); track device) {
-                      <option [value]="device.deviceId">{{ device.name }}</option>
-                    }
-                  </select>
-                </div>
-              }
               <div class="form-check form-switch mb-3">
                 <label class="form-check-label" for="anonymousCallsSwitch">
                   {{ 'call.anonymous' | translate }}</label>
                 <input class="form-check-input" type="checkbox" role="switch" id="anonymousCallsSwitch"
                        [checked]="anonymousCalls()" (change)="anonymousCallsToggled()">
               </div>
-              @if (!isMobile && showDevices) {
+              <div class="mb-3">
+                <label class="form-label">{{ 'settings.microphone' | translate }}</label>
+                <select class="form-control" [ngModel]="audioInputDeviceId()"
+                        (ngModelChange)="audioInputDeviceChanged($event)">
+                  @for (device of nativeAudioInputDevices(); track device) {
+                    <option [value]="device.deviceId">{{ device.name }}</option>
+                  }
+                </select>
+              </div>
+              @if (!isMobile) {
                 <div class="mb-3">
                   <label class="form-label">{{ 'settings.speaker' | translate }}</label>
                   <select class="form-control" [ngModel]="audioOutputDeviceId()"
                           (ngModelChange)="audioOutputDeviceChanged($event)">
-                    @for (device of audioOutputDevices(); track device) {
+                    @for (device of nativeAudioOutputDevices(); track device) {
                       <option [value]="device.deviceId">{{ device.name }}</option>
                     }
                   </select>
@@ -191,21 +198,61 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
                   <label class="form-label">{{ 'settings.ringtone' | translate }}</label>
                   <select class="form-control" [ngModel]="ringerDeviceId()"
                           (ngModelChange)="ringerDeviceChanged($event)">
-                    @for (device of audioOutputDevices(); track device) {
+                    @for (device of nativeAudioOutputDevices(); track device) {
                       <option [value]="device.deviceId">{{ device.name }}</option>
                     }
                   </select>
                 </div>
               }
-              @if (showDevices) {
-                <div class="mb-3">
-                  <label class="form-label">{{ 'settings.camera' | translate }}</label>
-                  <select class="form-control" [ngModel]="videoInputDeviceId()"
-                          (ngModelChange)="videoInputDeviceChanged($event)">
-                    @for (device of videoInputDevices(); track device) {
-                      <option [value]="device.deviceId">{{ device.name }}</option>
-                    }
-                  </select>
+              <div class="mb-3">
+                <label class="form-label">{{ 'settings.camera' | translate }}</label>
+                <select class="form-control" [ngModel]="videoInputDeviceId()"
+                        (ngModelChange)="videoInputDeviceChanged($event)">
+                  @for (device of nativeVideoInputDevices(); track device) {
+                    <option [value]="device.deviceId">{{ device.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          }
+          @case ('search') {
+            <div class="p-3">
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label" for="searchContactsSwitch">
+                  {{ 'settings.search_contacts' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="searchContactsSwitch"
+                       [checked]="searchContacts()" (change)="searchContactsToggled()">
+              </div>
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label" for="searchUsersSwitch">
+                  {{ 'settings.search_users' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="searchUsersSwitch"
+                       [checked]="searchUsers()" (change)="searchUsersToggled()">
+              </div>
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label" for="searchLinesSwitch">
+                  {{ 'settings.search_lines' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="searchLinesSwitch"
+                       [checked]="searchLines()" (change)="searchLinesToggled()">
+              </div>
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label" for="searchDepartmentsSwitch">
+                  {{ 'settings.search_departments' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="searchDepartmentsSwitch"
+                       [checked]="searchDepartments()" (change)="searchDepartmentsToggled()">
+              </div>
+              <div class="form-check form-switch mb-3">
+                <label class="form-check-label" for="searchSpeedDialsSwitch">
+                  {{ 'settings.search_speed_dials' | translate }}</label>
+                <input class="form-check-input" type="checkbox" role="switch" id="searchSpeedDialsSwitch"
+                       [checked]="searchSpeedDials()" (change)="searchSpeedDialsToggled()">
+              </div>
+              @if (isMobile) {
+                <div class="form-check form-switch mb-3">
+                  <label class="form-check-label" for="searchDeviceSwitch">
+                    {{ 'settings.search_device' | translate }}</label>
+                  <input class="form-check-input" type="checkbox" role="switch" id="searchDeviceSwitch"
+                         [checked]="searchDevice()" (change)="searchDeviceToggled()">
                 </div>
               }
             </div>
@@ -229,7 +276,7 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
               }
             </div>
             <div class="section-header d-flex align-items-center gap-2 px-3 py-2">
-              <fa-icon [icon]="fasBarsStaggered" class="me-2"></fa-icon>
+              <fa-icon [icon]="fasBarsStaggered" class="me-2"/>
               <div>{{ 'settings.codecs.codecs' | translate }}</div>
             </div>
             <div class="p-3" [ngStyle]="{ 'height': ((codecs().length + 1) * 45) + 'px' }">
@@ -273,15 +320,15 @@ import {CdkDragDrop} from "@angular/cdk/drag-drop";
           @case ('info') {
             <div class="p-3">VIS X v{{ version }}</div>
             <div class="d-flex align-items-center clickable px-3 py-2" (click)="openCentralinoincloudUrl()">
-              <fa-icon [icon]="fasGlobe" class="me-2"></fa-icon>
+              <fa-icon [icon]="fasGlobe" class="me-2"/>
               <div>centralinoincloud.it</div>
             </div>
             <div class="d-flex align-items-center clickable px-3 py-2" (click)="openGithubUrl()">
-              <fa-icon [icon]="fasCode" class="me-2"></fa-icon>
+              <fa-icon [icon]="fasCode" class="me-2"/>
               <div>github.com/centralinoincloud</div>
             </div>
             <div class="d-flex align-items-center px-3 py-2">
-              <fa-icon [icon]="fasCertificate" class="me-2"></fa-icon>
+              <fa-icon [icon]="fasCertificate" class="me-2"/>
               <div>GNU General Public License v3.0</div>
             </div>
           }
@@ -298,6 +345,7 @@ export class SettingsComponent implements OnInit {
     { key: 'preferences', label: 'settings.preferences', icon: faSliders },
     { key: 'notifications', label: 'settings.notifications', icon: faBell },
     { key: 'calls', label: 'settings.calls', icon: faPhone },
+    { key: 'search', label: 'settings.search', icon: faSearch },
     { key: 'advanced', label: 'settings.advanced', icon: faScrewdriverWrench },
     { key: 'info', label: 'settings.info', icon: faCircleInfo }
   ];
@@ -305,8 +353,8 @@ export class SettingsComponent implements OnInit {
   protected readonly codecsTableColumns: TableColumn[] = [
     { key: 'type', label: 'settings.codecs.type', width: 6 },
     { key: 'name', label: 'settings.codecs.name', width: 6 },
-    { key: 'channels', label: 'settings.codecs.channels', width: 6 },
-    { key: 'clockRate', label: 'settings.codecs.clock_rate', width: 8 },
+    { key: 'channels', label: 'settings.codecs.channels', width: 6, breakpoint: 'lg' },
+    { key: 'clockRate', label: 'settings.codecs.clock_rate', width: 8, breakpoint: 'lg' },
     { key: 'enabled', label: 'settings.codecs.enabled', width: 6 },
   ];
 
@@ -346,15 +394,31 @@ export class SettingsComponent implements OnInit {
 
   protected readonly callPickupNotifications: Signal<boolean> = this.settingsService.callPickupNotifications;
 
+  protected readonly disableAllNotifications: Signal<boolean> = this.settingsService.disableAllNotifications;
+
   protected readonly notificationsVolume: Signal<number> = this.settingsService.notificationsVolume;
 
   protected readonly notificationsPosition: Signal<NotificationPosition> = this.settingsService.notificationsPosition;
 
-  protected readonly audioInputDevices: Signal<MediaDevice[]> = this.mediaService.audioInputDevices;
+  protected readonly nativeAudioInputDevices: Signal<MediaDevice[]> = this.mediaService.nativeAudioInputDevices;
 
-  protected readonly audioOutputDevices: Signal<MediaDevice[]> = this.mediaService.audioOutputDevices;
+  protected readonly nativeAudioOutputDevices: Signal<MediaDevice[]> = this.mediaService.nativeAudioOutputDevices;
 
-  protected readonly videoInputDevices: Signal<MediaDevice[]> = this.mediaService.videoInputDevices;
+  protected readonly webViewAudioOutputDevices: Signal<MediaDevice[]> = this.mediaService.webViewAudioOutputDevices;
+
+  protected readonly nativeVideoInputDevices: Signal<MediaDevice[]> = this.mediaService.nativeVideoInputDevices;
+
+  protected readonly searchContacts: Signal<boolean> = this.settingsService.searchContacts;
+
+  protected readonly searchUsers: Signal<boolean> = this.settingsService.searchUsers;
+
+  protected readonly searchLines: Signal<boolean> = this.settingsService.searchLines;
+
+  protected readonly searchDepartments: Signal<boolean> = this.settingsService.searchDepartments;
+
+  protected readonly searchSpeedDials: Signal<boolean> = this.settingsService.searchSpeedDials;
+
+  protected readonly searchDevice: Signal<boolean> = this.settingsService.searchDevice;
 
   protected readonly ipv6Enabled: Signal<boolean> = this.settingsService.ipv6Enabled;
 
@@ -363,11 +427,7 @@ export class SettingsComponent implements OnInit {
     ...this.settingsService.videoCodecs().sort((a, b) => a.position > b.position ? 1 : -1)
   ]);
 
-  protected readonly isMobile: boolean = this.tauriService.isMobile;
-
-  protected readonly showDevices: boolean = this.tauriService.platform != 'macos';
-
-  protected readonly windowAnchor = WindowAnchor;
+  protected readonly isMobile: boolean = isMobile;
 
   protected showDownloadOpenH264Button: boolean = false;
 
@@ -388,7 +448,6 @@ export class SettingsComponent implements OnInit {
 
   constructor(private readonly settingsService: SettingsService,
               private readonly authService: AuthService,
-              private readonly tauriService: TauriService,
               private readonly mediaService: MediaService,
               private readonly modalService: ModalService,
               private readonly layoutService: LayoutService,
@@ -396,9 +455,10 @@ export class SettingsComponent implements OnInit {
 
   async ngOnInit() {
 
-    this.version = await this.tauriService.getVersion();
+    this.version = await getVersion();
 
-    await this.checkOpenH264Available();
+    if (!isMobile)
+      await this.checkOpenH264Available();
   }
 
   protected readonly languageChanged = (value: Language) =>
@@ -413,8 +473,8 @@ export class SettingsComponent implements OnInit {
 
   protected readonly floatingWindowToggled = () => this.settingsService.toggleFloatingWindow();
 
-  protected readonly floatingWindowAnchorChanged = (floatingWindowAnchor: WindowAnchor) =>
-    this.settingsService.setFloatingWindowAnchor(floatingWindowAnchor);
+  protected readonly setFloatingWindowAnchor = (anchor: string) =>
+    this.settingsService.setFloatingWindowAnchor(anchor as WindowAnchor);
 
   readonly audioInputDeviceChanged = (audioInput: string) =>
     this.settingsService.setAudioInputDevice(audioInput);
@@ -446,11 +506,26 @@ export class SettingsComponent implements OnInit {
   protected readonly callPickupNotificationsToggled = () =>
     this.settingsService.toggleCallPickupNotifications();
 
+  protected readonly disableAllNotificationsToggled = () =>
+    this.settingsService.toggleDisableAllNotifications();
+
   protected readonly notificationsVolumeChanged = (notificationsVolume: number) =>
     this.settingsService.setNotificationsVolume(notificationsVolume);
 
-  protected readonly notificationsPositionChanged = (position: NotificationPosition) =>
-    this.settingsService.setNotificationsPosition(position);
+  protected readonly setNotificationPosition = (position: string) =>
+    this.settingsService.setNotificationsPosition(position as NotificationPosition);
+
+  protected readonly searchContactsToggled = () => this.settingsService.toggleSearchContacts();
+
+  protected readonly searchUsersToggled = () => this.settingsService.toggleSearchUsers();
+
+  protected readonly searchLinesToggled = () => this.settingsService.toggleSearchLines();
+
+  protected readonly searchDepartmentsToggled = () => this.settingsService.toggleSearchDepartments();
+
+  protected readonly searchSpeedDialsToggled = () => this.settingsService.toggleSearchSpeedDials();
+
+  protected readonly searchDeviceToggled = () => this.settingsService.toggleSearchDevice();
 
   protected readonly ipv6EnabledToggled: () => void = () => this.settingsService.toggleIPv6Enabled();
 
@@ -480,7 +555,7 @@ export class SettingsComponent implements OnInit {
      this.versionClicks++;
 
      if (!this.versionClicksTimeout)
-       this.versionClicksTimeout = window.setTimeout(() => {
+       this.versionClicksTimeout = setTimeout(() => {
          this.versionClicks = 0;
          this.versionClicksTimeout = null;
        }, 5000);
@@ -499,6 +574,9 @@ export class SettingsComponent implements OnInit {
 
   protected openDownloadOpenH264Modal: () => void = () => {
 
+    if (isMobile)
+      return;
+
     const modal = this.modalService.custom(DownloadOpenH264ModalComponent);
 
     modal.result.then(
@@ -508,11 +586,11 @@ export class SettingsComponent implements OnInit {
   };
 
   protected async openCentralinoincloudUrl() {
-    await this.tauriService.openUrl('https://www.centralinoincloud.it');
+    await openUrl('https://www.centralinoincloud.it');
   }
 
   protected async openGithubUrl() {
-    await this.tauriService.openUrl('https://github.com/centralinoincloud');
+    await openUrl('https://github.com/centralinoincloud');
   }
 
   private readonly checkOpenH264Available: () => Promise<boolean> = async () =>

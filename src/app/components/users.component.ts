@@ -7,6 +7,7 @@ import {DEFAULT_USER_IMAGE} from "../services/user-api.service";
 import {ActivatedRoute} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {color, initials} from "../common/text-utils";
+import {faUsers} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
   standalone: true,
@@ -14,12 +15,14 @@ import {color, initials} from "../common/text-utils";
     ContactsViewComponent
   ],
   template: `
-    <ui-contacts-view #contactsView [items]="items()" />
+    <ui-contacts-view #contactsView [items]="items()" [title]="'users.users'" [icon]="fasUsers" />
   `
 })
 export class UsersComponent implements OnInit {
 
   @ViewChild(ContactsViewComponent) protected readonly contactView?: ContactsViewComponent;
+
+  protected readonly fasUsers = faUsers;
 
   protected readonly items: Signal<ContactViewModel[]> = computed<ContactViewModel[]>(() => [
     ...this.cacheService.users().map(user => ({

@@ -1,22 +1,21 @@
+use crate::error::{Error, Result};
+use crate::models::*;
+use crate::video_capture_filter::set_frame_callback;
+use bzip2::read::BzDecoder;
 use parking_lot::RwLock;
 use serde::de::DeserializeOwned;
 use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 use std::fs::File;
 use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
-use std::{env, ptr};
+use std::path::{Path};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
+use std::{env, ptr};
 use tauri::ipc::Channel;
 use tauri::{plugin::PluginApi, AppHandle, Emitter, Manager, Runtime};
-use crate::error::{Error, Result};
-use crate::models::*;
-use simple_logger::SimpleLogger;
-use crate::video_capture_filter::set_frame_callback;
-use bzip2::read::BzDecoder;
 
 #[allow(non_upper_case_globals)]
 #[allow(non_camel_case_types)]
@@ -41,28 +40,32 @@ static REGISTRATION_STATE_EMITTER: std::sync::OnceLock<
     Box<dyn Fn(RegistrationStateChangedEvent) + Send + Sync>,
 > = std::sync::OnceLock::new();
 
-static CALL_STATE_EMITTER: std::sync::OnceLock<
-    Box<dyn Fn(Call) + Send + Sync>,
-> = std::sync::OnceLock::new();
+static CALL_STATE_EMITTER: std::sync::OnceLock<Box<dyn Fn(Call) + Send + Sync>> =
+    std::sync::OnceLock::new();
 
-static CALL_ID_UPDATED_EMITTER: std::sync::OnceLock<
-    Box<dyn Fn(CallIdUpdatedEvent) + Send + Sync>,
-> = std::sync::OnceLock::new();
+static CALL_ID_UPDATED_EMITTER: std::sync::OnceLock<Box<dyn Fn(CallIdUpdatedEvent) + Send + Sync>> =
+    std::sync::OnceLock::new();
 
-static AUDIO_DEVICES_LIST_UPDATED_EMITTER: std::sync::OnceLock<
-    Box<dyn Fn() + Send + Sync>,
-> = std::sync::OnceLock::new();
+static LOG_MESSAGE_EMITTER: std::sync::OnceLock<Box<dyn Fn(LogMessage) + Send + Sync>> =
+    std::sync::OnceLock::new();
 
-static LOG_MESSAGE_EMITTER: std::sync::OnceLock<
-    Box<dyn Fn(LogMessage) + Send + Sync>,
-> = std::sync::OnceLock::new();
-
-static NOTIFY_EVENT_EMITTER: std::sync::OnceLock<
-    Box<dyn Fn(NotifyEvent) + Send + Sync>,
-> = std::sync::OnceLock::new();
+static NOTIFY_EVENT_EMITTER: std::sync::OnceLock<Box<dyn Fn(NotifyEvent) + Send + Sync>> =
+    std::sync::OnceLock::new();
 
 static SUBSCRIPTION_STATE_EMITTER: std::sync::OnceLock<
     Box<dyn Fn(SubscriptionStateChangedEvent) + Send + Sync>,
+> = std::sync::OnceLock::new();
+
+static CONFERENCE_PARTICIPANT_ADDED_EMITTER: std::sync::OnceLock<
+    Box<dyn Fn(ConferenceParticipant) + Send + Sync>,
+> = std::sync::OnceLock::new();
+
+static CONFERENCE_PARTICIPANT_REMOVED_EMITTER: std::sync::OnceLock<
+    Box<dyn Fn(ConferenceParticipant) + Send + Sync>,
+> = std::sync::OnceLock::new();
+
+static CONFERENCE_STATE_CHANGED_EMITTER: std::sync::OnceLock<
+    Box<dyn Fn(Conference) + Send + Sync>,
 > = std::sync::OnceLock::new();
 
 static REMOTE_VIDEO_FRAME_CHANNEL: RwLock<Option<Channel<VideoFrame>>> = RwLock::new(None);
@@ -71,7 +74,6 @@ static PREVIEW_VIDEO_FRAME_CHANNEL: RwLock<Option<Channel<VideoFrame>>> = RwLock
 
 #[cfg(target_os = "windows")]
 fn export_root_certs(path: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> {
-
     const CERT_STORE_PROV_SYSTEM_W: u32 = 10;
     const CERT_SYSTEM_STORE_CURRENT_USER: u32 = 0x00010000;
     const X509_ASN_ENCODING: u32 = 0x00000001;
@@ -104,7 +106,6 @@ fn export_root_certs(path: &Path) -> std::result::Result<(), Box<dyn std::error:
     }
 
     unsafe {
-
         let store_name: Vec<u16> = "ROOT\0".encode_utf16().collect();
 
         let store = CertOpenStore(
@@ -124,7 +125,6 @@ fn export_root_certs(path: &Path) -> std::result::Result<(), Box<dyn std::error:
         let mut cert_ctx: *const CertContext = ptr::null();
 
         loop {
-
             cert_ctx = CertEnumCertificatesInStore(store, cert_ctx as *const _);
 
             if cert_ctx.is_null() {
@@ -133,12 +133,10 @@ fn export_root_certs(path: &Path) -> std::result::Result<(), Box<dyn std::error:
 
             let cert = &*cert_ctx;
 
-            let der_bytes = std::slice::from_raw_parts(
-                cert.encoded_cert,
-                cert.encoded_cert_len as usize,
-            );
+            let der_bytes =
+                std::slice::from_raw_parts(cert.encoded_cert, cert.encoded_cert_len as usize);
 
-            use base64::{Engine, engine::general_purpose::STANDARD};
+            use base64::{engine::general_purpose::STANDARD, Engine};
 
             let b64 = STANDARD.encode(der_bytes);
 
@@ -168,14 +166,15 @@ unsafe extern "C" fn on_account_registration_state_changed(
     state: ffi::LinphoneRegistrationState,
     _message: *const std::os::raw::c_char,
 ) {
-
     let state_enum = match state {
         ffi::LinphoneRegistrationState::LinphoneRegistrationNone => RegistrationState::None,
         ffi::LinphoneRegistrationState::LinphoneRegistrationProgress => RegistrationState::Progress,
         ffi::LinphoneRegistrationState::LinphoneRegistrationOk => RegistrationState::Ok,
         ffi::LinphoneRegistrationState::LinphoneRegistrationCleared => RegistrationState::Cleared,
         ffi::LinphoneRegistrationState::LinphoneRegistrationFailed => RegistrationState::Failed,
-        ffi::LinphoneRegistrationState::LinphoneRegistrationRefreshing => RegistrationState::Refreshing,
+        ffi::LinphoneRegistrationState::LinphoneRegistrationRefreshing => {
+            RegistrationState::Refreshing
+        }
     };
 
     let account_params = ffi::linphone_account_get_params(_account);
@@ -204,13 +203,12 @@ unsafe extern "C" fn on_call_state_changed(
     state: ffi::LinphoneCallState,
     _message: *const std::os::raw::c_char,
 ) {
-
     let call_log = ffi::linphone_call_get_call_log(call);
 
     let call_id_ptr = ffi::linphone_call_log_get_call_id(call_log);
 
     let call_id = if call_id_ptr.is_null() {
-        return
+        return;
     } else {
         CStr::from_ptr(call_id_ptr).to_string_lossy().into_owned()
     };
@@ -218,7 +216,7 @@ unsafe extern "C" fn on_call_state_changed(
     let call_params = ffi::linphone_call_get_params(call);
 
     let account = if call_params.is_null() {
-        return
+        return;
     } else {
         ffi::linphone_call_params_get_account(call_params)
     };
@@ -228,7 +226,7 @@ unsafe extern "C" fn on_call_state_changed(
     let idkey_ptr = ffi::linphone_account_params_get_idkey(account_params);
 
     let idkey = if idkey_ptr.is_null() {
-        return
+        return;
     } else {
         CStr::from_ptr(idkey_ptr).to_string_lossy().into_owned()
     };
@@ -236,15 +234,13 @@ unsafe extern "C" fn on_call_state_changed(
     let remote_addr = ffi::linphone_call_get_remote_address(call);
 
     let remote_address = if remote_addr.is_null() {
-        return
+        return;
     } else {
-
         let addr_str = ffi::linphone_address_as_string(remote_addr);
 
         if addr_str.is_null() {
-            return
+            return;
         } else {
-
             let result = CStr::from_ptr(addr_str).to_string_lossy().into_owned();
 
             ffi::bctbx_free(addr_str as *mut _);
@@ -253,14 +249,54 @@ unsafe extern "C" fn on_call_state_changed(
         }
     };
 
+    let remote_params = ffi::linphone_call_get_remote_params(call);
+
+    let asserted_identity = {
+        let header_name = CString::new("P-Asserted-Identity").unwrap();
+
+        if remote_params.is_null() {
+            None
+        } else {
+            let header_ptr =
+                ffi::linphone_call_params_get_custom_header(remote_params, header_name.as_ptr());
+
+            if header_ptr.is_null() {
+                None
+            } else {
+                Some(CStr::from_ptr(header_ptr).to_string_lossy().into_owned())
+            }
+        }
+    };
+
+    let remote_party = {
+        let header_name = CString::new("Remote-Party-ID").unwrap();
+
+        if remote_params.is_null() {
+            None
+        } else {
+            let header_ptr =
+                ffi::linphone_call_params_get_custom_header(remote_params, header_name.as_ptr());
+
+            if header_ptr.is_null() {
+                None
+            } else {
+                Some(CStr::from_ptr(header_ptr).to_string_lossy().into_owned())
+            }
+        }
+    };
+
     let state_enum = match state {
         ffi::LinphoneCallState::LinphoneCallStateIdle => CallState::Idle,
         ffi::LinphoneCallState::LinphoneCallStateIncomingReceived => CallState::IncomingReceived,
-        ffi::LinphoneCallState::LinphoneCallStatePushIncomingReceived => CallState::PushIncomingReceived,
+        ffi::LinphoneCallState::LinphoneCallStatePushIncomingReceived => {
+            CallState::PushIncomingReceived
+        }
         ffi::LinphoneCallState::LinphoneCallStateOutgoingInit => CallState::OutgoingInit,
         ffi::LinphoneCallState::LinphoneCallStateOutgoingProgress => CallState::OutgoingProgress,
         ffi::LinphoneCallState::LinphoneCallStateOutgoingRinging => CallState::OutgoingRinging,
-        ffi::LinphoneCallState::LinphoneCallStateOutgoingEarlyMedia => CallState::OutgoingEarlyMedia,
+        ffi::LinphoneCallState::LinphoneCallStateOutgoingEarlyMedia => {
+            CallState::OutgoingEarlyMedia
+        }
         ffi::LinphoneCallState::LinphoneCallStateConnected => CallState::Connected,
         ffi::LinphoneCallState::LinphoneCallStateStreamsRunning => CallState::StreamsRunning,
         ffi::LinphoneCallState::LinphoneCallStatePausing => CallState::Pausing,
@@ -271,10 +307,14 @@ unsafe extern "C" fn on_call_state_changed(
         ffi::LinphoneCallState::LinphoneCallStateEnd => CallState::End,
         ffi::LinphoneCallState::LinphoneCallStatePausedByRemote => CallState::PausedByRemote,
         ffi::LinphoneCallState::LinphoneCallStateUpdatedByRemote => CallState::UpdatedByRemote,
-        ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia => CallState::IncomingEarlyMedia,
+        ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia => {
+            CallState::IncomingEarlyMedia
+        }
         ffi::LinphoneCallState::LinphoneCallStateUpdating => CallState::Updating,
         ffi::LinphoneCallState::LinphoneCallStateReleased => CallState::Released,
-        ffi::LinphoneCallState::LinphoneCallStateEarlyUpdatedByRemote => CallState::EarlyUpdatedByRemote,
+        ffi::LinphoneCallState::LinphoneCallStateEarlyUpdatedByRemote => {
+            CallState::EarlyUpdatedByRemote
+        }
         ffi::LinphoneCallState::LinphoneCallStateEarlyUpdating => CallState::EarlyUpdating,
     };
 
@@ -297,15 +337,20 @@ unsafe extern "C" fn on_call_state_changed(
 
     let speaker_gain = ffi::linphone_call_get_speaker_volume_gain(call);
 
+    let in_conference = ffi::linphone_call_is_in_conference(call) != 0;
+
     let event = Call {
         call_id,
         idkey,
         remote_address,
+        asserted_identity,
+        remote_party,
         state: state_enum,
         direction,
         video_enabled,
         microphone_gain,
         speaker_gain,
+        in_conference,
     };
 
     if let Some(emitter) = CALL_STATE_EMITTER.get() {
@@ -318,21 +363,17 @@ unsafe extern "C" fn on_call_id_updated(
     previous_call_id: *const std::os::raw::c_char,
     current_call_id: *const std::os::raw::c_char,
 ) {
-
     let event = CallIdUpdatedEvent {
-        previous_call_id: CStr::from_ptr(previous_call_id).to_string_lossy().into_owned(),
-        current_call_id: CStr::from_ptr(current_call_id).to_string_lossy().into_owned(),
+        previous_call_id: CStr::from_ptr(previous_call_id)
+            .to_string_lossy()
+            .into_owned(),
+        current_call_id: CStr::from_ptr(current_call_id)
+            .to_string_lossy()
+            .into_owned(),
     };
 
     if let Some(emitter) = CALL_ID_UPDATED_EMITTER.get() {
         emitter(event);
-    }
-}
-
-unsafe extern "C" fn on_audio_devices_list_updated(_core: *mut ffi::LinphoneCore) {
-
-    if let Some(emitter) = AUDIO_DEVICES_LIST_UPDATED_EMITTER.get() {
-        emitter();
     }
 }
 
@@ -342,8 +383,7 @@ unsafe extern "C" fn on_log_message_written(
     level: ffi::LinphoneLogLevel,
     message: *const std::os::raw::c_char,
 ) {
-
-    let mut domain_str = if domain.is_null() {
+    let domain_str = if domain.is_null() {
         "linphone"
     } else {
         CStr::from_ptr(domain).to_str().unwrap_or("linphone")
@@ -355,31 +395,29 @@ unsafe extern "C" fn on_log_message_written(
         CStr::from_ptr(message).to_string_lossy()
     };
 
-    let target = format!("tauri_plugin_linphone_{}", domain_str);
-
     let log_level = match level {
         ffi::LinphoneLogLevel::LinphoneLogLevelDebug => {
-            log::debug!(target: &*target, "{}", message_str);
+            log::debug!(target: domain_str, "{}", message_str);
             LogLevel::Debug
         }
         ffi::LinphoneLogLevel::LinphoneLogLevelTrace => {
-            log::trace!(target: &*target, "{}", message_str);
+            log::trace!(target: domain_str, "{}", message_str);
             LogLevel::Trace
         }
         ffi::LinphoneLogLevel::LinphoneLogLevelMessage => {
-            log::info!(target: &*target, "{}", message_str);
+            log::info!(target: domain_str, "{}", message_str);
             LogLevel::Message
         }
         ffi::LinphoneLogLevel::LinphoneLogLevelWarning => {
-            log::warn!(target: &*target, "{}", message_str);
+            log::warn!(target: domain_str, "{}", message_str);
             LogLevel::Warning
         }
         ffi::LinphoneLogLevel::LinphoneLogLevelError => {
-            log::error!(target: &*target, "{}", message_str);
+            log::error!(target: domain_str, "{}", message_str);
             LogLevel::Error
         }
         ffi::LinphoneLogLevel::LinphoneLogLevelFatal => {
-            log::error!(target: &*target, "[FATAL] {}", message_str);
+            log::error!(target: domain_str, "[FATAL] {}", message_str);
             LogLevel::Fatal
         }
     };
@@ -396,7 +434,6 @@ unsafe extern "C" fn on_notify_received(
     event: *mut ffi::LinphoneEvent,
     content: *const ffi::LinphoneContent,
 ) {
-
     if event.is_null() {
         return;
     }
@@ -406,7 +443,9 @@ unsafe extern "C" fn on_notify_received(
     let event_name = if event_name_ptr.is_null() {
         String::new()
     } else {
-        CStr::from_ptr(event_name_ptr).to_string_lossy().into_owned()
+        CStr::from_ptr(event_name_ptr)
+            .to_string_lossy()
+            .into_owned()
     };
 
     let resource = ffi::linphone_event_get_resource(event);
@@ -414,7 +453,6 @@ unsafe extern "C" fn on_notify_received(
     let uri = if resource.is_null() {
         String::new()
     } else {
-
         let addr_str = ffi::linphone_address_as_string(resource);
 
         if addr_str.is_null() {
@@ -429,19 +467,16 @@ unsafe extern "C" fn on_notify_received(
     let (content_type, body) = if content.is_null() {
         (None, None)
     } else {
-
         let type_ptr = ffi::linphone_content_get_type(content);
 
         let subtype_ptr = ffi::linphone_content_get_subtype(content);
 
         let content_type = if !type_ptr.is_null() && !subtype_ptr.is_null() {
-
             let type_str = CStr::from_ptr(type_ptr).to_string_lossy();
 
             let subtype_str = CStr::from_ptr(subtype_ptr).to_string_lossy();
 
             Some(format!("{}/{}", type_str, subtype_str))
-
         } else {
             None
         };
@@ -471,7 +506,6 @@ unsafe extern "C" fn on_subscribe_state_changed(
     event: *mut ffi::LinphoneEvent,
     state: ffi::LinphoneSubscriptionState,
 ) {
-
     if event.is_null() {
         return;
     }
@@ -481,7 +515,9 @@ unsafe extern "C" fn on_subscribe_state_changed(
     let event_name = if event_name_ptr.is_null() {
         String::new()
     } else {
-        CStr::from_ptr(event_name_ptr).to_string_lossy().into_owned()
+        CStr::from_ptr(event_name_ptr)
+            .to_string_lossy()
+            .into_owned()
     };
 
     let resource = ffi::linphone_event_get_resource(event);
@@ -489,7 +525,6 @@ unsafe extern "C" fn on_subscribe_state_changed(
     let uri = if resource.is_null() {
         String::new()
     } else {
-
         let addr_str = ffi::linphone_address_as_string(resource);
 
         if addr_str.is_null() {
@@ -503,11 +538,17 @@ unsafe extern "C" fn on_subscribe_state_changed(
 
     let state_enum = match state {
         ffi::LinphoneSubscriptionState::LinphoneSubscriptionNone => SubscriptionState::None,
-        ffi::LinphoneSubscriptionState::LinphoneSubscriptionOutgoingProgress => SubscriptionState::OutgoingProgress,
-        ffi::LinphoneSubscriptionState::LinphoneSubscriptionIncomingReceived => SubscriptionState::IncomingReceived,
+        ffi::LinphoneSubscriptionState::LinphoneSubscriptionOutgoingProgress => {
+            SubscriptionState::OutgoingProgress
+        }
+        ffi::LinphoneSubscriptionState::LinphoneSubscriptionIncomingReceived => {
+            SubscriptionState::IncomingReceived
+        }
         ffi::LinphoneSubscriptionState::LinphoneSubscriptionPending => SubscriptionState::Pending,
         ffi::LinphoneSubscriptionState::LinphoneSubscriptionActive => SubscriptionState::Active,
-        ffi::LinphoneSubscriptionState::LinphoneSubscriptionTerminated => SubscriptionState::Terminated,
+        ffi::LinphoneSubscriptionState::LinphoneSubscriptionTerminated => {
+            SubscriptionState::Terminated
+        }
         ffi::LinphoneSubscriptionState::LinphoneSubscriptionError => SubscriptionState::Error,
         ffi::LinphoneSubscriptionState::LinphoneSubscriptionExpiring => SubscriptionState::Expiring,
     };
@@ -517,6 +558,111 @@ unsafe extern "C" fn on_subscribe_state_changed(
             uri,
             event: event_name,
             state: state_enum,
+        });
+    }
+}
+
+unsafe extern "C" fn on_conference_participant_added(
+    _conference: *mut ffi::LinphoneConference,
+    participant: *mut ffi::LinphoneParticipant,
+) {
+    if participant.is_null() {
+        return;
+    }
+
+    let address = ffi::linphone_participant_get_address(participant);
+
+    if address.is_null() {
+        return;
+    }
+
+    let addr_str = ffi::linphone_address_as_string(address);
+
+    if addr_str.is_null() {
+        return;
+    }
+
+    if let Some(emitter) = CONFERENCE_PARTICIPANT_ADDED_EMITTER.get() {
+        emitter(ConferenceParticipant {
+            address: CStr::from_ptr(addr_str).to_string_lossy().into_owned(),
+        });
+    }
+
+    ffi::bctbx_free(addr_str as *mut _);
+}
+
+unsafe extern "C" fn on_conference_participant_removed(
+    _conference: *mut ffi::LinphoneConference,
+    participant: *const ffi::LinphoneParticipant,
+) {
+    if participant.is_null() {
+        return;
+    }
+
+    let address = ffi::linphone_participant_get_address(participant);
+
+    if address.is_null() {
+        return;
+    }
+
+    let addr_str = ffi::linphone_address_as_string(address);
+
+    if addr_str.is_null() {
+        return;
+    }
+
+    if let Some(emitter) = CONFERENCE_PARTICIPANT_ADDED_EMITTER.get() {
+        emitter(ConferenceParticipant {
+            address: CStr::from_ptr(addr_str).to_string_lossy().into_owned(),
+        });
+    }
+
+    ffi::bctbx_free(addr_str as *mut _);
+}
+
+unsafe extern "C" fn on_conference_state_changed(
+    conference: *mut ffi::LinphoneConference,
+    state: ffi::LinphoneConferenceState,
+) {
+    let state_enum = match state {
+        ffi::LinphoneConferenceState::LinphoneConferenceStateNone => ConferenceState::None,
+        ffi::LinphoneConferenceState::LinphoneConferenceStateInstantiated => {
+            ConferenceState::Instantiated
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateCreationPending => {
+            ConferenceState::CreationPending
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateCreated => ConferenceState::Created,
+        ffi::LinphoneConferenceState::LinphoneConferenceStateCreationFailed => {
+            ConferenceState::CreationFailed
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateTerminationPending => {
+            ConferenceState::TerminationPending
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateTerminated => {
+            ConferenceState::Terminated
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateTerminationFailed => {
+            ConferenceState::TerminationFailed
+        }
+        ffi::LinphoneConferenceState::LinphoneConferenceStateDeleted => ConferenceState::Deleted,
+    };
+
+    let microphone_muted = ffi::linphone_conference_get_microphone_muted(conference) != 0;
+
+    let core = ffi::linphone_conference_get_core(conference);
+
+    let in_conference = if !core.is_null() {
+        ffi::linphone_core_is_in_conference(core) != 0
+    } else {
+        false
+    };
+
+    if let Some(emitter) = CONFERENCE_STATE_CHANGED_EMITTER.get() {
+        emitter(Conference {
+            state: state_enum,
+            microphone_muted,
+            in_conference,
         });
     }
 }
@@ -534,32 +680,33 @@ unsafe impl Send for LinphoneAdapter {}
 unsafe impl Sync for LinphoneAdapter {}
 
 impl Drop for LinphoneAdapter {
-
     fn drop(&mut self) {
         self.stop()
     }
 }
 
 impl LinphoneAdapter {
-
     fn new<R: Runtime>(app: &AppHandle<R>) -> Result<Self> {
-
-        let app_data_dir = app.path().app_data_dir()
+        let app_data_dir = app
+            .path()
+            .app_data_dir()
             .map_err(|e| Error::ConfigurationError(format!("Failed to get app data dir: {}", e)))?;
 
         unsafe {
-
             #[cfg(target_os = "windows")]
             {
                 use std::os::windows::ffi::OsStrExt;
-                let wide: Vec<u16> = app_data_dir.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+                let wide: Vec<u16> = app_data_dir
+                    .as_os_str()
+                    .encode_wide()
+                    .chain(std::iter::once(0))
+                    .collect();
                 SetDllDirectoryW(wide.as_ptr());
             }
 
             let factory = ffi::linphone_factory_get();
 
             if factory.is_null() {
-
                 return Err(Error::InitializationFailed(
                     "Failed to get Linphone factory".to_string(),
                 ));
@@ -582,13 +729,10 @@ impl LinphoneAdapter {
             );
 
             if let Ok(exe_path) = env::current_exe() {
-
                 if let Some(exe_dir) = exe_path.parent() {
-
                     let share_dir = exe_dir.join("share");
 
                     if share_dir.exists() {
-
                         let share_path = share_dir.to_string_lossy();
 
                         let share_cstr = CString::new(share_path.as_ref()).unwrap_or_default();
@@ -599,8 +743,8 @@ impl LinphoneAdapter {
                     let plugins_dir = exe_dir.join("mediastreamer").join("plugins");
 
                     if plugins_dir.exists() {
-
-                        let plugins_cstr = CString::new(plugins_dir.to_string_lossy().as_ref()).unwrap_or_default();
+                        let plugins_cstr = CString::new(plugins_dir.to_string_lossy().as_ref())
+                            .unwrap_or_default();
 
                         ffi::linphone_factory_set_msplugins_dir(factory, plugins_cstr.as_ptr());
                     }
@@ -610,7 +754,6 @@ impl LinphoneAdapter {
             let cbs = ffi::linphone_factory_create_core_cbs(factory);
 
             if cbs.is_null() {
-
                 return Err(Error::InitializationFailed(
                     "Failed to create core callbacks".to_string(),
                 ));
@@ -621,31 +764,16 @@ impl LinphoneAdapter {
                 Some(on_account_registration_state_changed),
             );
 
-            ffi::linphone_core_cbs_set_call_state_changed(
-                cbs,
-                Some(on_call_state_changed),
-            );
+            ffi::linphone_core_cbs_set_call_state_changed(cbs, Some(on_call_state_changed));
 
-            ffi::linphone_core_cbs_set_call_id_updated(
-                cbs,
-                Some(on_call_id_updated),
-            );
+            ffi::linphone_core_cbs_set_call_id_updated(cbs, Some(on_call_id_updated));
 
-            ffi::linphone_core_cbs_set_audio_devices_list_updated(
-                cbs,
-                Some(on_audio_devices_list_updated),
-            );
-
-            let core = ffi::linphone_factory_create_core(
-                factory,
-                cbs,
-                ptr::null(),
-                ptr::null_mut(),
-            );
+            let core =
+                ffi::linphone_factory_create_core(factory, cbs, ptr::null(), ptr::null_mut());
 
             let ua_cstr = CString::new(format!("visx-{}", env::consts::OS)).unwrap();
 
-            let version_cstr = CString::new(env!("CARGO_PKG_VERSION")).unwrap();
+            let version_cstr = CString::new(app.package_info().version.to_string()).unwrap();
 
             ffi::linphone_core_set_user_agent(core, ua_cstr.as_ptr(), version_cstr.as_ptr());
 
@@ -673,12 +801,19 @@ impl LinphoneAdapter {
 
             ffi::linphone_core_enable_video_display(core, 1);
 
-            let video_activation_policy = ffi::linphone_factory_create_video_activation_policy(factory);
+            let video_activation_policy =
+                ffi::linphone_factory_create_video_activation_policy(factory);
 
-            ffi::linphone_video_activation_policy_set_automatically_initiate(video_activation_policy, 0);
+            ffi::linphone_video_activation_policy_set_automatically_initiate(
+                video_activation_policy,
+                0,
+            );
 
-            ffi::linphone_video_activation_policy_set_automatically_accept(video_activation_policy, 0);
-            
+            ffi::linphone_video_activation_policy_set_automatically_accept(
+                video_activation_policy,
+                0,
+            );
+
             ffi::linphone_core_set_video_activation_policy(core, video_activation_policy);
 
             ffi::linphone_video_activation_policy_unref(video_activation_policy);
@@ -688,14 +823,12 @@ impl LinphoneAdapter {
             ffi::linphone_core_reload_video_devices(core);
 
             if let Ok(exe_path) = env::current_exe() {
-
                 if let Some(exe_dir) = exe_path.parent() {
-
                     let ring_file = exe_dir.join("ringtone.wav");
 
                     if ring_file.exists() {
-
-                        let ring_cstr = CString::new(ring_file.to_string_lossy().as_ref()).unwrap_or_default();
+                        let ring_cstr =
+                            CString::new(ring_file.to_string_lossy().as_ref()).unwrap_or_default();
 
                         ffi::linphone_core_set_ring(core, ring_cstr.as_ptr());
                     }
@@ -707,10 +840,13 @@ impl LinphoneAdapter {
                 let ca_path = app_data_dir.join("root.pem");
 
                 if export_root_certs(&ca_path).is_ok() {
-                    let ca_cstr = CString::new(ca_path.to_string_lossy().as_ref()).unwrap_or_default();
+                    let ca_cstr =
+                        CString::new(ca_path.to_string_lossy().as_ref()).unwrap_or_default();
                     ffi::linphone_core_set_root_ca(core, ca_cstr.as_ptr());
                 }
             }
+
+            ffi::linphone_core_enable_call_tone_indications(core, 0);
 
             ffi::linphone_core_start(core);
 
@@ -735,22 +871,21 @@ impl LinphoneAdapter {
         server: &str,
         expires: i32,
         transport: TransportType,
-        port: i32
+        port: i32,
     ) -> Result<RegistrationState> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let idkey_cstr = CString::new(id)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let idkey_cstr =
+                CString::new(id).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             let identity = format!("sip:{}@{}", username, domain);
 
             let identity_cstr = CString::new(identity.clone())
                 .map_err(|e| Error::InvalidSipAddress(e.to_string()))?;
 
-            let identity_address = ffi::linphone_factory_create_address(self.factory, identity_cstr.as_ptr());
+            let identity_address =
+                ffi::linphone_factory_create_address(self.factory, identity_cstr.as_ptr());
 
             if identity_address.is_null() {
                 return Err(Error::InvalidSipAddress(identity));
@@ -763,7 +898,8 @@ impl LinphoneAdapter {
             let server_cstr = CString::new(server.clone())
                 .map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
-            let server_address = ffi::linphone_factory_create_address(self.factory, server_cstr.as_ptr());
+            let server_address =
+                ffi::linphone_factory_create_address(self.factory, server_cstr.as_ptr());
 
             if server_address.is_null() {
                 return Err(Error::InvalidSipAddress(server));
@@ -791,30 +927,36 @@ impl LinphoneAdapter {
 
             ffi::linphone_account_params_set_server_address(account_params, server_address);
 
-            let username_cstr = CString::new(username)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            ffi::linphone_account_params_set_avpf_mode(
+                account_params,
+                ffi::_LinphoneAVPFMode::LinphoneAVPFEnabled,
+            );
 
-            let password_cstr = CString::new(password)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let username_cstr =
+                CString::new(username).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
-            let domain_cstr = CString::new(domain)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let password_cstr =
+                CString::new(password).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
-            let mut account = ffi::linphone_core_get_account_by_idkey(self.core, idkey_cstr.as_ptr());
+            let domain_cstr =
+                CString::new(domain).map_err(|e| Error::ConfigurationError(e.to_string()))?;
+
+            let mut account =
+                ffi::linphone_core_get_account_by_idkey(self.core, idkey_cstr.as_ptr());
+
+            let mut should_unref_account = false;
 
             if !account.is_null() {
                 ffi::linphone_account_set_params(account, account_params);
             } else {
-
                 account = ffi::linphone_core_create_account(self.core, account_params);
 
                 ffi::linphone_core_add_account(self.core, account);
 
-                ffi::linphone_account_unref(account);
+                should_unref_account = true;
             }
 
             if ffi::linphone_account_find_auth_info(account).is_null() {
-
                 let auth_info = ffi::linphone_factory_create_auth_info(
                     self.factory,
                     username_cstr.as_ptr(),
@@ -822,7 +964,7 @@ impl LinphoneAdapter {
                     password_cstr.as_ptr(),
                     ptr::null(),
                     ptr::null(),
-                    domain_cstr.as_ptr()
+                    domain_cstr.as_ptr(),
                 );
 
                 ffi::linphone_core_add_auth_info(self.core, auth_info);
@@ -836,18 +978,22 @@ impl LinphoneAdapter {
 
             ffi::linphone_account_params_unref(account_params);
 
-            Ok(Self::convert_registration_state(ffi::linphone_account_get_state(account)))
+            let state = ffi::linphone_account_get_state(account);
+
+            if should_unref_account {
+                ffi::linphone_account_unref(account);
+            }
+
+            Ok(Self::convert_registration_state(state))
         }
     }
 
     fn unregister(&self, id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let idkey_cstr = CString::new(id)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let idkey_cstr =
+                CString::new(id).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             let account = ffi::linphone_core_get_account_by_idkey(self.core, idkey_cstr.as_ptr());
 
@@ -868,13 +1014,11 @@ impl LinphoneAdapter {
     }
 
     fn call(&self, id: &str, uri: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let idkey_cstr = CString::new(id)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let idkey_cstr =
+                CString::new(id).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             let account = ffi::linphone_core_get_account_by_idkey(self.core, idkey_cstr.as_ptr());
 
@@ -882,10 +1026,11 @@ impl LinphoneAdapter {
                 return Err(Error::AccountNotFound(id.to_string()));
             }
 
-            let uri_cstr = CString::new(uri)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let uri_cstr =
+                CString::new(uri).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
-            let remote_address = ffi::linphone_factory_create_address(self.factory, uri_cstr.as_ptr());
+            let remote_address =
+                ffi::linphone_factory_create_address(self.factory, uri_cstr.as_ptr());
 
             if remote_address.is_null() {
                 return Err(Error::InvalidSipAddress(uri.to_string()));
@@ -908,12 +1053,11 @@ impl LinphoneAdapter {
     }
 
     fn accept(&self, call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_accept(call);
@@ -923,18 +1067,18 @@ impl LinphoneAdapter {
     }
 
     fn decline(&self, call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             let state = ffi::linphone_call_get_state(call);
 
             if state == ffi::LinphoneCallState::LinphoneCallStateIncomingReceived
-               || state == ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia {
+                || state == ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia
+            {
                 ffi::linphone_call_decline(call, ffi::LinphoneReason::LinphoneReasonDeclined);
             }
 
@@ -943,12 +1087,11 @@ impl LinphoneAdapter {
     }
 
     fn terminate(&self, call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_terminate(call);
@@ -958,12 +1101,11 @@ impl LinphoneAdapter {
     }
 
     fn pause(&self, call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             let state = ffi::linphone_call_get_state(call);
@@ -977,12 +1119,11 @@ impl LinphoneAdapter {
     }
 
     fn resume(&self, call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             let state = ffi::linphone_call_get_state(call);
@@ -996,10 +1137,10 @@ impl LinphoneAdapter {
     }
 
     fn get_audio_devices(&self) -> Vec<AudioDevice> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
+            ffi::linphone_core_reload_sound_devices(self.core);
 
             let mut devices = Vec::new();
 
@@ -1012,7 +1153,6 @@ impl LinphoneAdapter {
             let mut current = device_list;
 
             while !current.is_null() {
-
                 let device = (*current).data as *mut ffi::LinphoneAudioDevice;
 
                 let id_ptr = ffi::linphone_audio_device_get_id(device);
@@ -1032,23 +1172,49 @@ impl LinphoneAdapter {
                 };
 
                 let device_type = match ffi::linphone_audio_device_get_type(device) {
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeMicrophone => AudioDeviceType::Microphone,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeEarpiece => AudioDeviceType::Earpiece,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeSpeaker => AudioDeviceType::Speaker,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeBluetooth => AudioDeviceType::Bluetooth,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeBluetoothA2DP => AudioDeviceType::BluetoothA2dp,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeTelephony => AudioDeviceType::Telephony,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeAuxLine => AudioDeviceType::AuxLine,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeGenericUsb => AudioDeviceType::GenericUsb,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHeadset => AudioDeviceType::Headset,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHeadphones => AudioDeviceType::Headphones,
-                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHearingAid => AudioDeviceType::HearingAid,
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeMicrophone => {
+                        AudioDeviceType::Microphone
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeEarpiece => {
+                        AudioDeviceType::Earpiece
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeSpeaker => {
+                        AudioDeviceType::Speaker
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeBluetooth => {
+                        AudioDeviceType::Bluetooth
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeBluetoothA2DP => {
+                        AudioDeviceType::BluetoothA2dp
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeTelephony => {
+                        AudioDeviceType::Telephony
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeAuxLine => {
+                        AudioDeviceType::AuxLine
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeGenericUsb => {
+                        AudioDeviceType::GenericUsb
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHeadset => {
+                        AudioDeviceType::Headset
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHeadphones => {
+                        AudioDeviceType::Headphones
+                    }
+                    ffi::LinphoneAudioDeviceType::LinphoneAudioDeviceTypeHearingAid => {
+                        AudioDeviceType::HearingAid
+                    }
                     _ => AudioDeviceType::Unknown,
                 };
 
                 let capabilities = match ffi::linphone_audio_device_get_capabilities(device) {
-                    ffi::LinphoneAudioDeviceCapabilities::LinphoneAudioDeviceCapabilityRecord => AudioDeviceCapabilities::Record,
-                    ffi::LinphoneAudioDeviceCapabilities::LinphoneAudioDeviceCapabilityPlay => AudioDeviceCapabilities::Play,
+                    ffi::LinphoneAudioDeviceCapabilities::LinphoneAudioDeviceCapabilityRecord => {
+                        AudioDeviceCapabilities::Record
+                    }
+                    ffi::LinphoneAudioDeviceCapabilities::LinphoneAudioDeviceCapabilityPlay => {
+                        AudioDeviceCapabilities::Play
+                    }
                     _ => AudioDeviceCapabilities::All,
                 };
 
@@ -1069,12 +1235,11 @@ impl LinphoneAdapter {
     }
 
     fn set_input_audio_device(&self, device_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let device = self.find_audio_device_by_id(device_id)
+            let device = self
+                .find_audio_device_by_id(device_id)
                 .ok_or_else(|| Error::AudioDeviceNotFound(device_id.to_string()))?;
 
             ffi::linphone_core_set_default_input_audio_device(self.core, device);
@@ -1086,12 +1251,11 @@ impl LinphoneAdapter {
     }
 
     fn set_output_audio_device(&self, device_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let device = self.find_audio_device_by_id(device_id)
+            let device = self
+                .find_audio_device_by_id(device_id)
                 .ok_or_else(|| Error::AudioDeviceNotFound(device_id.to_string()))?;
 
             ffi::linphone_core_set_default_output_audio_device(self.core, device);
@@ -1103,13 +1267,11 @@ impl LinphoneAdapter {
     }
 
     fn set_ringer_device(&self, device_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let device_cstr = CString::new(device_id)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let device_cstr =
+                CString::new(device_id).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             ffi::linphone_core_set_ringer_device(self.core, device_cstr.as_ptr());
 
@@ -1118,10 +1280,10 @@ impl LinphoneAdapter {
     }
 
     fn get_video_devices(&self) -> Vec<String> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
+            ffi::linphone_core_reload_video_devices(self.core);
 
             let mut devices = Vec::new();
 
@@ -1134,7 +1296,6 @@ impl LinphoneAdapter {
             let mut current = device_list;
 
             while !current.is_null() {
-
                 let name_ptr = (*current).data as *const std::os::raw::c_char;
 
                 if !name_ptr.is_null() {
@@ -1150,13 +1311,11 @@ impl LinphoneAdapter {
     }
 
     fn set_video_device(&self, name: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let device_cstr = CString::new(name)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let device_cstr =
+                CString::new(name).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             ffi::linphone_core_set_video_device(self.core, device_cstr.as_ptr());
 
@@ -1165,7 +1324,6 @@ impl LinphoneAdapter {
     }
 
     fn set_ipv6_enabled(&self, enabled: bool) {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
@@ -1174,11 +1332,9 @@ impl LinphoneAdapter {
     }
 
     fn get_audio_codecs(&self) -> Vec<Codec> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let mut codecs = Vec::new();
 
             let codec_list = ffi::linphone_core_get_audio_payload_types(self.core);
@@ -1190,11 +1346,9 @@ impl LinphoneAdapter {
             let mut current = codec_list;
 
             while !current.is_null() {
-
                 let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                 if !payload.is_null() {
-
                     let mime_ptr = ffi::linphone_payload_type_get_mime_type(payload);
 
                     let mime_type = if mime_ptr.is_null() {
@@ -1227,11 +1381,9 @@ impl LinphoneAdapter {
     }
 
     fn get_video_codecs(&self) -> Vec<Codec> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let mut codecs = Vec::new();
 
             let codec_list = ffi::linphone_core_get_video_payload_types(self.core);
@@ -1243,11 +1395,9 @@ impl LinphoneAdapter {
             let mut current = codec_list;
 
             while !current.is_null() {
-
                 let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                 if !payload.is_null() {
-
                     let mime_ptr = ffi::linphone_payload_type_get_mime_type(payload);
 
                     let mime_type = if mime_ptr.is_null() {
@@ -1280,11 +1430,9 @@ impl LinphoneAdapter {
     }
 
     fn set_audio_codecs(&self, codecs: &[Codec]) {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let codec_list = ffi::linphone_core_get_audio_payload_types(self.core);
 
             if codec_list.is_null() {
@@ -1294,26 +1442,24 @@ impl LinphoneAdapter {
             let mut new_list: *mut ffi::bctbx_list_t = ptr::null_mut();
 
             for codec in codecs {
-
                 let mut current = codec_list;
 
                 while !current.is_null() {
-
                     let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                     if !payload.is_null() {
-
                         let mime_ptr = ffi::linphone_payload_type_get_mime_type(payload);
 
                         if !mime_ptr.is_null() {
-
                             let mime_type = CStr::from_ptr(mime_ptr).to_string_lossy();
 
                             let clock_rate = ffi::linphone_payload_type_get_clock_rate(payload);
 
                             if mime_type == codec.mime_type && clock_rate == codec.clock_rate {
-
-                                ffi::linphone_payload_type_enable(payload, if codec.enabled { 1 } else { 0 });
+                                ffi::linphone_payload_type_enable(
+                                    payload,
+                                    if codec.enabled { 1 } else { 0 },
+                                );
 
                                 ffi::linphone_payload_type_ref(payload);
 
@@ -1333,7 +1479,6 @@ impl LinphoneAdapter {
             let mut current = codec_list;
 
             while !current.is_null() {
-
                 let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                 if !payload.is_null() {
@@ -1348,11 +1493,9 @@ impl LinphoneAdapter {
     }
 
     fn set_video_codecs(&self, codecs: &[Codec]) {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let codec_list = ffi::linphone_core_get_video_payload_types(self.core);
 
             if codec_list.is_null() {
@@ -1362,26 +1505,24 @@ impl LinphoneAdapter {
             let mut new_list: *mut ffi::bctbx_list_t = ptr::null_mut();
 
             for codec in codecs {
-
                 let mut current = codec_list;
 
                 while !current.is_null() {
-
                     let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                     if !payload.is_null() {
-
                         let mime_ptr = ffi::linphone_payload_type_get_mime_type(payload);
 
                         if !mime_ptr.is_null() {
-
                             let mime_type = CStr::from_ptr(mime_ptr).to_string_lossy();
 
                             let clock_rate = ffi::linphone_payload_type_get_clock_rate(payload);
 
                             if mime_type == codec.mime_type && clock_rate == codec.clock_rate {
-
-                                ffi::linphone_payload_type_enable(payload, if codec.enabled { 1 } else { 0 });
+                                ffi::linphone_payload_type_enable(
+                                    payload,
+                                    if codec.enabled { 1 } else { 0 },
+                                );
 
                                 ffi::linphone_payload_type_ref(payload);
 
@@ -1401,7 +1542,6 @@ impl LinphoneAdapter {
             let mut current = codec_list;
 
             while !current.is_null() {
-
                 let payload = (*current).data as *mut ffi::LinphonePayloadType;
 
                 if !payload.is_null() {
@@ -1416,7 +1556,6 @@ impl LinphoneAdapter {
     }
 
     fn reload_ms_plugins(&self) {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
@@ -1425,12 +1564,11 @@ impl LinphoneAdapter {
     }
 
     fn set_microphone_muted(&self, call_id: &str, muted: bool) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_set_microphone_muted(call, if muted { 1 } else { 0 });
@@ -1440,14 +1578,13 @@ impl LinphoneAdapter {
     }
 
     fn set_microphone_volume_gain(&self, call_id: &str, level: f32) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         let level = level.clamp(0.0, 1.0);
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_set_microphone_volume_gain(call, level);
@@ -1457,14 +1594,13 @@ impl LinphoneAdapter {
     }
 
     fn set_speaker_volume_gain(&self, call_id: &str, level: f32) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         let level = level.clamp(0.0, 1.0);
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_set_speaker_volume_gain(call, level);
@@ -1474,12 +1610,11 @@ impl LinphoneAdapter {
     }
 
     fn send_dtmf(&self, call_id: &str, digit: char) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             ffi::linphone_call_send_dtmf(call, digit as i8);
@@ -1489,11 +1624,9 @@ impl LinphoneAdapter {
     }
 
     fn get_calls(&self) -> Vec<Call> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let mut calls = Vec::new();
 
             let call_list = ffi::linphone_core_get_calls(self.core);
@@ -1505,7 +1638,6 @@ impl LinphoneAdapter {
             let mut current = call_list;
 
             while !current.is_null() {
-
                 let call = (*current).data as *mut ffi::LinphoneCall;
 
                 let call_log = ffi::linphone_call_get_call_log(call);
@@ -1557,29 +1689,93 @@ impl LinphoneAdapter {
                     }
                 };
 
+                let remote_params = ffi::linphone_call_get_remote_params(call);
+
+                let asserted_identity = {
+                    let header_name = CString::new("P-Asserted-Identity").unwrap();
+
+                    if remote_params.is_null() {
+                        None
+                    } else {
+                        let header_ptr = ffi::linphone_call_params_get_custom_header(
+                            remote_params,
+                            header_name.as_ptr(),
+                        );
+
+                        if header_ptr.is_null() {
+                            None
+                        } else {
+                            Some(CStr::from_ptr(header_ptr).to_string_lossy().into_owned())
+                        }
+                    }
+                };
+
+                let remote_party = {
+                    let header_name = CString::new("Remote-Party-ID").unwrap();
+
+                    if remote_params.is_null() {
+                        None
+                    } else {
+                        let header_ptr = ffi::linphone_call_params_get_custom_header(
+                            remote_params,
+                            header_name.as_ptr(),
+                        );
+
+                        if header_ptr.is_null() {
+                            None
+                        } else {
+                            Some(CStr::from_ptr(header_ptr).to_string_lossy().into_owned())
+                        }
+                    }
+                };
+
                 let state = match ffi::linphone_call_get_state(call) {
                     ffi::LinphoneCallState::LinphoneCallStateIdle => CallState::Idle,
-                    ffi::LinphoneCallState::LinphoneCallStateIncomingReceived => CallState::IncomingReceived,
-                    ffi::LinphoneCallState::LinphoneCallStatePushIncomingReceived => CallState::PushIncomingReceived,
-                    ffi::LinphoneCallState::LinphoneCallStateOutgoingInit => CallState::OutgoingInit,
-                    ffi::LinphoneCallState::LinphoneCallStateOutgoingProgress => CallState::OutgoingProgress,
-                    ffi::LinphoneCallState::LinphoneCallStateOutgoingRinging => CallState::OutgoingRinging,
-                    ffi::LinphoneCallState::LinphoneCallStateOutgoingEarlyMedia => CallState::OutgoingEarlyMedia,
+                    ffi::LinphoneCallState::LinphoneCallStateIncomingReceived => {
+                        CallState::IncomingReceived
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStatePushIncomingReceived => {
+                        CallState::PushIncomingReceived
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateOutgoingInit => {
+                        CallState::OutgoingInit
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateOutgoingProgress => {
+                        CallState::OutgoingProgress
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateOutgoingRinging => {
+                        CallState::OutgoingRinging
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateOutgoingEarlyMedia => {
+                        CallState::OutgoingEarlyMedia
+                    }
                     ffi::LinphoneCallState::LinphoneCallStateConnected => CallState::Connected,
-                    ffi::LinphoneCallState::LinphoneCallStateStreamsRunning => CallState::StreamsRunning,
+                    ffi::LinphoneCallState::LinphoneCallStateStreamsRunning => {
+                        CallState::StreamsRunning
+                    }
                     ffi::LinphoneCallState::LinphoneCallStatePausing => CallState::Pausing,
                     ffi::LinphoneCallState::LinphoneCallStatePaused => CallState::Paused,
                     ffi::LinphoneCallState::LinphoneCallStateResuming => CallState::Resuming,
                     ffi::LinphoneCallState::LinphoneCallStateReferred => CallState::Referred,
                     ffi::LinphoneCallState::LinphoneCallStateError => CallState::Error,
                     ffi::LinphoneCallState::LinphoneCallStateEnd => CallState::End,
-                    ffi::LinphoneCallState::LinphoneCallStatePausedByRemote => CallState::PausedByRemote,
-                    ffi::LinphoneCallState::LinphoneCallStateUpdatedByRemote => CallState::UpdatedByRemote,
-                    ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia => CallState::IncomingEarlyMedia,
+                    ffi::LinphoneCallState::LinphoneCallStatePausedByRemote => {
+                        CallState::PausedByRemote
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateUpdatedByRemote => {
+                        CallState::UpdatedByRemote
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateIncomingEarlyMedia => {
+                        CallState::IncomingEarlyMedia
+                    }
                     ffi::LinphoneCallState::LinphoneCallStateUpdating => CallState::Updating,
                     ffi::LinphoneCallState::LinphoneCallStateReleased => CallState::Released,
-                    ffi::LinphoneCallState::LinphoneCallStateEarlyUpdatedByRemote => CallState::EarlyUpdatedByRemote,
-                    ffi::LinphoneCallState::LinphoneCallStateEarlyUpdating => CallState::EarlyUpdating,
+                    ffi::LinphoneCallState::LinphoneCallStateEarlyUpdatedByRemote => {
+                        CallState::EarlyUpdatedByRemote
+                    }
+                    ffi::LinphoneCallState::LinphoneCallStateEarlyUpdating => {
+                        CallState::EarlyUpdating
+                    }
                 };
 
                 let direction = match ffi::linphone_call_get_dir(call) {
@@ -1599,15 +1795,20 @@ impl LinphoneAdapter {
 
                 let speaker_gain = ffi::linphone_call_get_speaker_volume_gain(call);
 
+                let in_conference = ffi::linphone_call_is_in_conference(call) != 0;
+
                 calls.push(Call {
                     call_id,
                     idkey,
                     remote_address,
+                    asserted_identity,
+                    remote_party,
                     state,
                     direction,
                     video_enabled,
                     microphone_gain,
                     speaker_gain,
+                    in_conference,
                 });
 
                 current = (*current).next;
@@ -1618,11 +1819,9 @@ impl LinphoneAdapter {
     }
 
     fn get_accounts(&self) -> Vec<Account> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
             let mut accounts = Vec::new();
 
             let account_list = ffi::linphone_core_get_account_list(self.core);
@@ -1634,7 +1833,6 @@ impl LinphoneAdapter {
             let mut current = account_list;
 
             while !current.is_null() {
-
                 let account = (*current).data as *mut ffi::LinphoneAccount;
 
                 let account_params = ffi::linphone_account_get_params(account);
@@ -1658,18 +1856,18 @@ impl LinphoneAdapter {
     }
 
     fn transfer_to(&self, call_id: &str, uri: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
-            let uri_cstr = CString::new(uri)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let uri_cstr =
+                CString::new(uri).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
-            let dest_address = ffi::linphone_factory_create_address(self.factory, uri_cstr.as_ptr());
+            let dest_address =
+                ffi::linphone_factory_create_address(self.factory, uri_cstr.as_ptr());
 
             if dest_address.is_null() {
                 return Err(Error::InvalidSipAddress(uri.to_string()));
@@ -1684,15 +1882,15 @@ impl LinphoneAdapter {
     }
 
     fn transfer_to_another(&self, call_id: &str, dest_call_id: &str) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
-            let dest_call = self.find_call_by_id(dest_call_id)
+            let dest_call = self
+                .find_call_by_id(dest_call_id)
                 .ok_or_else(|| Error::CallNotFound(dest_call_id.to_string()))?;
 
             ffi::linphone_call_transfer_to_another(call, dest_call);
@@ -1702,12 +1900,11 @@ impl LinphoneAdapter {
     }
 
     fn set_video_enabled(&self, call_id: &str, enabled: bool) -> Result<()> {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
-
-            let call = self.find_call_by_id(call_id)
+            let call = self
+                .find_call_by_id(call_id)
                 .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
 
             let call_params = ffi::linphone_core_create_call_params(self.core, call);
@@ -1723,7 +1920,6 @@ impl LinphoneAdapter {
     }
 
     fn subscribe(&self, uri: &str, event: &str, expires: i32) -> Result<SubscriptionState> {
-
         let _lock = self.core_lock.lock();
 
         let key = format!("{}:{}", uri, event);
@@ -1739,6 +1935,8 @@ impl LinphoneAdapter {
                         || state == ffi::LinphoneSubscriptionState::LinphoneSubscriptionTerminated
                     {
                         subscriptions.remove(&key);
+
+                        ffi::linphone_event_unref(event_ptr);
                     } else {
                         return Ok(Self::convert_subscription_state(state));
                     }
@@ -1747,9 +1945,8 @@ impl LinphoneAdapter {
         }
 
         unsafe {
-
-            let uri_cstr = CString::new(uri)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let uri_cstr =
+                CString::new(uri).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             let address = ffi::linphone_factory_create_address(self.factory, uri_cstr.as_ptr());
 
@@ -1757,8 +1954,8 @@ impl LinphoneAdapter {
                 return Err(Error::InvalidSipAddress(uri.to_string()));
             }
 
-            let event_cstr = CString::new(event)
-                .map_err(|e| Error::ConfigurationError(e.to_string()))?;
+            let event_cstr =
+                CString::new(event).map_err(|e| Error::ConfigurationError(e.to_string()))?;
 
             let event_ptr = ffi::linphone_core_subscribe(
                 self.core,
@@ -1778,11 +1975,16 @@ impl LinphoneAdapter {
 
             ffi::linphone_event_cbs_set_notify_received(cbs, Some(on_notify_received));
 
-            ffi::linphone_event_cbs_set_subscribe_state_changed(cbs, Some(on_subscribe_state_changed));
+            ffi::linphone_event_cbs_set_subscribe_state_changed(
+                cbs,
+                Some(on_subscribe_state_changed),
+            );
 
             ffi::linphone_event_add_callbacks(event_ptr, cbs);
 
             ffi::linphone_event_cbs_unref(cbs);
+
+            ffi::linphone_event_ref(event_ptr);
 
             self.subscriptions.lock().insert(key, event_ptr);
 
@@ -1792,23 +1994,299 @@ impl LinphoneAdapter {
         }
     }
 
+    fn start_conference(&self, call_ids: &[String]) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        if call_ids.is_empty() {
+            return Err(Error::ConfigurationError(
+                "No calls provided for conference".to_string(),
+            ));
+        }
+
+        unsafe {
+            let first_call = self
+                .find_call_by_id(&call_ids[0])
+                .ok_or_else(|| Error::CallNotFound(call_ids[0].to_string()))?;
+
+            let call_params = ffi::linphone_call_get_params(first_call);
+
+            if call_params.is_null() {
+                return Err(Error::ConfigurationError(
+                    "Failed to get call params".to_string(),
+                ));
+            }
+
+            let account = ffi::linphone_call_params_get_account(call_params);
+
+            if account.is_null() {
+                return Err(Error::ConfigurationError(
+                    "Failed to get account from call".to_string(),
+                ));
+            }
+
+            let mut conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                let conference_params = ffi::linphone_core_create_conference_params(self.core);
+
+                if conference_params.is_null() {
+                    return Err(Error::ConfigurationError(
+                        "Failed to create conference params".to_string(),
+                    ));
+                }
+
+                ffi::linphone_conference_params_set_account(conference_params, account);
+
+                conference =
+                    ffi::linphone_core_create_conference_with_params(self.core, conference_params);
+
+                ffi::linphone_conference_params_unref(conference_params);
+
+                if conference.is_null() {
+                    return Err(Error::ConfigurationError(
+                        "Failed to create conference".to_string(),
+                    ));
+                }
+
+                let cbs = ffi::linphone_factory_create_conference_cbs(self.factory);
+
+                ffi::linphone_conference_cbs_set_participant_added(
+                    cbs,
+                    Some(on_conference_participant_added),
+                );
+
+                ffi::linphone_conference_cbs_set_participant_removed(
+                    cbs,
+                    Some(on_conference_participant_removed),
+                );
+
+                ffi::linphone_conference_cbs_set_state_changed(
+                    cbs,
+                    Some(on_conference_state_changed),
+                );
+
+                ffi::linphone_conference_add_callbacks(conference, cbs);
+
+                ffi::linphone_conference_cbs_unref(cbs);
+            }
+
+            for call_id in call_ids {
+                let call = self
+                    .find_call_by_id(call_id)
+                    .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
+
+                ffi::linphone_conference_add_participant(conference, call);
+            }
+
+            Ok(())
+        }
+    }
+
+    fn terminate_conference(&self) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                return Err(Error::ConfigurationError(
+                    "No active conference".to_string(),
+                ));
+            }
+
+            ffi::linphone_conference_terminate(conference);
+
+            Ok(())
+        }
+    }
+
+    fn add_participant(&self, call_id: &str) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                return Err(Error::ConfigurationError(
+                    "No active conference".to_string(),
+                ));
+            }
+
+            let call = self
+                .find_call_by_id(call_id)
+                .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
+
+            ffi::linphone_conference_add_participant(conference, call);
+
+            Ok(())
+        }
+    }
+
+    fn remove_participant(&self, call_id: &str) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                return Err(Error::ConfigurationError(
+                    "No active conference".to_string(),
+                ));
+            }
+
+            let call = self
+                .find_call_by_id(call_id)
+                .ok_or_else(|| Error::CallNotFound(call_id.to_string()))?;
+
+            let remote_address = ffi::linphone_call_get_remote_address(call);
+
+            if remote_address.is_null() {
+                return Err(Error::ConfigurationError(
+                    "Failed to get remote address from call".to_string(),
+                ));
+            }
+
+            let participant = ffi::linphone_conference_find_participant(conference, remote_address);
+
+            if participant.is_null() {
+                return Err(Error::ConfigurationError(
+                    "Participant not found in conference".to_string(),
+                ));
+            }
+
+            ffi::linphone_conference_remove_participant_2(conference, participant);
+
+            Ok(())
+        }
+    }
+
+    fn set_conference_microphone_muted(&self, muted: bool) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                return Err(Error::ConfigurationError(
+                    "No active conference".to_string(),
+                ));
+            }
+
+            ffi::linphone_conference_set_microphone_muted(conference, muted as u8);
+
+            Ok(())
+        }
+    }
+
+    fn get_conference(&self) -> Option<Conference> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let conference = ffi::linphone_core_get_conference(self.core);
+
+            if conference.is_null() {
+                return None;
+            }
+
+            let state = ffi::linphone_conference_get_state(conference);
+
+            let state_enum = match state {
+                ffi::LinphoneConferenceState::LinphoneConferenceStateNone => ConferenceState::None,
+                ffi::LinphoneConferenceState::LinphoneConferenceStateInstantiated => {
+                    ConferenceState::Instantiated
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateCreationPending => {
+                    ConferenceState::CreationPending
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateCreated => {
+                    ConferenceState::Created
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateCreationFailed => {
+                    ConferenceState::CreationFailed
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateTerminationPending => {
+                    ConferenceState::TerminationPending
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateTerminated => {
+                    ConferenceState::Terminated
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateTerminationFailed => {
+                    ConferenceState::TerminationFailed
+                }
+                ffi::LinphoneConferenceState::LinphoneConferenceStateDeleted => {
+                    ConferenceState::Deleted
+                }
+            };
+
+            let microphone_muted = ffi::linphone_conference_get_microphone_muted(conference) != 0;
+
+            let in_conference = ffi::linphone_core_is_in_conference(self.core) != 0;
+
+            Some(Conference {
+                state: state_enum,
+                microphone_muted,
+                in_conference,
+            })
+        }
+    }
+
+    fn leave_conference(&self) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let result = ffi::linphone_core_leave_conference(self.core);
+
+            if result != 0 {
+                return Err(Error::ConfigurationError(
+                    "Failed to leave conference".to_string(),
+                ));
+            }
+
+            Ok(())
+        }
+    }
+
+    fn enter_conference(&self) -> Result<()> {
+        let _lock = self.core_lock.lock();
+
+        unsafe {
+            let result = ffi::linphone_core_enter_conference(self.core);
+
+            if result != 0 {
+                return Err(Error::ConfigurationError(
+                    "Failed to enter conference".to_string(),
+                ));
+            }
+
+            Ok(())
+        }
+    }
+
     fn convert_subscription_state(state: ffi::LinphoneSubscriptionState) -> SubscriptionState {
         match state {
             ffi::LinphoneSubscriptionState::LinphoneSubscriptionNone => SubscriptionState::None,
-            ffi::LinphoneSubscriptionState::LinphoneSubscriptionOutgoingProgress => SubscriptionState::OutgoingProgress,
-            ffi::LinphoneSubscriptionState::LinphoneSubscriptionIncomingReceived => SubscriptionState::IncomingReceived,
-            ffi::LinphoneSubscriptionState::LinphoneSubscriptionPending => SubscriptionState::Pending,
+            ffi::LinphoneSubscriptionState::LinphoneSubscriptionOutgoingProgress => {
+                SubscriptionState::OutgoingProgress
+            }
+            ffi::LinphoneSubscriptionState::LinphoneSubscriptionIncomingReceived => {
+                SubscriptionState::IncomingReceived
+            }
+            ffi::LinphoneSubscriptionState::LinphoneSubscriptionPending => {
+                SubscriptionState::Pending
+            }
             ffi::LinphoneSubscriptionState::LinphoneSubscriptionActive => SubscriptionState::Active,
-            ffi::LinphoneSubscriptionState::LinphoneSubscriptionTerminated => SubscriptionState::Terminated,
+            ffi::LinphoneSubscriptionState::LinphoneSubscriptionTerminated => {
+                SubscriptionState::Terminated
+            }
             ffi::LinphoneSubscriptionState::LinphoneSubscriptionError => SubscriptionState::Error,
-            ffi::LinphoneSubscriptionState::LinphoneSubscriptionExpiring => SubscriptionState::Expiring,
+            ffi::LinphoneSubscriptionState::LinphoneSubscriptionExpiring => {
+                SubscriptionState::Expiring
+            }
         }
     }
 
     fn find_call_by_id(&self, call_id: &str) -> Option<*mut ffi::LinphoneCall> {
-
         unsafe {
-
             let call_id_cstr = CString::new(call_id).ok()?;
 
             let call = ffi::linphone_core_get_call_by_callid(self.core, call_id_cstr.as_ptr());
@@ -1822,9 +2300,7 @@ impl LinphoneAdapter {
     }
 
     fn find_audio_device_by_id(&self, device_id: &str) -> Option<*mut ffi::LinphoneAudioDevice> {
-
         unsafe {
-
             let device_list = ffi::linphone_core_get_extended_audio_devices(self.core);
 
             if device_list.is_null() {
@@ -1836,13 +2312,11 @@ impl LinphoneAdapter {
             let mut found_device: Option<*mut ffi::LinphoneAudioDevice> = None;
 
             while !current.is_null() {
-
                 let device = (*current).data as *mut ffi::LinphoneAudioDevice;
 
                 let id_ptr = ffi::linphone_audio_device_get_id(device);
 
                 if !id_ptr.is_null() {
-
                     let id = CStr::from_ptr(id_ptr).to_string_lossy();
 
                     if id == device_id {
@@ -1859,19 +2333,23 @@ impl LinphoneAdapter {
     }
 
     fn convert_registration_state(state: ffi::LinphoneRegistrationState) -> RegistrationState {
-
         match state {
             ffi::LinphoneRegistrationState::LinphoneRegistrationNone => RegistrationState::None,
-            ffi::LinphoneRegistrationState::LinphoneRegistrationProgress => RegistrationState::Progress,
+            ffi::LinphoneRegistrationState::LinphoneRegistrationProgress => {
+                RegistrationState::Progress
+            }
             ffi::LinphoneRegistrationState::LinphoneRegistrationOk => RegistrationState::Ok,
-            ffi::LinphoneRegistrationState::LinphoneRegistrationCleared => RegistrationState::Cleared,
+            ffi::LinphoneRegistrationState::LinphoneRegistrationCleared => {
+                RegistrationState::Cleared
+            }
             ffi::LinphoneRegistrationState::LinphoneRegistrationFailed => RegistrationState::Failed,
-            ffi::LinphoneRegistrationState::LinphoneRegistrationRefreshing => RegistrationState::Refreshing,
+            ffi::LinphoneRegistrationState::LinphoneRegistrationRefreshing => {
+                RegistrationState::Refreshing
+            }
         }
     }
 
     fn iterate(&self) {
-
         let _lock = self.core_lock.lock();
 
         unsafe {
@@ -1903,7 +2381,6 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
     app: &AppHandle<R>,
     _api: PluginApi<R, C>,
 ) -> Result<Linphone<R>> {
-
     let app_clone = app.clone();
 
     let _ = REGISTRATION_STATE_EMITTER.set(Box::new(move |event| {
@@ -1924,12 +2401,6 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
 
     let app_clone = app.clone();
 
-    let _ = AUDIO_DEVICES_LIST_UPDATED_EMITTER.set(Box::new(move || {
-        let _ = app_clone.emit("linphone:audio-devices-list-updated", ());
-    }));
-
-    let app_clone = app.clone();
-
     let _ = LOG_MESSAGE_EMITTER.set(Box::new(move |event| {
         let _ = app_clone.emit("linphone:log-message", event);
     }));
@@ -1946,6 +2417,24 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         let _ = app_clone.emit("linphone:subscription-state-changed", event);
     }));
 
+    let app_clone = app.clone();
+
+    let _ = CONFERENCE_PARTICIPANT_ADDED_EMITTER.set(Box::new(move |event| {
+        let _ = app_clone.emit("linphone:conference-participant-added", event);
+    }));
+
+    let app_clone = app.clone();
+
+    let _ = CONFERENCE_PARTICIPANT_REMOVED_EMITTER.set(Box::new(move |event| {
+        let _ = app_clone.emit("linphone:conference-participant-removed", event);
+    }));
+
+    let app_clone = app.clone();
+
+    let _ = CONFERENCE_STATE_CHANGED_EMITTER.set(Box::new(move |event| {
+        let _ = app_clone.emit("linphone:conference-state-changed", event);
+    }));
+
     Ok(Linphone {
         app: app.clone(),
         adapter: RwLock::new(None),
@@ -1954,9 +2443,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
 }
 
 impl<R: Runtime> Linphone<R> {
-
     pub fn initialize(&self) -> Result<()> {
-
         if self.adapter.read().is_some() {
             return Ok(());
         }
@@ -1968,9 +2455,7 @@ impl<R: Runtime> Linphone<R> {
         let adapter_clone = adapter.clone();
 
         let iterate_handle = thread::spawn(move || {
-
             while adapter_clone.is_running() {
-
                 adapter_clone.iterate();
 
                 thread::sleep(Duration::from_millis(20));
@@ -1995,16 +2480,16 @@ impl<R: Runtime> Linphone<R> {
         transport: TransportType,
         port: i32,
     ) -> Result<RegistrationState> {
-
         self.adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
-            .register(&idkey, &domain, &username, &password, &server, expires, transport, port)
+            .register(
+                &idkey, &domain, &username, &password, &server, expires, transport, port,
+            )
     }
 
     pub fn unregister(&self, idkey: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2013,7 +2498,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn call(&self, idkey: String, uri: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2022,7 +2506,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn accept(&self, call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2031,7 +2514,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn decline(&self, call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2040,7 +2522,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn terminate(&self, call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2049,7 +2530,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn pause(&self, call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2058,7 +2538,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn resume(&self, call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2067,8 +2546,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_audio_devices(&self) -> Result<Vec<AudioDevice>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2076,7 +2555,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_input_audio_device(&self, device_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2085,7 +2563,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_output_audio_device(&self, device_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2094,7 +2571,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_ringer_device(&self, device_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2103,8 +2579,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_video_devices(&self) -> Result<Vec<String>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2112,7 +2588,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_video_device(&self, name: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2121,7 +2596,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_ipv6_enabled(&self, enabled: bool) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2132,8 +2606,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_audio_codecs(&self) -> Result<Vec<Codec>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2141,8 +2615,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_video_codecs(&self) -> Result<Vec<Codec>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2150,7 +2624,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_audio_codecs(&self, codecs: Vec<Codec>) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2161,7 +2634,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_video_codecs(&self, codecs: Vec<Codec>) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2172,7 +2644,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn reload_ms_plugins(&self) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2183,7 +2654,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_microphone_muted(&self, call_id: String, muted: bool) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2192,7 +2662,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_microphone_volume_gain(&self, call_id: String, level: f32) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2201,7 +2670,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_speaker_volume_gain(&self, call_id: String, level: f32) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2210,7 +2678,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn send_dtmf(&self, call_id: String, digit: char) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2219,8 +2686,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_calls(&self) -> Result<Vec<Call>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2228,8 +2695,8 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn get_accounts(&self) -> Result<Vec<Account>> {
-
-        Ok(self.adapter
+        Ok(self
+            .adapter
             .read()
             .as_ref()
             .ok_or(Error::CoreNotInitialized)?
@@ -2237,7 +2704,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn transfer_to(&self, call_id: String, uri: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2246,7 +2712,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn transfer_to_another(&self, call_id: String, dest_call_id: String) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2255,7 +2720,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn set_video_enabled(&self, call_id: String, enabled: bool) -> Result<()> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2263,8 +2727,11 @@ impl<R: Runtime> Linphone<R> {
             .set_video_enabled(&call_id, enabled)
     }
 
-    pub fn receive_video_frames(&self, channel: Channel<VideoFrame>, source: VideoFrameSource) -> Result<()> {
-
+    pub fn receive_video_frames(
+        &self,
+        channel: Channel<VideoFrame>,
+        source: VideoFrameSource,
+    ) -> Result<()> {
         match source {
             VideoFrameSource::Remote => *REMOTE_VIDEO_FRAME_CHANNEL.write() = Some(channel),
             VideoFrameSource::Preview => *PREVIEW_VIDEO_FRAME_CHANNEL.write() = Some(channel),
@@ -2274,7 +2741,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn subscribe(&self, uri: String, event: String, expires: i32) -> Result<SubscriptionState> {
-
         self.adapter
             .read()
             .as_ref()
@@ -2282,10 +2748,76 @@ impl<R: Runtime> Linphone<R> {
             .subscribe(&uri, &event, expires)
     }
 
-    pub fn check_openh264(&self) -> Result<bool> {
+    pub fn start_conference(&self, call_ids: Vec<String>) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .start_conference(&call_ids)
+    }
 
-        let app_data_dir = self.app.path().app_data_dir()
-            .map_err(|e| Error::ConfigurationError(format!("Failed to get app data dir: {}", e)))?;
+    pub fn terminate_conference(&self) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .terminate_conference()
+    }
+
+    pub fn add_participant(&self, call_id: String) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .add_participant(&call_id)
+    }
+
+    pub fn remove_participant(&self, call_id: String) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .remove_participant(&call_id)
+    }
+
+    pub fn set_conference_microphone_muted(&self, muted: bool) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .set_conference_microphone_muted(muted)
+    }
+
+    pub fn get_conference(&self) -> Result<Option<Conference>> {
+        Ok(self
+            .adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .get_conference())
+    }
+
+    pub fn leave_conference(&self) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .leave_conference()
+    }
+
+    pub fn enter_conference(&self) -> Result<()> {
+        self.adapter
+            .read()
+            .as_ref()
+            .ok_or(Error::CoreNotInitialized)?
+            .enter_conference()
+    }
+
+    pub fn check_openh264(&self) -> Result<bool> {
+        let app_data_dir =
+            self.app.path().app_data_dir().map_err(|e| {
+                Error::ConfigurationError(format!("Failed to get app data dir: {}", e))
+            })?;
 
         let dll_path = app_data_dir.join("openh264.dll");
 
@@ -2293,7 +2825,6 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub fn can_download_openh264(&self) -> Result<bool> {
-
         #[cfg(target_os = "windows")]
         {
             Ok(option_env!("LINPHONE_WIN_OPENH264_URL").is_some())
@@ -2306,9 +2837,10 @@ impl<R: Runtime> Linphone<R> {
     }
 
     pub async fn download_openh264(&self) -> Result<()> {
-
-        let app_data_dir = self.app.path().app_data_dir()
-            .map_err(|e| Error::ConfigurationError(format!("Failed to get app data dir: {}", e)))?;
+        let app_data_dir =
+            self.app.path().app_data_dir().map_err(|e| {
+                Error::ConfigurationError(format!("Failed to get app data dir: {}", e))
+            })?;
 
         let dest_path = app_data_dir.join("openh264.dll");
 
@@ -2316,24 +2848,32 @@ impl<R: Runtime> Linphone<R> {
             return Ok(());
         }
 
-        let url = option_env!("LINPHONE_WIN_OPENH264_URL")
-            .ok_or_else(|| Error::ConfigurationError("LINPHONE_WIN_OPENH264_URL not set".to_string()))?;
+        let url = option_env!("LINPHONE_WIN_OPENH264_URL").ok_or_else(|| {
+            Error::ConfigurationError("LINPHONE_WIN_OPENH264_URL not set".to_string())
+        })?;
 
-        let response = reqwest::get(url).await
+        let response = reqwest::get(url)
+            .await
             .map_err(|e| Error::ConfigurationError(format!("Failed to download: {}", e)))?;
 
         if !response.status().is_success() {
-            return Err(Error::ConfigurationError(format!("Download failed with status: {}", response.status())));
+            return Err(Error::ConfigurationError(format!(
+                "Download failed with status: {}",
+                response.status()
+            )));
         }
 
-        let compressed_data = response.bytes().await
+        let compressed_data = response
+            .bytes()
+            .await
             .map_err(|e| Error::ConfigurationError(format!("Failed to read response: {}", e)))?;
 
         let mut decoder = BzDecoder::new(&compressed_data[..]);
 
         let mut decompressed_data = Vec::new();
 
-        decoder.read_to_end(&mut decompressed_data)
+        decoder
+            .read_to_end(&mut decompressed_data)
             .map_err(|e| Error::ConfigurationError(format!("Failed to decompress: {}", e)))?;
 
         let mut file = File::create(&dest_path)

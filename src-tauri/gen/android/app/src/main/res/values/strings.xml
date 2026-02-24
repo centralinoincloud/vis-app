@@ -1,4 +1,8 @@
 <resources>
-    <string name="app_name">VIS X</string>
-    <string name="main_activity_title">VIS X</string>
+    <string name="app_name">VISx</string>
+    <string name="main_activity_title">VISx</string>
+
+    <!-- APP_ACTIONS: Shortcut labels for Google Assistant -->
+    <string name="shortcut_call_short">Chiama</string>
+    <string name="shortcut_call_long">Chiama con VIS X</string>
 </resources>

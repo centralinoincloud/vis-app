@@ -12,10 +12,17 @@ import {invoke} from "@tauri-apps/api/core";
 import {getName, getVersion} from "@tauri-apps/api/app";
 import {Logger} from "./logger";
 import {Environment} from "./app/models/environment";
+import {isMobile} from "./app/common/tauri-utils";
 
 const logger = new Logger();
 
-logger.patchConsole();
+if (!isMobile) {
+
+  logger.patchConsole();
+
+  logger.filterConsole((_, ...data: any[]) => !data.find(item =>
+    typeof item == "string" && item.match(/\[(liblinphone|belle-sip|mediastreamer|bctbx|ortp)]/)));
+}
 
 export let environment: Environment;
 

@@ -1,10 +1,10 @@
 import {Injectable} from '@angular/core';
-import {TauriService} from "./tauri.service";
 import {Notification} from "../models/notification";
 import {Recent} from "../models/recent";
 import {Settings} from "../models/settings";
 import {Call} from "../models/call";
 import {nanoid} from "nanoid";
+import {LazyStore} from "@tauri-apps/plugin-store";
 
 const CLIENT_ID: string = 'client_id';
 const TOKEN: string = 'token';
@@ -22,9 +22,9 @@ const ACTIVE_LINE_ID: string = 'active_line_id';
 })
 export class StorageService {
 
-  readOnly: boolean = false;
+  private readonly store: LazyStore = new LazyStore('storage.json');
 
-  constructor(private readonly tauriService: TauriService) {}
+  readOnly: boolean = false;
 
   async getClientId(): Promise<string> {
 
@@ -93,11 +93,11 @@ export class StorageService {
       value => this.setValue<string | null>(ACTIVE_LINE_ID, value);
 
   private getValue: <T>(key: string) => Promise<T | null> =
-    async <T>(key: string): Promise<T | null> => (await this.tauriService.getValue<T>(key)) ?? null;
+    async <T>(key: string): Promise<T | null> => (await this.store.get<T>(key)) ?? null;
 
   private async setValue<T>(key: string, value: T) {
 
     if (!this.readOnly)
-      await this.tauriService.setValue<T>(key, value);
+      await this.store.set(key, value);
   };
 }

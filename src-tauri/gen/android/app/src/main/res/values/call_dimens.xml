@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Call screen dimensions -->
+
+    <!-- Main actions height (collapsed bottom sheet) - 2 rows of buttons with labels -->
+    <!-- Modified by Claude Code on 2025-11-28: increased for 2-row layout -->
+    <dimen name="call_main_actions_menu_height">200dp</dimen>
+
+    <!-- All actions height (expanded bottom sheet) - shows 2 main rows + 1 extra row -->
+    <dimen name="call_all_actions_menu_height">380dp</dimen>
+
+    <!-- Button styling -->
+    <dimen name="call_button_corner_radius">32dp</dimen>
+
+    <!-- Handle styling (for expanding/collapsing bottom sheet) -->
+    <dimen name="call_handle_width">40dp</dimen>
+    <dimen name="call_handle_height">4dp</dimen>
+    <dimen name="call_handle_corner_radius">2dp</dimen>
+
+    <!-- Bottom sheet styling -->
+    <dimen name="call_bottom_sheet_top_corner_radius">16dp</dimen>
+</resources>

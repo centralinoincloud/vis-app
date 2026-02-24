@@ -3,7 +3,6 @@ import {TranslateService} from "@ngx-translate/core";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {firstValueFrom, forkJoin} from "rxjs";
 import {map} from "rxjs/operators";
-import {TauriService} from "../../services/tauri.service";
 import {ModalComponent} from "../ui/modal.component";
 import {faClockRotateLeft} from "@fortawesome/free-solid-svg-icons";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
@@ -34,7 +33,7 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 })
 export class ChangelogModalComponent implements OnInit {
 
-  showPreviousVersions: boolean = false;
+  protected showPreviousVersions: boolean = false;
 
   protected versions: string [] = [];
 
@@ -42,18 +41,14 @@ export class ChangelogModalComponent implements OnInit {
 
   protected readonly fasClockRotateLeft: IconDefinition = faClockRotateLeft;
 
-  constructor(private readonly tauriService: TauriService,
-              private readonly translateService: TranslateService,
+  constructor(private readonly translateService: TranslateService,
               private readonly destroyRef: DestroyRef) {}
 
   async ngOnInit() {
 
-    this.versions = [await this.tauriService.getVersion()];
+    const versions = Object.keys(await firstValueFrom(this.translateService.get('changelog')).catch(() => {}));
 
-    if (this.showPreviousVersions)
-      this.versions.push(...Object.keys(await firstValueFrom(this.translateService.get('changelog')).catch(() => {})));
-
-    this.versions = [...new Set(this.versions)];
+    this.versions = this.showPreviousVersions ? versions : versions.length > 0 ? [versions[0]] : [];
 
     forkJoin(this.versions.map(version => this.translateService.get(`changelog.${version}`).pipe(
       map(value => ({ version, changelog: value.split('|') }))

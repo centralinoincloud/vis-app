@@ -11,9 +11,9 @@ export class LongPressDirective implements OnInit {
 
   readonly threshold: InputSignal<number> = input<number>(500);
 
-  @Output() protected readonly shortPress: EventEmitter<any> = new EventEmitter<any>();
+  @Output() shortPress: EventEmitter<any> = new EventEmitter<any>();
 
-  @Output() protected readonly longPress: EventEmitter<any> = new EventEmitter<any>();
+  @Output() longPress: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(private readonly elementRef: ElementRef,
               private readonly destroyRef: DestroyRef) {}

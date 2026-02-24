@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio Devices Bottom Sheet - WhatsApp-style audio device selector
+     Shows available audio endpoints: Speaker, Earpiece, Bluetooth devices
+     Created by Claude Code on 2025-11-28 -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/audio_devices_bottom_sheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/shape_call_bottom_sheet_background"
+    android:paddingBottom="24dp"
+    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+    <!-- Handle for swipe -->
+    <LinearLayout
+        android:id="@+id/audio_handle_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <View
+            android:id="@+id/audio_handle"
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="@drawable/shape_drawer_handle"/>
+    </LinearLayout>
+
+    <!-- Dynamic device list container - items are added programmatically -->
+    <LinearLayout
+        android:id="@+id/audio_devices_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"/>
+
+</LinearLayout>

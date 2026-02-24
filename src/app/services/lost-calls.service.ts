@@ -1,15 +1,14 @@
-import {effect, Injectable, Injector, Signal, signal, untracked, WritableSignal} from '@angular/core';
+import {effect, Injectable, Injector, NgZone, Signal, signal, untracked, WritableSignal} from '@angular/core';
 import {StorageService} from "./storage.service";
 import {Call} from "../models/call";
 import {SettingsService} from "./settings.service";
-import {TauriService} from "./tauri.service";
 import {LostCallPayload} from "../models/lost-call-payload";
 import {CacheService} from "./cache.service";
 import {User} from "../models/user";
 import {NumberParentType} from "../models/number-parent-type";
 import {Position} from "@tauri-apps/plugin-positioner";
 import {MediaService} from "./media.service";
-import {TranslateService} from "@ngx-translate/core";
+import {createWindowWithPayload} from "../common/tauri-utils";
 
 @Injectable({
   providedIn: 'root'
@@ -21,10 +20,9 @@ export class LostCallsService {
   constructor(private readonly storageService: StorageService,
               private readonly settingsService: SettingsService,
               private readonly cacheService: CacheService,
-              private readonly tauriService: TauriService,
               private readonly mediaService: MediaService,
-              private readonly translateService: TranslateService,
-              private readonly injector: Injector) {
+              private readonly injector: Injector,
+              private readonly ngZone: NgZone) {
 
     effect(() => {
 
@@ -43,6 +41,9 @@ export class LostCallsService {
     const lostCall = {...call};
 
     this._lostCalls.update(lostCalls => ([...lostCalls, lostCall]));
+
+    if (this.settingsService.disableAllNotifications() || !this.settingsService.lostCallsNotifications())
+      return;
 
     const notificationsPosition = this.settingsService.notificationsPosition();
 
@@ -63,7 +64,8 @@ export class LostCallsService {
         break;
     }
 
-    await this.tauriService.createWindowWithPayload<LostCallPayload>(
+    await createWindowWithPayload<LostCallPayload>(
+      this.ngZone,
       `lost_call_${lostCall.id}`,
       'lost-call',
       {

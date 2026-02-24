@@ -18,4 +18,8 @@ export class PhoneApiService {
 
   readonly updatePhone: (id: number, phone: Phone) => Observable<OperationResult<Phone>> =
     (id, phone) => this.visApiService.put<OperationResult<Phone>>(`${ROUTE}/${id}`, phone);
+
+  readonly updatePhoneToken: (id: number, token: string, type: 'fcm') =>
+    Observable<any> = (id, token, type) =>
+    this.visApiService.put(`${ROUTE}/token/${id}`, { phoneId: id, token, type })
 }

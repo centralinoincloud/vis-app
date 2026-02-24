@@ -2,7 +2,8 @@ use tauri::ipc::Channel;
 use tauri::{command, AppHandle, Runtime};
 
 use crate::models::{
-    Account, AudioDevice, Call, Codec, RegistrationState, SubscriptionState, TransportType, VideoFrame, VideoFrameSource,
+    Account, AudioDevice, Call, Codec, Conference, RegistrationState, SubscriptionState,
+    TransportType, VideoFrame, VideoFrameSource,
 };
 use crate::LinphoneExt;
 use crate::Result;
@@ -24,70 +25,48 @@ pub(crate) async fn register<R: Runtime>(
     transport: TransportType,
     port: i32,
 ) -> Result<RegistrationState> {
-    app.linphone().register(idkey, domain, username, password, server, expires, transport, port)
+    app.linphone().register(
+        idkey, domain, username, password, server, expires, transport, port,
+    )
 }
 
 #[command]
-pub(crate) async fn unregister<R: Runtime>(
-    app: AppHandle<R>,
-    idkey: String,
-) -> Result<()> {
+pub(crate) async fn unregister<R: Runtime>(app: AppHandle<R>, idkey: String) -> Result<()> {
     app.linphone().unregister(idkey)
 }
 
 #[command]
-pub(crate) async fn call<R: Runtime>(
-    app: AppHandle<R>,
-    idkey: String,
-    uri: String,
-) -> Result<()> {
+pub(crate) async fn call<R: Runtime>(app: AppHandle<R>, idkey: String, uri: String) -> Result<()> {
     app.linphone().call(idkey, uri)
 }
 
 #[command]
-pub(crate) async fn accept<R: Runtime>(
-    app: AppHandle<R>,
-    call_id: String,
-) -> Result<()> {
+pub(crate) async fn accept<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
     app.linphone().accept(call_id)
 }
 
 #[command]
-pub(crate) async fn decline<R: Runtime>(
-    app: AppHandle<R>,
-    call_id: String,
-) -> Result<()> {
+pub(crate) async fn decline<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
     app.linphone().decline(call_id)
 }
 
 #[command]
-pub(crate) async fn terminate<R: Runtime>(
-    app: AppHandle<R>,
-    call_id: String,
-) -> Result<()> {
+pub(crate) async fn terminate<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
     app.linphone().terminate(call_id)
 }
 
 #[command]
-pub(crate) async fn pause<R: Runtime>(
-    app: AppHandle<R>,
-    call_id: String,
-) -> Result<()> {
+pub(crate) async fn pause<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
     app.linphone().pause(call_id)
 }
 
 #[command]
-pub(crate) async fn resume<R: Runtime>(
-    app: AppHandle<R>,
-    call_id: String,
-) -> Result<()> {
+pub(crate) async fn resume<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
     app.linphone().resume(call_id)
 }
 
 #[command]
-pub(crate) async fn get_audio_devices<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<AudioDevice>> {
+pub(crate) async fn get_audio_devices<R: Runtime>(app: AppHandle<R>) -> Result<Vec<AudioDevice>> {
     app.linphone().get_audio_devices()
 }
 
@@ -116,39 +95,27 @@ pub(crate) async fn set_ringer_device<R: Runtime>(
 }
 
 #[command]
-pub(crate) async fn get_video_devices<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<String>> {
+pub(crate) async fn get_video_devices<R: Runtime>(app: AppHandle<R>) -> Result<Vec<String>> {
     app.linphone().get_video_devices()
 }
 
 #[command]
-pub(crate) async fn set_video_device<R: Runtime>(
-    app: AppHandle<R>,
-    name: String,
-) -> Result<()> {
+pub(crate) async fn set_video_device<R: Runtime>(app: AppHandle<R>, name: String) -> Result<()> {
     app.linphone().set_video_device(name)
 }
 
 #[command]
-pub(crate) async fn set_ipv6_enabled<R: Runtime>(
-    app: AppHandle<R>,
-    enabled: bool,
-) -> Result<()> {
+pub(crate) async fn set_ipv6_enabled<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<()> {
     app.linphone().set_ipv6_enabled(enabled)
 }
 
 #[command]
-pub(crate) async fn get_audio_codecs<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<Codec>> {
+pub(crate) async fn get_audio_codecs<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Codec>> {
     app.linphone().get_audio_codecs()
 }
 
 #[command]
-pub(crate) async fn get_video_codecs<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<Codec>> {
+pub(crate) async fn get_video_codecs<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Codec>> {
     app.linphone().get_video_codecs()
 }
 
@@ -169,30 +136,22 @@ pub(crate) async fn set_video_codecs<R: Runtime>(
 }
 
 #[command]
-pub(crate) async fn reload_ms_plugins<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<()> {
+pub(crate) async fn reload_ms_plugins<R: Runtime>(app: AppHandle<R>) -> Result<()> {
     app.linphone().reload_ms_plugins()
 }
 
 #[command]
-pub(crate) async fn check_openh264<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<bool> {
+pub(crate) async fn check_openh264<R: Runtime>(app: AppHandle<R>) -> Result<bool> {
     app.linphone().check_openh264()
 }
 
 #[command]
-pub(crate) async fn download_openh264<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<()> {
+pub(crate) async fn download_openh264<R: Runtime>(app: AppHandle<R>) -> Result<()> {
     app.linphone().download_openh264().await
 }
 
 #[command]
-pub(crate) async fn can_download_openh264<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<bool> {
+pub(crate) async fn can_download_openh264<R: Runtime>(app: AppHandle<R>) -> Result<bool> {
     app.linphone().can_download_openh264()
 }
 
@@ -233,16 +192,12 @@ pub(crate) async fn send_dtmf<R: Runtime>(
 }
 
 #[command]
-pub(crate) async fn get_calls<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<Call>> {
+pub(crate) async fn get_calls<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Call>> {
     app.linphone().get_calls()
 }
 
 #[command]
-pub(crate) async fn get_accounts<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<Vec<Account>> {
+pub(crate) async fn get_accounts<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Account>> {
     app.linphone().get_accounts()
 }
 
@@ -290,4 +245,53 @@ pub(crate) async fn subscribe<R: Runtime>(
     expires: i32,
 ) -> Result<SubscriptionState> {
     app.linphone().subscribe(uri, event, expires)
+}
+
+#[command]
+pub(crate) async fn start_conference<R: Runtime>(
+    app: AppHandle<R>,
+    call_ids: Vec<String>,
+) -> Result<()> {
+    app.linphone().start_conference(call_ids)
+}
+
+#[command]
+pub(crate) async fn terminate_conference<R: Runtime>(app: AppHandle<R>) -> Result<()> {
+    app.linphone().terminate_conference()
+}
+
+#[command]
+pub(crate) async fn add_participant<R: Runtime>(app: AppHandle<R>, call_id: String) -> Result<()> {
+    app.linphone().add_participant(call_id)
+}
+
+#[command]
+pub(crate) async fn remove_participant<R: Runtime>(
+    app: AppHandle<R>,
+    call_id: String,
+) -> Result<()> {
+    app.linphone().remove_participant(call_id)
+}
+
+#[command]
+pub(crate) async fn set_conference_microphone_muted<R: Runtime>(
+    app: AppHandle<R>,
+    muted: bool,
+) -> Result<()> {
+    app.linphone().set_conference_microphone_muted(muted)
+}
+
+#[command]
+pub(crate) async fn get_conference<R: Runtime>(app: AppHandle<R>) -> Result<Option<Conference>> {
+    app.linphone().get_conference()
+}
+
+#[command]
+pub(crate) async fn leave_conference<R: Runtime>(app: AppHandle<R>) -> Result<()> {
+    app.linphone().leave_conference()
+}
+
+#[command]
+pub(crate) async fn enter_conference<R: Runtime>(app: AppHandle<R>) -> Result<()> {
+    app.linphone().enter_conference()
 }

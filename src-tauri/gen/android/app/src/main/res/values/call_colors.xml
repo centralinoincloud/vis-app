@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Call screen colors - LIGHT THEME -->
+
+    <!-- Background colors -->
+    <color name="call_background_light">#ffffff</color>
+    <color name="call_background_dark">#1a1a1a</color>
+
+    <!-- Text colors -->
+    <color name="call_text_primary_light">#000000</color>
+    <color name="call_text_primary_dark">#ffffff</color>
+    <color name="call_text_secondary_light">#666666</color>
+    <color name="call_text_secondary_dark">#999999</color>
+
+    <!-- Icon tint colors -->
+    <color name="call_icon_tint_light">#000000</color>
+    <color name="call_icon_tint_dark">#ffffff</color>
+
+    <!-- Numpad icon accent color (VIS blue - lighter for visibility on dark bg) -->
+    <color name="call_numpad_accent">#5a8ac6</color>
+
+    <!-- Bottom sheet background -->
+    <color name="call_bottom_sheet_background_light">#f5f5f5</color>
+    <color name="call_bottom_sheet_background_dark">#2a2a2a</color>
+
+    <!-- Second incoming call banner background -->
+    <color name="call_incoming_banner_bg">#333333</color>
+</resources>

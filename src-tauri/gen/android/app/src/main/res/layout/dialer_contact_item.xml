@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DIALER_UI: Contact list item with letter index and avatar initials -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contact_item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:paddingEnd="16dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Letter index (first letter of name, shown only for first item of each letter) -->
+    <TextView
+        android:id="@+id/letter_index"
+        android:layout_width="40dp"
+        android:layout_height="wrap_content"
+        android:text="A"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:visibility="invisible"/>
+
+    <!-- Avatar circle with initials -->
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp">
+
+        <View
+            android:id="@+id/avatar_background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/dialer_avatar_circle"/>
+
+        <TextView
+            android:id="@+id/avatar_initials"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="AB"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/dialer_avatar_text_light"/>
+
+        <!-- Device contact icon (mobile icon badge in bottom-right) -->
+        <ImageView
+            android:id="@+id/device_contact_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="bottom|end"
+            android:src="@drawable/ic_mobile_phone"
+            android:background="@drawable/dialer_avatar_circle"
+            android:padding="2dp"
+            android:visibility="gone"
+            android:contentDescription="Device contact"/>
+    </FrameLayout>
+
+    <!-- Contact info container -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:orientation="vertical">
+
+        <!-- Contact name -->
+        <TextView
+            android:id="@+id/contact_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nome Contatto"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+
+        <!-- Phone number (shown for single-number contacts) -->
+        <TextView
+            android:id="@+id/contact_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+39 123 456 7890"
+            android:textSize="13sp"
+            android:textColor="#888888"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:layout_marginTop="2dp"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+    <!-- Number count badge -->
+    <TextView
+        android:id="@+id/number_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="3"
+        android:textSize="12sp"
+        android:textColor="#888888"
+        android:background="@drawable/dialer_number_count_badge"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:visibility="gone"/>
+
+    <!-- Arrow indicator -->
+    <ImageView
+        android:id="@+id/arrow_indicator"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:src="@android:drawable/ic_menu_more"
+        android:contentDescription="Show numbers"
+        android:alpha="0.5"/>
+
+</LinearLayout>

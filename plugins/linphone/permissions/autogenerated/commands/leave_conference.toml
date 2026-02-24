@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-leave-conference"
+description = "Enables the leave_conference command without any pre-configured scope."
+commands.allow = ["leave_conference"]
+
+[[permission]]
+identifier = "deny-leave-conference"
+description = "Denies the leave_conference command without any pre-configured scope."
+commands.deny = ["leave_conference"]

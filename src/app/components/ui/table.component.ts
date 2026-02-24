@@ -39,8 +39,8 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
           <div class="border-bottom" style="width: 4rem"></div>
         }
         @for (column of columns(); track column.key) {
-          <div class="border-bottom text-truncate px-3 py-2"
-               [ngClass]="{ 'flex-grow-1': !column.width }"
+          <div class="border-bottom text-truncate px-3 py-2 d-{{ column.breakpoint }}-block"
+               [ngClass]="{ 'flex-grow-1': !column.width, 'd-none': !!column.breakpoint }"
                [ngStyle]="{ 'width': column.width ? column.width + 'rem' : '' }">
             {{ column.label | translate }}</div>
         }
@@ -51,14 +51,14 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
                *cdkVirtualFor="let item of items(); trackBy trackBy().bind(this)">
             @if (drag()) {
               <div class="cursor-grab border-bottom px-3 py-2" style="width: 4rem">
-                <fa-icon [icon]="fasGrip"></fa-icon>
+                <fa-icon [icon]="fasGrip" />
               </div>
             }
             @for (column of columns(); track column.key) {
-              <div class="border-bottom px-3 py-2"
-                   [ngClass]="{ 'flex-grow-1': !column.width }"
+              <div class="border-bottom px-3 py-2 d-{{ column.breakpoint }}-block"
+                   [ngClass]="{ 'flex-grow-1': !column.width, 'd-none': !!column.breakpoint }"
                    [ngStyle]="{ 'width': column.width ? column.width + 'rem' : '' }">
-                <ng-container *ngTemplateOutlet="itemTemplateRef; context: { column, item }"/>
+                <ng-container *ngTemplateOutlet="itemTemplateRef; context: { column, item }" />
               </div>
             }
           </div>
@@ -69,7 +69,7 @@ import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 })
 export class TableComponent<T> {
 
-  @ContentChild('item') itemTemplateRef?: TemplateRef<{ column: TableColumn, item: T }>;
+  @ContentChild('item') protected readonly itemTemplateRef?: TemplateRef<{ column: TableColumn, item: T }>;
 
   readonly columns: InputSignal<TableColumn[]> = input.required<TableColumn[]>();
 
@@ -81,7 +81,7 @@ export class TableComponent<T> {
 
   readonly drag: InputSignal<boolean> = input<boolean>(false);
 
-  @Output() onItemDrop: EventEmitter<CdkDragDrop<T>> = new EventEmitter<CdkDragDrop<T>>;
+  @Output() readonly onItemDrop: EventEmitter<CdkDragDrop<T>> = new EventEmitter<CdkDragDrop<T>>;
 
   protected readonly fasGrip: IconDefinition = faGrip;
 }

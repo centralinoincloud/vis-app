@@ -70,7 +70,7 @@ import {environment} from "../../main";
       </ng-template>
       <ng-template #tabSplitViewFooter>
         <div class="clickable text-truncate p-3" (click)="logout()">
-          <fa-icon [icon]="fasRightFromBracket" class="me-3"></fa-icon>
+          <fa-icon [icon]="fasRightFromBracket" class="me-3" />
           <span>{{ 'auth.logout' | translate }}</span>
         </div>
       </ng-template>
@@ -82,14 +82,14 @@ import {environment} from "../../main";
                 @if (loadingImage) {
                   <div class="d-flex align-items-center justify-content-center
                        rounded-circle border bg-secondary-subtle h-100">
-                    <ui-spinners/>
+                    <ui-spinners />
                   </div>
                 } @else {
                   <div class="rounded-circle overflow-hidden">
-                    <img [src]="userImage" class="w-100"/>
+                    <img [src]="userImage" class="w-100" />
                   </div>
                   <button class="btn btn-secondary rounded-circle position-absolute" (click)="setUserImage()">
-                    <fa-icon [icon]="fasPencil"/>
+                    <fa-icon [icon]="fasPencil" />
                   </button>
                 }
               </div>
@@ -126,7 +126,7 @@ import {environment} from "../../main";
                         [disabled]="profileForm.invalid || savingProfile || profileSaved"
                         [class.btn-primary]="!profileSaved" [class.btn-success]="profileSaved">
                   <fa-icon [icon]="savingProfile ? fasSpinner : profileSaved ? fasCheck : fasSave"
-                           [class.me-2]="!savingProfile" [animation]="savingProfile ? 'spin-pulse' : undefined"/>
+                           [class.me-2]="!savingProfile" [animation]="savingProfile ? 'spin-pulse' : undefined" />
                   @if (!savingProfile) {
                     <span>{{ 'common.' + (profileSaved ? 'saved' : 'save') | translate }}</span>
                   }
@@ -140,7 +140,7 @@ import {environment} from "../../main";
                 <div class="d-flex align-items-center justify-content-between mb-3">
                   <span class="fw-bold">{{ 'auth.2fa' | translate }}</span>
                   <div class="rounded px-3 py-2" [class.bg-success]="user?.tfaEnabled" [class.bg-danger]="!user?.tfaEnabled">
-                    <fa-icon [icon]="user?.tfaEnabled ? fasCircleCheck : fasTriangleExclamation" class="me-2"/>
+                    <fa-icon [icon]="user?.tfaEnabled ? fasCircleCheck : fasTriangleExclamation" class="me-2" />
                     <span>{{ 'common.' + (user?.tfaEnabled ? 'enabled' : 'disabled') + '_fem' | translate }}</span>
                   </div>
                 </div>
@@ -148,19 +148,19 @@ import {environment} from "../../main";
                   <div class="d-flex align-items-center justify-content-between">
                     <button class="btn btn-danger me-3" (click)="disable2fa()" [disabled]="disabling2fa">
                       <fa-icon [icon]="disabling2fa ? fasSpinner : fasUnlock" class="me-2"
-                               [animation]="disabling2fa ? 'spin-pulse' : undefined"/>
+                               [animation]="disabling2fa ? 'spin-pulse' : undefined" />
                       @if (!disabling2fa) {
                         <span>{{ 'auth.disable_2fa' | translate }}</span>
                       }
                     </button>
                     <button class="btn btn-warning" (click)="regenerateBackupCodes()">
-                      <fa-icon [icon]="fasRotateRight" class="me-2"/>
+                      <fa-icon [icon]="fasRotateRight" class="me-2" />
                       <span>{{ 'auth.regenerate_backup_codes' | translate }}</span>
                     </button>
                   </div>
                 } @else {
                   <button class="btn btn-primary" (click)="enable2fa()">
-                    <fa-icon [icon]="fasLock" class="me-2"/>
+                    <fa-icon [icon]="fasLock" class="me-2" />
                     <span>{{ 'auth.enable_2fa' | translate }}</span>
                   </button>
                 }
@@ -176,7 +176,7 @@ import {environment} from "../../main";
                       <button class="btn btn-outline-secondary" tabindex="-1" [triggers]="'hover'"
                               [ngbTooltip]="('common.' + (showCurrentPassword ? 'hide' : 'show')) | translate"
                               [disabled]="changingPassword" (click)="showCurrentPassword = !showCurrentPassword">
-                        <fa-icon [icon]="showCurrentPassword ? fasEyeSlash : fasEye"/>
+                        <fa-icon [icon]="showCurrentPassword ? fasEyeSlash : fasEye" />
                       </button>
                     }
                   </div>
@@ -191,7 +191,7 @@ import {environment} from "../../main";
                         <button class="btn btn-outline-secondary" tabindex="-1" [triggers]="'hover'"
                                 [ngbTooltip]="('common.' + (showPassword ? 'hide' : 'show')) | translate"
                                 [disabled]="changingPassword" (click)="showPassword = !showPassword">
-                          <fa-icon [icon]="showPassword ? fasEyeSlash : fasEye"/>
+                          <fa-icon [icon]="showPassword ? fasEyeSlash : fasEye" />
                         </button>
                       }
                     </div>
@@ -206,7 +206,7 @@ import {environment} from "../../main";
                         <button class="btn btn-outline-secondary" tabindex="-1" [triggers]="'hover'"
                                 [ngbTooltip]="('common.' + (showPasswordConfirm ? 'hide' : 'show')) | translate"
                                 [disabled]="changingPassword" (click)="showPasswordConfirm = !showPasswordConfirm">
-                          <fa-icon [icon]="showPasswordConfirm ? fasEyeSlash : fasEye"/>
+                          <fa-icon [icon]="showPasswordConfirm ? fasEyeSlash : fasEye" />
                         </button>
                       }
                     </div>
@@ -222,7 +222,7 @@ import {environment} from "../../main";
                   <small class="text-muted">{{ 'auth.password_requirements' | translate }}</small>
                   @if (passwordForm.controls['password'].dirty) {
                     <div class="mt-1">
-                      <ui-password-validation-result [value]="passwordForm.controls['password'].value"/>
+                      <ui-password-validation-result [value]="passwordForm.controls['password'].value" />
                     </div>
                   }
                 </div>
@@ -231,7 +231,7 @@ import {environment} from "../../main";
                         [class.btn-primary]="!passwordChanged" [class.btn-success]="passwordChanged">
                   <fa-icon [icon]="changingPassword ? fasSpinner : passwordChanged ? fasCheck : fasSave"
                            [class.me-2]="!changingPassword"
-                           [animation]="changingPassword ? 'spin-pulse' : undefined"/>
+                           [animation]="changingPassword ? 'spin-pulse' : undefined" />
                   @if (!changingPassword) {
                     <span>{{ 'auth.' + (passwordChanged ? 'password_changed' : 'change_password') | translate }}</span>
                   }

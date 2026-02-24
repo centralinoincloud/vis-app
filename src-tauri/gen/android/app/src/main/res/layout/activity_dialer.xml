@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DIALER_UI: Main dialer/transfer activity layout
+     Used for both new calls and call transfer with different visibility settings.
+     Created by Claude Code on 2025-11-26 -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:fitsSystemWindows="true">
+
+    <!-- Main content -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Active call header (visible only during transfer) -->
+        <LinearLayout
+            android:id="@+id/active_call_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/dialer_header_background"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/header_phone_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/phone"
+                app:tint="@android:color/white"/>
+
+            <TextView
+                android:id="@+id/header_caller_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="Nome Chiamante"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+
+            <TextView
+                android:id="@+id/header_call_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Attiva"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"/>
+        </LinearLayout>
+
+        <!-- Title bar with back button -->
+        <LinearLayout
+            android:id="@+id/title_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="4dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:id="@+id/back_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:src="@drawable/caret_left"
+                android:contentDescription="Indietro"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless"/>
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chiama"
+                android:textColor="@color/dialer_accent"
+                android:textSize="20sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <!-- Current calls section (visible only during transfer) -->
+        <LinearLayout
+            android:id="@+id/current_calls_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/current_calls_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chiamate correnti"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:id="@+id/current_calls_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nessun'altra chiamata"
+                android:textSize="14sp"
+                android:gravity="center"/>
+
+            <!-- RecyclerView for held calls (if any) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/held_calls_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"/>
+        </LinearLayout>
+
+        <!-- Search input -->
+        <LinearLayout
+            android:id="@+id/search_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/dialer_search_background">
+
+            <ImageView
+                android:id="@+id/search_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/magnifying_glass"
+                app:tint="@color/dialer_accent"/>
+
+            <EditText
+                android:id="@+id/search_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:hint="Cerca contatti o numero"
+                android:textSize="16sp"
+                android:background="@null"
+                android:inputType="text|textNoSuggestions"
+                android:imeOptions="actionSearch"
+                android:maxLines="1"/>
+
+            <ImageView
+                android:id="@+id/clear_button"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/x_circle"
+                android:contentDescription="Cancella"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"/>
+        </LinearLayout>
+
+        <!-- Contact source selector chips -->
+        <HorizontalScrollView
+            android:id="@+id/source_selector_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
+            android:scrollbars="none"
+            android:fadingEdge="horizontal"
+            android:requiresFadingEdge="horizontal">
+
+            <LinearLayout
+                android:id="@+id/source_selector_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:id="@+id/chip_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:gravity="center"
+                    android:text="Tutti"
+                    android:textSize="14sp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/chip_selected_background"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/chip_device"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:gravity="center"
+                    android:text="Mobile"
+                    android:textSize="14sp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/chip_unselected_background"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/chip_contacts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:gravity="center"
+                    android:text="Rubrica"
+                    android:textSize="14sp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/chip_unselected_background"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/chip_users"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:gravity="center"
+                    android:text="Interni"
+                    android:textSize="14sp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/chip_unselected_background"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/chip_extensions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:gravity="center"
+                    android:text="Utenti"
+                    android:textSize="14sp"
+                    android:background="@drawable/chip_unselected_background"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Sub-tabs for Interni (Lines) - visible only when Interni chip is selected -->
+        <LinearLayout
+            android:id="@+id/lines_subtabs_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/subtab_lines"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Interni"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/chip_selected_background"
+                android:clickable="true"
+                android:focusable="true"/>
+
+            <TextView
+                android:id="@+id/subtab_departments"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Reparti"
+                android:textSize="14sp"
+                android:background="@drawable/chip_unselected_background"
+                android:clickable="true"
+                android:focusable="true"/>
+
+        </LinearLayout>
+
+        <!-- Loading indicator -->
+        <ProgressBar
+            android:id="@+id/loading_indicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone"
+            android:layout_marginTop="24dp"/>
+
+        <!-- Empty state message -->
+        <TextView
+            android:id="@+id/empty_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Digita per cercare contatti"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginTop="48dp"
+            android:visibility="visible"/>
+
+        <!-- Contacts list -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/contacts_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="100dp"/>
+
+    </LinearLayout>
+
+    <!-- Numpad overlay (initially hidden) -->
+    <FrameLayout
+        android:id="@+id/numpad_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true">
+
+        <!-- Semi-transparent background -->
+        <View
+            android:id="@+id/numpad_backdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#80000000"/>
+
+        <!-- Numpad container -->
+        <LinearLayout
+            android:id="@+id/numpad_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Number display with backspace -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
+
+                <EditText
+                    android:id="@+id/numpad_display"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="32sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:background="@null"
+                    android:inputType="phone"
+                    android:maxLines="1"
+                    android:hint="Inserisci numero"/>
+
+                <ImageView
+                    android:id="@+id/numpad_backspace"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/backspace_fill"
+                    android:contentDescription="Cancella"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            </LinearLayout>
+
+            <!-- Numpad grid -->
+            <GridLayout
+                android:id="@+id/numpad_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3"
+                android:rowCount="4"
+                android:useDefaultMargins="true">
+
+                <!-- Row 1 -->
+                <Button android:id="@+id/btn_1" android:text="1" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_2" android:text="2" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_3" android:text="3" style="@style/DialerNumpadButton"/>
+
+                <!-- Row 2 -->
+                <Button android:id="@+id/btn_4" android:text="4" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_5" android:text="5" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_6" android:text="6" style="@style/DialerNumpadButton"/>
+
+                <!-- Row 3 -->
+                <Button android:id="@+id/btn_7" android:text="7" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_8" android:text="8" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_9" android:text="9" style="@style/DialerNumpadButton"/>
+
+                <!-- Row 4 -->
+                <Button android:id="@+id/btn_star" android:text="*" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_0" android:text="0" style="@style/DialerNumpadButton"/>
+                <Button android:id="@+id/btn_hash" android:text="#" style="@style/DialerNumpadButton"/>
+            </GridLayout>
+
+            <!-- Call button -->
+            <ImageView
+                android:id="@+id/numpad_call_button"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:src="@drawable/phone"
+                android:padding="16dp"
+                android:background="@drawable/dialer_call_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Chiama"
+                app:tint="@android:color/white"/>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- FAB for numpad toggle -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_numpad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:src="@drawable/numpad"
+        app:backgroundTint="@color/dialer_fab"
+        app:tint="@android:color/white"
+        app:fabSize="normal"
+        android:contentDescription="Tastierino numerico"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

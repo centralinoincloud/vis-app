@@ -1,4 +1,5 @@
 export enum CallOutcome {
+  Canceled = 'canceled',
   Rejected = 'rejected',
   Busy = 'busy',
   Unassigned = 'unassigned',

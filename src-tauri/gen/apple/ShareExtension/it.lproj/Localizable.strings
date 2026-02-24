@@ -1,0 +1,10 @@
+/* Italian localization for Share Extension */
+
+/* Call button */
+"Call" = "Chiama";
+
+/* Cancel button */
+"Cancel" = "Annulla";
+
+/* No number found message */
+"No phone number found" = "Nessun numero trovato";

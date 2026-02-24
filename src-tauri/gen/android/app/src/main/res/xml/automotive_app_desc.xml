@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ANDROID_AUTO: Declares app capabilities for Android Auto integration
+
+  This enables VIS X to show incoming/outgoing calls on Android Auto display.
+
+  IMPORTANT: Requires approval from Google via Play Console "Android Auto App Review"
+  Without approval, the app will not be visible on Android Auto.
+
+  To request approval:
+  1. Go to Google Play Console
+  2. Navigate to: App content > Android Auto
+  3. Submit for review with category "Phone"
+-->
+<automotiveApp>
+    <!-- Declare this app as a phone/VoIP app -->
+    <uses name="phone" />
+</automotiveApp>

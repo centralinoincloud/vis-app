@@ -1,0 +1,10 @@
+/* Base (English) localization for Share Extension */
+
+/* Call button */
+"Call" = "Call";
+
+/* Cancel button */
+"Cancel" = "Cancel";
+
+/* No number found message */
+"No phone number found" = "No phone number found";

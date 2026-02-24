@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-terminate-conference"
+description = "Enables the terminate_conference command without any pre-configured scope."
+commands.allow = ["terminate_conference"]
+
+[[permission]]
+identifier = "deny-terminate-conference"
+description = "Denies the terminate_conference command without any pre-configured scope."
+commands.deny = ["terminate_conference"]

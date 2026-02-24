@@ -1,6 +1,6 @@
 [package]
 name = "vis-app"
-version = "2.1.5"
+version = "2.3.0"
 description = "VIS X"
 authors = ["2000net"]
 edition = "2021"
@@ -39,6 +39,7 @@ sentry = "0.46.1"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 tauri-plugin-safe-area-insets = { path = "../plugins/safe-area-insets" }
+tauri-plugin-sip = { path = "../plugins/sip" }
 sentry = { version = "0.46.1", default-features = false, features = ["backtrace", "contexts", "debug-images", "panic", "release-health", "backtrace", "rustls"] }
 
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]

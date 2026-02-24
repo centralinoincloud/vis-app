@@ -1,4 +1,4 @@
-import {CallType} from "./call-type";
+import {CallDirection} from "./call-direction";
 import {CallOutcome} from "./call-outcome";
 import {NumberInfo} from "./number-info";
 import {CallLine} from "./call-line";
@@ -8,7 +8,7 @@ export interface Recent {
   callId: string;
   number: string;
   time: number;
-  type: CallType;
+  type: CallDirection;
   line: CallLine;
   numberInfo?: NumberInfo;
   duration?: number;

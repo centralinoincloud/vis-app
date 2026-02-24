@@ -6,4 +6,6 @@ export interface LinePhone {
   position: number;
   cleanSipPassword: string;
   ringEnabled?: boolean;
+  recordingMode?: number;
+  recordingBoxId?: number;
 }

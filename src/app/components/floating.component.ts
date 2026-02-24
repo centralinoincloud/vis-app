@@ -1,7 +1,6 @@
 import {
   AfterViewInit,
-  Component,
-  DestroyRef,
+  Component, DestroyRef,
   ElementRef,
   HostListener,
   NgZone,
@@ -11,7 +10,6 @@ import {
   ViewChild
 } from "@angular/core";
 import {TranslateModule} from "@ngx-translate/core";
-import {TauriService} from "../services/tauri.service";
 import {LogicalPosition, LogicalSize} from "@tauri-apps/api/dpi";
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
@@ -38,19 +36,21 @@ import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} fr
 import {callNumberPattern, sanitizePhoneNumber} from "../common/phone-number-utils";
 import {ContactSearchItem} from "../models/contact-search-item";
 import {PresenceInfo} from "../models/presence-info";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {AsyncPipe, NgOptimizedImage} from "@angular/common";
 import {SettingsService} from "../services/settings.service";
 import {Call} from "../models/call";
 import {CallStatus} from "../models/call-status";
-import {CallType} from "../models/call-type";
+import {CallDirection} from "../models/call-direction";
 import {PhoneLineProvider} from "../models/phone-line-provider";
 import {CallIconComponent} from "./ui/call-icon.component";
 import {ElapsedPipe} from "../pipes/elapsed.pipe";
 import {TimePipe} from "../pipes/time.pipe";
-import {UnlistenFn} from "@tauri-apps/api/event";
+import {emit, UnlistenFn} from "@tauri-apps/api/event";
 import {WindowAnchor} from "../models/window-anchor";
 import {presenceColor} from "../common/presence-utils";
+import {currentMonitor, cursorPosition, getCurrentWindow} from "@tauri-apps/api/window";
+import {listenAsObservable} from "../common/tauri-utils";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
   standalone: true,
@@ -88,21 +88,22 @@ import {presenceColor} from "../common/presence-utils";
           @if (activeCall) {
             <div class="d-flex align-items-center">
               @if (activeCall.numberInfo) {
-                <ui-item-circle [imageUrl]="activeCall.numberInfo.imageUrl" [text]="activeCall.numberInfo.name" class="me-2" />
+                <ui-item-circle [imageUrl]="activeCall.numberInfo.imageUrl ?? null"
+                                [text]="activeCall.numberInfo.name" class="me-2"/>
               }
               <div class="d-flex flex-column me-3" style="max-width: 300px;">
                 @if (activeCall.numberInfo) {
                   <span class="text-truncate">{{ activeCall.numberInfo.name }}</span>
                 }
                 <div class="d-flex align-items-center">
-                  <ui-call-icon [type]="activeCall.type" class="me-2" />
+                  <ui-call-icon [type]="activeCall.direction" class="me-2"/>
                   <div class="flex-grow-1 text-truncate minw-0" [class.small]="activeCall.numberInfo">
                     @if (activeCall.numberInfo && activeCall.startTime) {
                       <span>{{ activeCall.startTime | elapsed | async | time }} - </span>
                     }
                     <span>{{ activeCall.line.number }}</span>
-                    <fa-icon [icon]="activeCall.type == callType.Incoming ? fasArrowLeft : fasArrowRight"
-                             class="small mx-1" />
+                    <fa-icon [icon]="activeCall.direction == callType.Incoming ? fasArrowLeft : fasArrowRight"
+                             class="small mx-1"/>
                     <span>{{ activeCall.anonymous ? ('call.unknown_number' | translate) : activeCall.number }}</span>
                   </div>
                 </div>
@@ -110,44 +111,45 @@ import {presenceColor} from "../common/presence-utils";
                   <small>{{ activeCall.startTime! | elapsed | async | time }}</small>
                 }
               </div>
-              @if (activeCall.status == callStatus.Initial && activeCall.type == callType.Incoming) {
+              @if (activeCall.status == callStatus.Initial && activeCall.direction == callType.Incoming) {
                 <button class="btn btn-success rounded-circle me-2" (click)="accept()"
                         [ngbTooltip]="'call.answer' | translate" [triggers]="'hover'" [container]="'body'">
-                  <fa-icon [icon]="fasPhone" />
+                  <fa-icon [icon]="fasPhone"/>
                 </button>
                 <button class="btn btn-danger rounded-circle" (click)="reject()"
                         [ngbTooltip]="'call.reject' | translate" [triggers]="'hover'" [container]="'body'">
-                  <fa-icon [icon]="fasPhoneSlash" />
+                  <fa-icon [icon]="fasPhoneSlash"/>
                 </button>
               }
               @if (activeCall.status == callStatus.Established) {
                 @if (activeCall.line.provider == phoneLineProvider.Linphone) {
                   <button class="btn btn-secondary rounded-circle me-2" (click)="toggleMute()" [triggers]="'hover'"
-                          [ngbTooltip]="'call.' + (activeCall.mute ? 'unmute' : 'mute') | translate" [container]="'body'">
-                    <fa-icon [icon]="activeCall.mute ? fasMicrophoneSlash : fasMicrophone" />
+                          [ngbTooltip]="'call.' + (activeCall.mute ? 'unmute' : 'mute') | translate"
+                          [container]="'body'">
+                    <fa-icon [icon]="activeCall.mute ? fasMicrophoneSlash : fasMicrophone"/>
                   </button>
                 }
                 <button class="btn btn-secondary rounded-circle me-2" (click)="toggleHold()" [triggers]="'hover'"
                         [ngbTooltip]="'call.' + (activeCall.held ? 'unhold' : 'hold') | translate" [container]="'body'">
-                  <fa-icon [icon]="activeCall.held ? fasPlay : fasPause" />
+                  <fa-icon [icon]="activeCall.held ? fasPlay : fasPause"/>
                 </button>
                 <button class="btn btn-danger rounded-circle" (click)="drop()"
                         [ngbTooltip]="'call.drop' | translate" [triggers]="'hover'" [container]="'body'">
-                  <fa-icon [icon]="fasPhoneSlash" />
+                  <fa-icon [icon]="fasPhoneSlash"/>
                 </button>
               }
               @if (activeCall.status == callStatus.Establishing
-              || (activeCall.status == callStatus.Initial && activeCall.type == callType.Outgoing)) {
+              || (activeCall.status == callStatus.Initial && activeCall.direction == callType.Outgoing)) {
                 <button class="btn btn-danger rounded-circle mx-3" (click)="cancel()"
                         [ngbTooltip]="'common.cancel' | translate" [triggers]="'hover'" [container]="'body'">
-                  <fa-icon [icon]="fasPhoneSlash" />
+                  <fa-icon [icon]="fasPhoneSlash"/>
                 </button>
               }
             </div>
           } @else {
             <div class="input-group flex-nowrap">
               <div class="phone-search-icon border border-end-0 rounded-start-5 px-3 py-2">
-                <fa-icon [icon]="fasSearch" />
+                <fa-icon [icon]="fasSearch"/>
               </div>
               <input class="form-control rounded-end-5" style="min-width: 200px;"
                      [(ngModel)]="searchQuery" (ngModelChange)="searchQueryChanged()"
@@ -166,8 +168,8 @@ import {presenceColor} from "../common/presence-utils";
               <span class="flex-grow-1 text-truncate fw-bold me-2">{{ numberToCall }}</span>
               <button class="btn btn-success rounded-circle me-2" (click)="call(numberToCall!)"
                       [ngbTooltip]="'common.do_call' | translate"
-                      [container]="'body'"  [triggers]="'hover'" [placement]="'top-left'">
-                <fa-icon [icon]="fasPhone" />
+                      [container]="'body'" [triggers]="'hover'" [placement]="'top-left'">
+                <fa-icon [icon]="fasPhone"/>
               </button>
             </div>
           }
@@ -176,15 +178,15 @@ import {presenceColor} from "../common/presence-utils";
                  class="search-item d-flex align-items-center w-100 px-3 py-2"
                  [class.border-top]="i > 0 || numberToCall">
               <div class="flex-grow-1 d-flex align-items-center minw-0 me-2">
-                <ui-item-circle [imageUrl]="searchItem.imageUrl" [text]="searchItem.name" size="sm" class="me-2"
-                                [dotColor]="presenceColor(searchItem.presenceStatus)" />
+                <ui-item-circle [imageUrl]="searchItem.imageUrl ?? null" [text]="searchItem.name" size="sm" class="me-2"
+                                [dotColor]="presenceColor(searchItem.presenceStatus)"/>
                 <div class="d-flex flex-column text-truncate">
                   <span style="line-height: 1.25rem;">{{ searchItem.name }}</span>
                   <div style="line-height: 1.25rem;">
                     <fa-icon [icon]="searchItem.type == numberType.Mobile ? fasMobilePhone
                              : searchItem.type == numberType.Line ? fasHashtag
                              : searchItem.type == numberType.Department ? fasArrowsSplitUpAndLeft : fasPhone"
-                             class="text-muted small me-2" />
+                             class="text-muted small me-2"/>
                     <small class="text-muted">{{ searchItem.number }}</small>
                   </div>
                 </div>
@@ -192,7 +194,7 @@ import {presenceColor} from "../common/presence-utils";
               <button class="btn btn-success rounded-circle me-2" (click)="call(searchItem.number)"
                       [ngbTooltip]="'common.do_call' | translate"
                       [triggers]="'hover'" [container]="'body'" [placement]="'top'">
-                <fa-icon [icon]="fasPhone" />
+                <fa-icon [icon]="fasPhone"/>
               </button>
             </div>
           </cdk-virtual-scroll-viewport>
@@ -209,7 +211,7 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   protected readonly darkMode: Signal<boolean> = this.settingsService.darkMode;
 
-  protected anchor: WindowAnchor = WindowAnchor.Right;
+  protected anchor: WindowAnchor = WindowAnchor.Top;
 
   protected expanded: boolean = false;
 
@@ -223,7 +225,7 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   protected numberToCall: string | null = null;
 
-  protected activeCall?: Call;
+  protected activeCall?: Call | null;
 
   private dragging: boolean = false;
 
@@ -233,13 +235,11 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private resizeObserver?: ResizeObserver;
 
-  private readonly unlistenFns: UnlistenFn[] = [];
-
   protected readonly windowAnchor = WindowAnchor;
 
   protected readonly callStatus = CallStatus;
 
-  protected readonly callType = CallType;
+  protected readonly callType = CallDirection;
 
   protected readonly phoneLineProvider = PhoneLineProvider;
 
@@ -262,14 +262,15 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly fasArrowLeft: IconDefinition = faArrowLeft;
   protected readonly fasPlay: IconDefinition = faPlay;
 
-  constructor(private readonly tauriService: TauriService,
-              private readonly settingsService: SettingsService,
+  private readonly unlistenFns: UnlistenFn[] = [];
+
+  constructor(private readonly settingsService: SettingsService,
               private readonly destroyRef: DestroyRef,
               private readonly ngZone: NgZone) {}
 
   async ngOnInit() {
 
-    this.tauriService.listen<[WindowAnchor, number]>('floating_position').pipe(
+    listenAsObservable<[WindowAnchor, number]>(this.ngZone, 'floating_position').pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: async ([anchor, offset]) => {
@@ -278,7 +279,7 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (this.firstPositionSet && this.anchor != anchor) {
           position = undefined;
-          await this.tauriService.emit<number>('floating_offset', 0);
+          await emit<number>('floating_offset', 0);
         } else {
           position = new LogicalPosition(offset, offset);
         }
@@ -291,47 +292,48 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
         await this.moveWindow(position);
 
-        await this.tauriService.show();
+        await getCurrentWindow().show();
       }
     });
 
-    this.tauriService.listen<Call | null>('active_call').pipe(
+    listenAsObservable<Call | null>(this.ngZone, 'active_call').pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: activeCall => this.activeCall = activeCall ?? undefined
+      next: async call => this.activeCall = call
     });
 
-    this.tauriService.listen<ContactSearchItem[]>('contact_search_items').pipe(
+    listenAsObservable<ContactSearchItem[]>(this.ngZone, 'contact_search_items').pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: contactSearchItems => {
+
         this.contactSearchItems = contactSearchItems;
+
         this.updateSearchItemsPresenceInfo();
+
         this.filterSearchResults();
       }
     });
 
-    this.tauriService.listen<PresenceInfo[]>('presence_info').pipe(
+    listenAsObservable<PresenceInfo[]>(this.ngZone, 'presence_info').pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: presenceInfo => {
-        this.presenceInfoList = presenceInfo;
+      next: presenceInfoList => {
+
+        this.presenceInfoList = presenceInfoList;
+
         this.updateSearchItemsPresenceInfo();
       }
     });
 
-    await this.tauriService.emit('floating_position_request');
+    await emit('floating_ready');
 
-    await this.tauriService.emit('active_call_request');
+    const currentWindow = getCurrentWindow();
 
-    await this.tauriService.emit('contact_search_items_request');
-
-    await this.tauriService.emit('presence_info_request');
-
-    this.unlistenFns.push(await this.tauriService.getWindow().listen('tauri://focus', () =>
+    this.unlistenFns.push(await currentWindow.listen('tauri://focus', () =>
       this.ngZone.run(() => this.resetListeners())));
 
-    this.unlistenFns.push(await this.tauriService.getWindow().listen('tauri://blur', () =>
+    this.unlistenFns.push(await currentWindow.listen('tauri://blur', () =>
       this.ngZone.run(() => {
         this.searchQuery = '';
         this.searchQueryChanged();
@@ -349,8 +351,12 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.resizeObserver?.disconnect();
 
-    for (const unlistenFn of this.unlistenFns)
-      unlistenFn();
+    for (const unlistenFn of this.unlistenFns) {
+
+      try {
+        unlistenFn();
+      } catch (error) {}
+    }
   }
 
   protected async searchKeydown(event: KeyboardEvent) {
@@ -401,43 +407,43 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
     number = sanitizePhoneNumber(number);
 
-    await this.tauriService.emit<string>('call', number);
+    await emit<string>('call', number);
   }
 
   protected async accept() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('accept', this.activeCall);
+      await emit<Call>('accept', this.activeCall);
   };
 
   protected async reject() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('reject', this.activeCall);
+      await emit<Call>('reject', this.activeCall);
   };
 
   protected async cancel() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('cancel', this.activeCall);
+      await emit<Call>('cancel', this.activeCall);
   };
 
   protected async drop() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('drop', this.activeCall);
+      await emit<Call>('drop', this.activeCall);
   };
 
   protected async toggleMute() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('toggle_mute', this.activeCall);
+      await emit<Call>('toggle_mute', this.activeCall);
   };
 
   protected async toggleHold() {
 
     if (this.activeCall)
-      await this.tauriService.emit<Call>('toggle_hold', this.activeCall);
+      await emit<Call>('toggle_hold', this.activeCall);
   };
 
   private updateSearchItemsPresenceInfo() {
@@ -464,31 +470,36 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const rect = this.wrapper!.nativeElement.getBoundingClientRect();
 
-    await this.tauriService.getWindow().setSize(new LogicalSize(rect.width, rect.height));
+    const currentWindow = getCurrentWindow();
+
+    const currentSize = await currentWindow.outerSize();
+
+    if (currentSize.width == rect.width && currentSize.height == rect.height)
+      return;
+
+    await currentWindow.setSize(new LogicalSize(rect.width, rect.height));
 
     setTimeout(async () => {
 
       if (this.moving)
         return;
 
-      const window = this.tauriService.getWindow();
+      const windowScaleFactor = await currentWindow.scaleFactor();
 
-      const windowScaleFactor = await window.scaleFactor();
+      const windowSize = (await currentWindow.outerSize()).toLogical(windowScaleFactor);
 
-      const windowSize = (await window.outerSize()).toLogical(windowScaleFactor);
+      const windowPosition = (await currentWindow.outerPosition()).toLogical(windowScaleFactor);
 
-      const windowPosition = (await window.outerPosition()).toLogical(windowScaleFactor);
-
-      const monitorSize = (await this.tauriService.getMonitor())?.size.toLogical(windowScaleFactor);
+      const monitorSize = (await currentMonitor())?.size.toLogical(windowScaleFactor);
 
       if (!monitorSize)
         return;
 
       if (this.anchor == WindowAnchor.Right)
-        await window.setPosition(new LogicalPosition(monitorSize.width - windowSize.width, windowPosition.y));
+        await currentWindow.setPosition(new LogicalPosition(monitorSize.width - windowSize.width, windowPosition.y));
 
       if (this.anchor == WindowAnchor.Bottom)
-        await window.setPosition(new LogicalPosition(windowPosition.x, monitorSize.height - windowSize.height));
+        await currentWindow.setPosition(new LogicalPosition(windowPosition.x, monitorSize.height - windowSize.height));
     });
   }
 
@@ -514,13 +525,13 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.moving = true;
 
-    const window = this.tauriService.getWindow();
+    const currentWindow = getCurrentWindow();
 
-    const windowScaleFactor = await window.scaleFactor();
+    const windowScaleFactor = await currentWindow.scaleFactor();
 
-    const windowSize = (await window.outerSize()).toLogical(windowScaleFactor);
+    const windowSize = (await currentWindow.outerSize()).toLogical(windowScaleFactor);
 
-    const monitorSize = (await this.tauriService.getMonitor())?.size.toLogical(windowScaleFactor);
+    const monitorSize = (await currentMonitor())?.size.toLogical(windowScaleFactor);
 
     if (monitorSize) {
 
@@ -547,9 +558,9 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
           break;
       }
 
-      await window.setPosition(position);
+      await currentWindow.setPosition(position);
 
-      await this.tauriService.emit<number>(
+      await emit<number>(
         'floating_offset',
         [WindowAnchor.Left, WindowAnchor.Right].includes(this.anchor) ? position.y: position.x
       );
@@ -559,9 +570,9 @@ export class FloatingComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.dragging)
           return;
 
-        const cursorPosition = (await this.tauriService.getCursorPosition()).toLogical(windowScaleFactor);
+        const cursorPosition_ = (await cursorPosition()).toLogical(windowScaleFactor);
 
-        if (cursorPosition.x > position!.x + windowSize.height || cursorPosition.y > position!.y + windowSize.width)
+        if (cursorPosition_.x > position!.x + windowSize.height || cursorPosition_.y > position!.y + windowSize.width)
           this.expanded = false;
       });
     }

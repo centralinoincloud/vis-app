@@ -24,6 +24,11 @@ export class UserApiService {
     this.visApiService.post<OperationResult<AuthResponse>>(`${ROUTE}/authenticate`,
       { username, password, browserCode });
 
+  readonly authenticateWithDeviceName: (username: string, password: string, browserCode: string, deviceName?: string) =>
+    Observable<OperationResult<AuthResponse>> = (username, password, browserCode, deviceName) =>
+    this.visApiService.post<OperationResult<AuthResponse>>(`${ROUTE}/authenticate`,
+      { username, password, browserCode, deviceName });
+
   readonly refreshToken: (token: string) => Observable<HttpResponse<OperationResult<AuthResponse>>> = token =>
     this.visApiService.post<HttpResponse<OperationResult<AuthResponse>>>(`${ROUTE}/refreshToken`,
       { token }, { observe: 'response', headers: { 'X-No-Authorization': 'true' } });

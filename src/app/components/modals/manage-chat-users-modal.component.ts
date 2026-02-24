@@ -41,7 +41,7 @@ import {ModalComponent} from "../ui/modal.component";
                          [disabled]="loading || !chat || chat.otherUsers.length >= 9">
                 @for (user of filteredUsers; track user.id) {
                   <ng-option [value]="user">
-                    <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;"/>
+                    <img [src]="userImages[user.id]" class="rounded-circle border me-3" style="height: 32px; width: 32px;" />
                     <span>{{ user.firstName }} {{ user.lastName }}</span>
                   </ng-option>
                 }
@@ -64,7 +64,7 @@ import {ModalComponent} from "../ui/modal.component";
               <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
                   <img [src]="userImages[user.id]"
-                       class="rounded-circle border me-2" style="width: 32px; height: 32px;"/>
+                       class="rounded-circle border me-2" style="width: 32px; height: 32px;" />
                   <span>{{ user.firstName }} {{ user.lastName }}</span>
                 </div>
                 @if (chat && chat.otherUsers.length > 1) {
@@ -76,7 +76,7 @@ import {ModalComponent} from "../ui/modal.component";
               <div class="d-flex align-items-center justify-content-between mt-3">
                 <div class="flex-grow-1 d-flex align-items-center me-3">
                   <img [src]="userImages[chatUser.userId]" class="rounded-circle border me-2"
-                       style="width: 32px; height: 32px;"/>
+                       style="width: 32px; height: 32px;" />
                   <span>{{ chatUser.name }}</span>
                 </div>
                 @if (chat && chat.otherUsers.length > 1) {

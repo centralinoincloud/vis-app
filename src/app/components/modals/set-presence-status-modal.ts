@@ -47,7 +47,7 @@ export class SetPresenceStatusModal {
 
   protected userPresenceStatus: PresenceStatus = PresenceStatus.Unknown;
 
-  presenceStatus = PresenceStatus;
+  protected readonly presenceStatus: typeof PresenceStatus = PresenceStatus;
 
   protected readonly fasEye: IconDefinition = faEye;
 

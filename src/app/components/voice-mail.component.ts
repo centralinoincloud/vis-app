@@ -54,7 +54,7 @@ import {SplitViewComponent} from "./ui/split-view.component";
     <ui-split-view #splitView [items]="messages" [itemSize]="100" [trackBy]="trackBy">
       <ng-template #splitViewHeader>
         <div class="d-flex align-items-center">
-          <fa-icon [icon]="fasVoicemail" class="d-block text-center fs-5 mw-4 ms-3"></fa-icon>
+          <fa-icon [icon]="fasVoicemail" class="d-block text-center fs-5 mw-4 ms-3" />
           <div class="flex-grow-1 text-truncate user-select-none fw-semibold w-0 p-3">
             {{ 'voicemail.voicemail' | translate }}</div>
           <div class="clickable border-start text-center mw-6 p-3" (click)="reloadMessages()" [triggers]="'hover'"
@@ -171,7 +171,7 @@ import {SplitViewComponent} from "./ui/split-view.component";
 })
 export class VoiceMailComponent implements OnInit, OnDestroy, AfterViewInit {
 
-  @ViewChild('splitView') splitViewComponent?: SplitViewComponent<VoiceMailMessageViewModel>;
+  @ViewChild('splitView') protected readonly splitViewComponent?: SplitViewComponent<VoiceMailMessageViewModel>;
 
   @ViewChild('waveForm') protected readonly waveForm?: ElementRef;
 

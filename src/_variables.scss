@@ -1,20 +1,36 @@
 $primary: #25487c;
-$secondary: #6c757d;
+$secondary: #4a6fa5;
 $success: #8bc954;
 $info: #5a98b5;
 $warning: #eeda78;
 $danger: #b91212;
-$light: #f8f9fa;
-$dark: #212529;
+$light: #f7f9fc;
+$dark: #0f1924;
 
-$body-color: #343a40;
-$body-bg: #f8f9fa;
+// Brand blue palette - Light mode
+$blue-50: #f7f9fc;
+$blue-100: #eef3f9;
+$blue-150: #e3ecf5;
+$blue-200: #d4e1ef;
+$blue-300: #b8cde3;
+$blue-400: #8aafd0;
+
+// Brand blue palette - Dark mode
+$navy-800: #1a2736;
+$navy-850: #151f2b;
+$navy-900: #0f1924;
+$navy-700: #243446;
+$navy-600: #2d4157;
+$navy-500: #3a5270;
+
+$body-color: #2c3e50;
+$body-bg: $blue-50;
 
 $dropdown-padding-y: 0;
-$dropdown-link-active-color: #212529;
-$dropdown-link-active-bg: #e9ecef;
+$dropdown-link-active-color: $primary;
+$dropdown-link-active-bg: $blue-150;
 
-$card-bg: #f8f9fa;
+$card-bg: #ffffff;
 
 $modal-header-padding-y: .5rem;
 

@@ -94,12 +94,24 @@ JAVA_HOME="C:\\Program Files\\Java\\jdk-17"
 ANDROID_HOME="C:\\Users\\USER\\AppData\\Local\\Android\\Sdk"
 ```
 
+Copy Linphone SDK .aar to:
+
+```
+src-tauri/gen/android/app/libs/linphone-sdk.aar
+```
+
 ### iOS
 
 Add the iOS ARM64 target:
 
 ```shell
 rustup target add aarch64-apple-ios
+```
+
+Copy Linphone SDK .xcframework to:
+
+```
+src-tauri/gen/apple/Frameworks
 ```
 
 ### OpenH264

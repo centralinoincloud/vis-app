@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DTMF button background - circular gray button like Linphone
+     Created by Claude Code on 2025-11-27 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40FFFFFF">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#4B5563"/>
+        </shape>
+    </item>
+</ripple>

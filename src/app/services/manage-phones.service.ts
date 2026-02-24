@@ -23,7 +23,8 @@ export class ManagePhonesService {
         phoneLabel: phone.phoneModel.label,
         lineLabel: `${linePhone.lineNumber} - ${linePhone.lineName}`,
         ring: linePhone.ringEnabled ?? false,
-        loading: false
+        loading: false,
+        deviceName: phone.deviceName
       }))));
 
   constructor(private readonly authService: AuthService,

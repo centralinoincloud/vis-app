@@ -1,41 +1,75 @@
 @include color-mode(dark) {
 
   .topbar, .menu, .callbar, .phone-dropdown {
-    background-color: $gray-800;
+    background-color: $navy-800;
+  }
+
+  .phone-dropdown {
+    color: $blue-100;
+    border-color: $navy-600 !important;
   }
 
   .calls-list::-webkit-scrollbar-thumb {
-    background-color: $gray-700;
+    background-color: $navy-600;
   }
 
-  .dropdown-menu {
-    --bs-dropdown-link-active-color: #{$gray-500};
-    --bs-dropdown-link-active-bg: #{$gray-800};
+  // Topbar dropdown menus - dark theme with border
+  .dropdown-menu:not(.directory-dropdown .dropdown-menu):not(.more-dropdown .dropdown-menu):not(.contact-search-dropdown .dropdown-menu):not(.phone-dropdown) {
+    background-color: $navy-800 !important;
+    border: 1px solid $navy-600 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    padding: 8px !important;
+    color: $blue-100 !important;
+
+    .dropdown-item, [ngbDropdownItem] {
+      color: $blue-100 !important;
+      padding: 10px 16px !important;
+      border-radius: 8px !important;
+      margin: 2px 0 !important;
+      transition: background-color 0.15s ease !important;
+
+      &:hover, &:focus {
+        background-color: $navy-700 !important;
+        color: $blue-100 !important;
+      }
+
+      &.active, &:active {
+        background-color: $navy-700 !important;
+        color: $blue-100 !important;
+      }
+
+      // Icons in dropdown - white color
+      fa-icon, .ng-fa-icon {
+        color: $blue-100 !important;
+        width: 20px !important;
+      }
+    }
   }
 
   .menu-item {
 
-    &:hover, &.active.no-show-calls {
-      background-color: $gray-700;
+    &:hover, &.active {
+      background-color: $navy-700;
     }
 
   }
 
   .card {
-    --bs-card-bg: #{$gray-800};
+    --bs-card-bg: #{$navy-800};
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: $gray-800;
+    background-color: $navy-700;
   }
 
   .tooltip {
 
-    --bs-tooltip-bg: #{$gray-900};
-    --bs-tooltip-color: #{$gray-100};
+    --bs-tooltip-bg: #{$navy-900};
+    --bs-tooltip-color: #{$blue-100};
 
     .tooltip-inner {
-      border: 1px solid $gray-700;
+      border: 1px solid $navy-600;
     }
 
   }
@@ -44,22 +78,23 @@
 
     &.digit {
 
-      border-color: $gray-700;
-      background-color: $gray-800;
+      border-color: $navy-600;
+      background-color: $navy-800;
 
       &:hover {
-        background-color: $gray-700;
+        background-color: $navy-700;
       }
 
     }
 
     &.call {
 
-      border-color: $gray-600;
-      background-color: $gray-700;
+      border-color: #193760;
+      background-color: #193760;
+      color: white;
 
       &:hover {
-        background-color: $gray-600;
+        background-color: #0f2340;
       }
 
     }
@@ -69,16 +104,16 @@
   .sip-blf {
 
     .status-badge {
-      border-color: $border-color-dark;
-      background-color: $gray-800;
+      border-color: $navy-600;
+      background-color: $navy-800;
     }
 
     &:not(.empty):hover {
 
-      background-color: $gray-800;
+      background-color: $navy-800;
 
       .status-badge {
-        background-color: $gray-900;
+        background-color: $navy-900;
       }
 
     }
@@ -86,29 +121,29 @@
   }
 
   .placeholder {
-    background-color: $gray-700 !important;
+    background-color: $navy-600 !important;
   }
 
   .toast {
-    --bs-toast-bg: #{rgba($gray-900, .9)};
+    --bs-toast-bg: #{rgba($navy-900, .95)};
   }
 
-  .chat-wrapper {
-    background-color: $gray-900;
+  .chat-wrapper, .chat-sidebar, .chat-sidebar > * {
+    background-color: inherit !important;
   }
 
   .chat {
 
     &:hover, &.selected {
-      background-color: $gray-800;
+      background-color: $navy-800;
     }
 
   }
 
   .chat-message {
 
-    color: $white;
-    background-color: $gray-700;
+    color: $blue-100;
+    background-color: $navy-700;
 
     &.own {
       background-color: $primary;
@@ -119,48 +154,48 @@
     }
 
     .user {
-      color: $gray-300;
+      color: $blue-200;
     }
 
     .time {
-      color: $gray-400;
+      color: $blue-300;
     }
 
   }
 
   .modal-header, .modal-footer, .section-header, .split-view-header, .split-view-footer, .split-view-item-header {
-    background-color: $gray-800;
+    background-color: $navy-800;
   }
 
   .selectable {
 
     &:hover, &.active {
-      background-color: $gray-700;
+      background-color: $navy-700;
     }
 
   }
 
   .clickable:hover {
-    background-color: $gray-700;
+    background-color: $navy-700;
   }
 
   .ng-dropdown-panel {
 
-    background-color: $input-bg !important;
-    border-color: $input-border-color !important;
+    background-color: $navy-850 !important;
+    border-color: $navy-600 !important;
 
     .ng-option {
 
-      background-color: $input-bg !important;
+      background-color: $navy-850 !important;
 
       .ng-option-label {
-        color: $input-color;
+        color: $blue-100;
       }
 
       &.ng-option-disabled {
 
         .ng-option-label {
-          color: $gray-600;
+          color: $navy-500;
         }
 
       }
@@ -170,28 +205,28 @@
   }
 
   .ng-select-disabled > .ng-select-container {
-    background-color: $gray-700;
+    background-color: $navy-700;
   }
 
   .ng-select {
 
     .ng-value {
-      color: $input-color;
+      color: $blue-100;
     }
 
     .ng-select-container {
-      background-color: $input-bg !important;
-      border-color: $input-border-color !important;
+      background-color: $navy-850 !important;
+      border-color: $navy-600 !important;
     }
 
     .ng-arrow-wrapper .ng-arrow {
-      border-color: $input-border-color transparent transparent !important;
+      border-color: $navy-500 transparent transparent !important;
     }
 
     &.ng-select-disabled {
 
       .ng-select-container {
-        background-color: $gray-700 !important;
+        background-color: $navy-700 !important;
       }
 
     }
@@ -201,26 +236,26 @@
   .notification {
 
     &.unread {
-      background-color: $gray-800;
+      background-color: $navy-800;
     }
 
     &:hover {
-      background-color: $gray-700;
+      background-color: $navy-700;
     }
 
   }
 
   .phone-search-icon {
-    background-color: $gray-800;
+    background-color: $navy-800;
   }
 
   .call-keypad-btn {
 
-    border-color: $gray-700;
-    background-color: $gray-800;
+    border-color: $navy-600;
+    background-color: $navy-800;
 
     &:hover {
-      background-color: $gray-700;
+      background-color: $navy-700;
     }
   }
 
@@ -229,12 +264,91 @@
     .selectable {
 
       &.active-md {
-        background-color: $gray-700;
+        background-color: $navy-700;
       }
     }
   }
 
   .bg-body-subtle {
-    background-color: darken($body-bg-dark, 3%);
+    background-color: $navy-850;
+  }
+
+  .border-bottom, .border-top, .border-start, .border-end, .border {
+    border-color: $navy-600 !important;
+  }
+
+  .input-group-text {
+    background-color: $navy-850;
+    border-color: $navy-600;
+    color: $blue-300;
+  }
+
+  .form-control {
+    background-color: $navy-850;
+    border-color: $navy-600;
+    color: $blue-100;
+
+    &:focus {
+      border-color: $info;
+      box-shadow: 0 0 0 0.2rem rgba($info, 0.2);
+    }
+
+    &::placeholder {
+      color: $navy-500;
+    }
+  }
+
+  .form-select {
+    background-color: $navy-850;
+    border-color: $navy-600;
+    color: $blue-100;
+
+    &:focus {
+      border-color: $info;
+      box-shadow: 0 0 0 0.2rem rgba($info, 0.2);
+    }
+
+    option {
+      background-color: $navy-850;
+      color: $blue-100;
+    }
+  }
+
+  .btn-secondary {
+    background-color: #193760;
+    border-color: #193760;
+    color: white;
+
+    &:hover {
+      background-color: #0f2340;
+      border-color: #0f2340;
+      color: white;
+    }
+  }
+
+  .btn-link {
+    color: $blue-300;
+
+    &:hover {
+      color: $blue-200;
+    }
+  }
+
+  .text-muted {
+    color: $blue-400 !important;
+  }
+
+  .contact-item:hover {
+    background-color: $navy-700;
+  }
+
+  .member:hover {
+    background-color: $navy-700;
+    border-radius: 8px;
+  }
+
+  body {
+    background-color: $navy-900;
+    color: $blue-100;
   }
 }

@@ -75,9 +75,9 @@ import {PresenceStatus} from "../models/presence-status";
 import {PresenceInfo} from "../models/presence-info";
 import {SmartDateTimePipe} from "../pipes/smart-date-time.pipe";
 import {PresenceService} from "../services/presence.service";
-import {TauriService} from "../services/tauri.service";
 import {PhoneService} from "../services/phone.service";
 import {LayoutService} from "../services/layout.service";
+import {isMobile} from "../common/tauri-utils";
 
 @Component({
   standalone: true,
@@ -102,14 +102,14 @@ import {LayoutService} from "../services/layout.service";
           <div class="d-flex align-items-center">
             <button class="btn btn-primary rounded-circle" [disabled]="loadingChats || loadingUsers"
                     (click)="addChat()">
-              <fa-icon [icon]="fasPenToSquare"/>
+              <fa-icon [icon]="fasPenToSquare" />
             </button>
           </div>
         </div>
         <div class="flex-grow-1 overflow-auto" style="min-height: 0;">
           @if (loadingChats) {
             <div class="d-flex align-items-center justify-content-center h-100 p-3">
-              <ui-spinners/>
+              <ui-spinners />
             </div>
           } @else {
             @for (chat of chats; track chat.id) {
@@ -127,7 +127,7 @@ import {LayoutService} from "../services/layout.service";
                              || userPresenceStatus[chat.otherUsers[0].userId] == presenceStatus.DoNotDisturb"
                                [class.bg-warning]="userPresenceStatus[chat.otherUsers[0].userId] == presenceStatus.Away"></div>
                         }
-                        <ui-item-circle [imageUrl]="userImages[chat.otherUsers[0].userId]"/>
+                        <ui-item-circle [imageUrl]="userImages[chat.otherUsers[0].userId]" />
                       </div>
                     }
                   </div>
@@ -149,7 +149,7 @@ import {LayoutService} from "../services/layout.service";
                     <div class="d-flex align-items-center">
                       @if (!chat.lastMessageOwn && chat.user && chat.messages.length > 0
                       && chat.user.lastReadTimestamp < (chat.lastMessageCreatedOnTimestamp ?? 0)) {
-                        <fa-icon [icon]="fasCircle" class="me-2" style="font-size: 10px;"/>
+                        <fa-icon [icon]="fasCircle" class="me-2" style="font-size: 10px;" />
                       }
                       @if (chat.messages.length > 0) {
                         <small class="text-truncate text-nowrap text-muted" [class.fw-bold]="!chat.lastMessageOwn
@@ -172,7 +172,7 @@ import {LayoutService} from "../services/layout.service";
                  style="height: 64px;">
               <div class="d-flex align-items-center flex-grow-1 me-3" style="min-width: 0;">
                 <button class="btn btn-clear d-md-none" (click)="selectedChat = null">
-                  <fa-icon [icon]="fasChevronLeft"/>
+                  <fa-icon [icon]="fasChevronLeft" />
                 </button>
                 @if (selectedChat!.otherUsers.length > 0) {
                   <div class="position-relative me-3">
@@ -184,7 +184,7 @@ import {LayoutService} from "../services/layout.service";
                            || userPresenceStatus[selectedChat!.otherUsers[0].userId] == presenceStatus.DoNotDisturb"
                            [class.bg-warning]="userPresenceStatus[selectedChat!.otherUsers[0].userId] == presenceStatus.Away"></div>
                     }
-                    <ui-item-circle [imageUrl]="userImages[selectedChat!.otherUsers[0].userId]"/>
+                    <ui-item-circle [imageUrl]="userImages[selectedChat!.otherUsers[0].userId]" />
                   </div>
                 }
                 <div class="d-flex flex-column" style="min-width: 0;">
@@ -208,20 +208,20 @@ import {LayoutService} from "../services/layout.service";
                 @if (selectedChat!.otherUsers.length == 1 && selectedChat!.otherUsers[0].user) {
                   <div ngbDropdown>
                     <button ngbDropdownToggle class="btn btn-success rounded-circle">
-                      <fa-icon [icon]="fasPhone"/>
+                      <fa-icon [icon]="fasPhone" />
                     </button>
                     <div ngbDropdownMenu>
                       @if (selectedChat!.otherUsers[0].user!.mainLineNumber) {
                         <div class="d-flex align-items-center clickable border-bottom px-3 py-1"
                              (click)="call(selectedChat!.otherUsers[0].user!.mainLineNumber)">
-                          <fa-icon [icon]="fasHashtag" class="me-2"/>
+                          <fa-icon [icon]="fasHashtag" class="me-2" />
                           <span>{{ selectedChat.otherUsers[0].user!.mainLineNumber }}</span>
                         </div>
                       }
                       @if (selectedChat!.otherUsers[0].user!.mobilePhone) {
                         <div class="d-flex align-items-center clickable border-bottom px-3 py-1"
                              (click)="call(selectedChat!.otherUsers[0].user!.mobilePhone)">
-                          <fa-icon [icon]="fasMobilePhone" class="me-2"/>
+                          <fa-icon [icon]="fasMobilePhone" class="me-2" />
                           <span>{{ selectedChat!.otherUsers[0].user!.mobilePhone }}</span>
                         </div>
                       }
@@ -231,19 +231,19 @@ import {LayoutService} from "../services/layout.service";
                 @if (selectedChat!.canAdmin) {
                   <button class="btn btn-primary rounded-circle ms-2"
                           (click)="manageChatUsers()" [disabled]="loadingUsers">
-                    <fa-icon [icon]="fasUsers"/>
+                    <fa-icon [icon]="fasUsers" />
                   </button>
                 }
                 @if (selectedChat!.canAdmin) {
                   <button class="btn btn-danger rounded-circle ms-2" (click)="deleteChatConfirm()">
-                    <fa-icon [icon]="fasTrash"/>
+                    <fa-icon [icon]="fasTrash" />
                   </button>
                 }
               </div>
             </div>
             @if (selectedChat!.messages.length > 0 && loadingMessages) {
               <div class="d-flex justify-content-center p-3">
-                <ui-spinners/>
+                <ui-spinners />
               </div>
             }
             <div class="flex-grow-1 position-relative" style="height: 0;">
@@ -261,19 +261,19 @@ import {LayoutService} from "../services/layout.service";
                         <div ngbDropdown [placement]="'left'" [container]="'body'" class="align-self-start">
                           <button ngbDropdownToggle class="context-menu-btn btn btn-clear after-hidden p-0 px-2"
                                   id="message_{{ message.id }}_dropdown" style="min-width: 0;">
-                            <fa-icon [icon]="fasEllipsisVertical"/>
+                            <fa-icon [icon]="fasEllipsisVertical" />
                           </button>
                           <div ngbDropdownMenu class="overflow-hidden p-0 mw-0"
                                [attr.aria-labelledby]="'message_' + message.id + '_dropdown'">
                             <a ngbDropdownItem (click)="deleteMessageConfirm(message)" class="px-2 py-1">
-                              <fa-icon [icon]="fasTrash" class="me-2"/>
+                              <fa-icon [icon]="fasTrash" class="me-2" />
                               <span>{{ 'common.delete' | translate }}</span>
                             </a>
                           </div>
                         </div>
                       }
                       @if (!message.userId) {
-                        <ng-container [ngTemplateOutlet]="messageUser"/>
+                        <ng-container [ngTemplateOutlet]="messageUser" />
                       }
                       <div class="chat-message text-break mw-75 shadow rounded-2 py-1 px-2"
                            [class.own]="message.userId == user?.id" id="message_{{ message.id }}">
@@ -296,23 +296,23 @@ import {LayoutService} from "../services/layout.service";
               @if (showScrollToBottomBtn) {
                 <button style="bottom: 12px; right: 24px;" (click)="scrollToLastMessage()" [disabled]="loadingMessages"
                         class="btn btn-secondary position-absolute rounded-circle shadow">
-                  <fa-icon [icon]="fasChevronDown"/>
+                  <fa-icon [icon]="fasChevronDown" />
                 </button>
               }
               @if (showEmojiPicker && !isMobile) {
                 <emoji-mart [style]="{ position: 'absolute', bottom: '5px', right: '5px' }"
                             [darkMode]="darkMode()" (emojiClick)="addEmoji($event)"
-                            [showPreview]="false" [enableSearch]="false" [isNative]="true"/>
+                            [showPreview]="false" [enableSearch]="false" [isNative]="true" />
               }
             </div>
             @if (selectedChat.selectedFile) {
               <div class="d-flex align-items-center border-top ps-2">
-                <fa-icon [icon]="fasPaperclip" class="me-2"/>
+                <fa-icon [icon]="fasPaperclip" class="me-2" />
                 <div class="flex-grow-1 me-2 py-1">{{ selectedChat.selectedFile.name }}</div>
                 <div class="text-muted me-2 py-1">{{ filesize(selectedChat.selectedFile.size) }}</div>
                 <button class="btn btn-clear rounded-0 border-0 border-start px-2 py-1 h-100"
                         (click)="selectedChat!.selectedFile = undefined" [disabled]="sendingMessage">
-                  <fa-icon [icon]="fasTimes"/>
+                  <fa-icon [icon]="fasTimes" />
                 </button>
               </div>
             }
@@ -324,15 +324,17 @@ import {LayoutService} from "../services/layout.service";
                           placeholder="{{ 'chat.message' | translate }}" (keydown)="onMessageKeydown($event)"
                           class="chat-input form-control w-100 rounded-0 border-0 resize-0 py-2"></textarea>
               </div>
-              <button class="btn btn-secondary rounded-0 border-0 py-2 px-3 h-100"
-                      (click)="showEmojiPicker = !showEmojiPicker" [disabled]="sendingMessage"
-                      [class.btn-clear]="!showEmojiPicker" id="emoji_btn">
-                <fa-icon [icon]="fasFaceSmile" class="text-warning"/>
-              </button>
+              @if (!isMobile) {
+                <button class="btn btn-secondary rounded-0 border-0 py-2 px-3 h-100"
+                        (click)="showEmojiPicker = !showEmojiPicker" [disabled]="sendingMessage"
+                        [class.btn-clear]="!showEmojiPicker" id="emoji_btn">
+                  <fa-icon [icon]="fasFaceSmile" class="text-warning" />
+                </button>
+              }
               <button class="btn btn-primary rounded-0 border-0 py-2 px-3 h-100" (click)="sendMessage()"
                       [disabled]="!selectedChat.message || sendingMessage">
                 <fa-icon [icon]="sendingMessage ? fasSpinner : fasPaperPlane" [class.me-2]="!sendingMessage"
-                         [animation]="sendingMessage ? 'spin-pulse' : undefined"/>
+                         [animation]="sendingMessage ? 'spin-pulse' : undefined" />
                 @if (!sendingMessage) {
                   <span>{{ 'chat.send' | translate }}</span>
                 }
@@ -380,7 +382,7 @@ export class ChatComponent implements OnInit {
 
   protected readonly darkMode: Signal<boolean> = this.settingsService.darkMode;
 
-  protected readonly isMobile: boolean = this.tauriService.isMobile;
+  protected readonly isMobile: boolean = isMobile;
 
   protected readonly filesize = filesize;
 
@@ -414,7 +416,6 @@ export class ChatComponent implements OnInit {
               private readonly phoneService: PhoneService,
               private readonly modalService: ModalService,
               private readonly toastService: ToastService,
-              private readonly tauriService: TauriService,
               private readonly layoutService: LayoutService,
               private readonly translateService: TranslateService,
               private readonly injector: Injector,

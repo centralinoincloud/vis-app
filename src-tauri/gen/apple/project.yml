@@ -1,0 +1,323 @@
+name: vis-app
+options:
+  bundleIdPrefix: it.duemilanet.visx
+  deploymentTarget:
+    iOS: 14.0
+    macOS: 11.0
+fileGroups: [../../src]
+configs:
+  debug: debug
+  release: release
+settingGroups:
+  app:
+    base:
+      PRODUCT_NAME: vis-app
+      PRODUCT_BUNDLE_IDENTIFIER: it.duemilanet.visx
+targetTemplates:
+  app:
+    type: application
+    sources:
+      - path: Sources
+    scheme:
+      environmentVariables:
+        RUST_BACKTRACE: full
+        RUST_LOG: info
+    settings:
+      groups: [app]
+targets:
+  vis-app_iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/vis-app
+      - path: Sources/linphonesw
+      - path: Sources/LinphoneBridge-Shared
+      - path: Sources/LinphoneBridge-iOS
+      - path: Assets.xcassets
+      - path: vis-app_iOS
+      - path: assets
+        buildPhase: resources
+        type: folder
+      - path: LaunchScreen.storyboard
+    info:
+      path: vis-app_iOS/Info.plist
+      properties:
+        LSRequiresIPhoneOS: true
+        UILaunchStoryboardName: LaunchScreen
+        UIRequiredDeviceCapabilities: [arm64, metal]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleShortVersionString: 2.0.6
+        CFBundleVersion: "2.0.6"
+        CFBundleDisplayName: VISx
+        NSMicrophoneUsageDescription: Use microphone for calls
+        NSCameraUsageDescription: Use camera for video calls
+        NSContactsUsageDescription: Access contacts to display caller names and search your address book
+        NSFaceIDUsageDescription: Use Face ID for secure login
+        UIBackgroundModes:
+          - voip
+          - audio
+          - fetch
+        CFBundleURLTypes:
+          - CFBundleURLName: VIS X Call
+            CFBundleURLSchemes:
+              - visx
+    entitlements:
+      path: vis-app_iOS/vis-app_iOS.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.siri: true
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)it.duemilanet.visx
+    scheme:
+      environmentVariables:
+        RUST_BACKTRACE: full
+        RUST_LOG: info
+    settings:
+      base:
+        ENABLE_BITCODE: false
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64
+        DEVELOPMENT_TEAM: 4NW9EYV9FX
+        CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
+        LIBRARY_SEARCH_PATHS[arch=x86_64]: $(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)
+        LIBRARY_SEARCH_PATHS[arch=arm64]: $(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Frameworks
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
+      configs:
+        debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: "Apple Development"
+        release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+          CODE_SIGN_IDENTITY[sdk=iphoneos*]: "Apple Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: "VISx Dist"
+      groups: [app]
+    dependencies:
+      - framework: libapp.a
+        embed: false
+      - sdk: CoreGraphics.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+      - sdk: Security.framework
+      - sdk: UIKit.framework
+      - sdk: WebKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CallKit.framework
+      - sdk: PushKit.framework
+      - sdk: CoreTelephony.framework
+      - sdk: VideoToolbox.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: Intents.framework
+      - target: SiriIntents
+        embed: true
+      - target: ShareExtension
+        embed: true
+      - sdk: libc++.tbd
+      - sdk: libresolv.tbd
+      - sdk: libsqlite3.tbd
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
+      - framework: Frameworks/linphone.xcframework
+        embed: true
+      - framework: Frameworks/belle-sip.xcframework
+        embed: true
+      - framework: Frameworks/belcard.xcframework
+        embed: true
+      - framework: Frameworks/belr.xcframework
+        embed: true
+      - framework: Frameworks/bctoolbox.xcframework
+        embed: true
+      - framework: Frameworks/bctoolbox-ios.xcframework
+        embed: true
+      - framework: Frameworks/ortp.xcframework
+        embed: true
+      - framework: Frameworks/mediastreamer2.xcframework
+        embed: true
+      - framework: Frameworks/lime.xcframework
+        embed: true
+      - framework: Frameworks/mbedcrypto.xcframework
+        embed: true
+      - framework: Frameworks/mbedtls.xcframework
+        embed: true
+      - framework: Frameworks/mbedx509.xcframework
+        embed: true
+      - framework: Frameworks/msamr.xcframework
+        embed: true
+      - framework: Frameworks/mscodec2.xcframework
+        embed: true
+      - framework: Frameworks/msopenh264.xcframework
+        embed: true
+      - framework: Frameworks/mssilk.xcframework
+        embed: true
+    preBuildScripts:
+      - script: cargo tauri ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths "${FRAMEWORK_SEARCH_PATHS:?}" --header-search-paths "${HEADER_SEARCH_PATHS:?}" --gcc-preprocessor-definitions "${GCC_PREPROCESSOR_DEFINITIONS:-}" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}
+        name: Build Rust Code
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a
+          - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a
+
+  vis-app_macOS:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/vis-app
+      - path: Sources/linphonesw
+      - path: Sources/LinphoneBridge-Shared
+      - path: Sources/LinphoneBridge-macOS
+      - path: Assets.xcassets
+      - path: vis-app_macOS
+    info:
+      path: vis-app_macOS/Info.plist
+      properties:
+        CFBundleShortVersionString: 2.0.6
+        CFBundleVersion: "2.0.6"
+        LSMinimumSystemVersion: "11.0"
+    entitlements:
+      path: vis-app_macOS/vis-app_macOS.entitlements
+    scheme:
+      environmentVariables:
+        RUST_BACKTRACE: full
+        RUST_LOG: info
+    settings:
+      base:
+        ARCHS: [arm64, x86_64]
+        MACOSX_DEPLOYMENT_TARGET: "11.0"
+        CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Frameworks-macOS
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
+      groups: [app]
+    dependencies:
+      - sdk: CoreGraphics.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+      - sdk: Security.framework
+      - sdk: AppKit.framework
+      - sdk: WebKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: VideoToolbox.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: Contacts.framework
+      - sdk: UserNotifications.framework
+      - sdk: libc++.tbd
+      - sdk: libresolv.tbd
+      - sdk: libsqlite3.tbd
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
+      # TODO: Add Linphone SDK for macOS when available
+      # - framework: Frameworks-macOS/linphone.xcframework
+      #   embed: true
+      # ... other Linphone frameworks
+
+  SiriIntents:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SiriIntents
+    info:
+      path: SiriIntents/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: it
+        CFBundleLocalizations:
+          - it
+          - en
+        CFBundleDisplayName: VISx Siri
+        CFBundleShortVersionString: "2.0.6"
+        CFBundleVersion: "2.0.6"
+        NSExtension:
+          NSExtensionAttributes:
+            IntentsRestrictedWhileLocked: []
+            IntentsSupported:
+              - INStartCallIntent
+          NSExtensionPointIdentifier: com.apple.intents-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).IntentHandler
+    entitlements:
+      path: SiriIntents/SiriIntents.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)it.duemilanet.visx
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.duemilanet.visx.SiriIntents
+        INFOPLIST_FILE: SiriIntents/Info.plist
+        SKIP_INSTALL: YES
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64
+        TARGETED_DEVICE_FAMILY: "1,2"
+        DEVELOPMENT_TEAM: 4NW9EYV9FX
+      configs:
+        debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: "Apple Development"
+        release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+          CODE_SIGN_IDENTITY[sdk=iphoneos*]: "Apple Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: "VISx Dist SiriIntents"
+    dependencies:
+      - sdk: Intents.framework
+      - sdk: Contacts.framework
+      - sdk: Security.framework
+
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - it
+        CFBundleDisplayName: VIS X Call
+        CFBundleShortVersionString: "2.0.6"
+        CFBundleVersion: "2.0.6"
+        NSExtension:
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+    entitlements:
+      path: ShareExtension/ShareExtension.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.duemilanet.visx.ShareExtension
+        INFOPLIST_FILE: ShareExtension/Info.plist
+        SKIP_INSTALL: YES
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64
+        TARGETED_DEVICE_FAMILY: "1,2"
+        DEVELOPMENT_TEAM: 4NW9EYV9FX
+      configs:
+        debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: "Apple Development"
+        release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+          CODE_SIGN_IDENTITY[sdk=iphoneos*]: "Apple Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: "VISx Dist ShareExtension"
+    dependencies:
+      - sdk: UIKit.framework
+      - sdk: MobileCoreServices.framework
+      - sdk: UniformTypeIdentifiers.framework

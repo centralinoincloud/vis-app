@@ -33,7 +33,7 @@ import {ModalComponent} from "../ui/modal.component";
               <div class="mb-3">
                 <label class="form-label">{{ 'feedback.subject' | translate }} <em>*</em></label>
                 <input formControlName="subject" class="form-control"
-                       [class.is-invalid]="form.controls['subject'].dirty && form.controls['subject'].invalid"/>
+                       [class.is-invalid]="form.controls['subject'].dirty && form.controls['subject'].invalid" />
                 @if (form.controls['subject'].value == '' && form.controls['subject'].dirty) {
                   <div class="invalid-feedback">{{ 'common.field_required' | translate }}</div>
                 }

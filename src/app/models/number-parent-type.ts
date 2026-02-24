@@ -3,5 +3,6 @@ export enum NumberParentType {
   User,
   Line,
   Department,
-  SpeedDial
+  SpeedDial,
+  DeviceContact
 }

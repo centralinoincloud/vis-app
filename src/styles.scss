@@ -6,11 +6,46 @@
 @import 'dark';
 
 html, body {
-  height: 100vh;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
   background: transparent;
+  // Use box-sizing to include padding in height calculation
+  box-sizing: border-box;
+}
+
+// Modern UI enhancements
+* {
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn {
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.modal-content {
+  border: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.dropdown-menu {
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.form-control, .ng-select-container {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 a {
@@ -18,6 +53,7 @@ a {
 }
 
 body, .modal, .safe-area {
+  // Apply safe area padding on all sides
   padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom) var(--safe-area-inset-left);
 }
 
@@ -33,13 +69,10 @@ body, .modal, .safe-area {
   cursor: pointer;
 }
 
-.cursor-grab {
-  cursor: grab;
-}
-
 .menu-item {
 
-  width: 16.67vw;
+  min-width: 0;
+  max-width: 100%;
   cursor: pointer;
   user-select: none;
   text-align: center;
@@ -54,7 +87,8 @@ body, .modal, .safe-area {
   }
 }
 
-.more-dropdown {
+.more-dropdown,
+.directory-dropdown {
 
   width: 100%;
   height: 100%;
@@ -174,6 +208,46 @@ body, .modal, .safe-area {
   width: 0;
 }
 
+.phone-dropdown {
+  @media (max-width: 767px) {
+    margin: 0 !important;
+    padding: 0.5rem !important;
+    padding-top: 0.75rem !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.contact-search-dropdown .dropdown-menu {
+  height: 69vh !important;
+  max-height: 69vh !important;
+  padding-bottom: 1rem !important;
+}
+
+.contact-search-dropdown cdk-virtual-scroll-viewport {
+  height: 68vh !important;
+}
+
+.search-backdrop {
+  position: fixed;
+  top: calc(120px + var(--safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1050;
+}
+
+
+.keypad-backspace {
+  width: 64px;
+  height: 64px;
+  border-radius: 32px;
+  font-size: 1.25rem;
+}
+
 .keypad-btn {
 
   width: 64px;
@@ -212,49 +286,23 @@ body, .modal, .safe-area {
   }
 }
 
-.sip-blf {
+.blf-chunk {
+  width: 100%;
+}
 
-  max-height: 50px;
+.blf-container {
 
-  &:not(.empty) {
-    cursor: pointer;
-  }
+  .blf {
 
-  .presence-dot {
-    width: 14px;
-    height: 14px;
-    left: 38px;
-    bottom: 0;
-  }
-
-  .status-badge {
-
-    width: 48px;
-    height: 48px;
-    border-radius: 24px;
-    line-height: 42px;
-    font-size: 18px;
-    border: 3px solid $border-color;
+    height: 60px;
 
     &.busy {
-      border-color: $danger;
+      background-color: var(--bs-danger-bg-subtle);
     }
 
     &.ringing {
-      animation: blf-status-badge-ringing .5s infinite;
+      background-color: var(--bs-warning-bg-subtle);
     }
-  }
-
-  @keyframes blf-status-badge-ringing {
-    50% {
-      border-color: $yellow-500;
-    }
-  }
-
-  img {
-    width: 110%;
-    margin-top: -5%;
-    margin-left: -5%;
   }
 }
 
@@ -475,22 +523,45 @@ body, .modal, .safe-area {
 
 .contact-search-dropdown {
   width: calc(100vw - 150px);
-  top: 105px;
+  top: 120px;
   left: 67px;
+  z-index: 1055;
+  overflow: hidden;
+
+  // Desktop with sidebar: position relative to sidebar
+  @media (min-width: 768px) {
+    width: 350px;
+    left: 77px;
+    top: 165px;
+  }
+
+  // Mobile: full width, positioned below search field
+  @media (max-width: 767px) {
+    width: calc(100vw - 32px);
+    left: 16px;
+    top: calc(120px + var(--safe-area-inset-top, 0px));
+  }
 }
 
-.transfer-contact-search-dropdown {
+.transfer-contact-search-dropdown, .add-participant-contact-search-dropdown {
   width: 400px;
   top: 140px;
   left: calc(50vw - 200px);
+
+  // Mobile: full width, positioned below search field
+  @media (max-width: 767px) {
+    width: calc(100vw - 32px);
+    left: 16px;
+    top: calc(180px + var(--safe-area-inset-top, 0px));
+  }
 }
 
-.contacts, .contact-search-dropdown, .transfer-contact-search-dropdown, .recents, .floating-contacts {
+.contacts, .contact-search-dropdown, .transfer-contact-search-dropdown, .add-participant-contact-search-dropdown,
+.recents, .floating-contacts {
 
   .cdk-virtual-scroll-content-wrapper {
     width: 100%;
   }
-
 }
 
 .profile-top, .settings-top, .recordings-top, .voicemail-top, .lines-top {
@@ -545,8 +616,8 @@ body, .modal, .safe-area {
 
     height: 64px;
     width: 64px;
-    line-height: 64px;
-    font-size: 32px;
+    line-height: 60px;
+    font-size: 30px;
 
     .item-circle-dot {
       width: 20px;
@@ -558,8 +629,8 @@ body, .modal, .safe-area {
 
     height: 56px;
     width: 56px;
-    line-height: 56px;
-    font-size: 28px;
+    line-height: 48px;
+    font-size: 24px;
 
     .item-circle-dot {
       width: 18px;
@@ -571,8 +642,8 @@ body, .modal, .safe-area {
 
     height: 48px;
     width: 48px;
-    line-height: 48px;
-    font-size: 24px;
+    line-height: 40px;
+    font-size: 20px;
 
     .item-circle-dot {
       width: 16px;
@@ -584,8 +655,8 @@ body, .modal, .safe-area {
 
     height: 40px;
     width: 40px;
-    line-height: 40px;
-    font-size: 20px;
+    line-height: 36px;
+    font-size: 18px;
 
     .item-circle-dot {
       width: 14px;
@@ -597,8 +668,8 @@ body, .modal, .safe-area {
 
     height: 32px;
     width: 32px;
-    line-height: 32px;
-    font-size: 16px;
+    line-height: 28px;
+    font-size: 14px;
 
     .item-circle-dot {
       width: 12px;
@@ -610,8 +681,8 @@ body, .modal, .safe-area {
 
     height: 24px;
     width: 24px;
-    line-height: 24px;
-    font-size: 12px;
+    line-height: 20px;
+    font-size: 10px;
 
     .item-circle-dot {
       width: 12px;
@@ -626,9 +697,42 @@ body, .modal, .safe-area {
   }
 
   .item-circle-dot {
+
     right: -5%;
     bottom: -5%;
+
+    &.animation-blinking {
+      animation: item-circle-dot-blinking .5s infinite;
+    }
   }
+
+  .ring-animation-blinking {
+    animation: item-circle-ring-blinking .5s infinite;;
+  }
+}
+
+@keyframes item-circle-dot-blinking {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes item-circle-ring-blinking {
+  50% {
+    outline-color: transparent;
+  }
+}
+
+.outline-danger {
+  outline-color: $danger;
+}
+
+.outline-warning {
+  outline-color: $warning;
+}
+
+.outline-secondary {
+  outline-color: var(--bs-secondary-bg);
 }
 
 .user-image {
@@ -687,8 +791,8 @@ body, .modal, .safe-area {
 
 @include media-breakpoint-up(lg) {
 
-  .w-lg-50 {
-    width: 50% !important;
+  .blf-chunk {
+    width: 33%;
   }
 }
 
@@ -759,5 +863,43 @@ body, .modal, .safe-area {
 
   .tooltip {
     display: none !important;
+  }
+
+  // Mobile menu - ensure all visible items have equal width
+  .menu-section {
+    &:first-child {
+      flex: 4 !important;
+    }
+    &:last-child {
+      flex: 1 !important;
+    }
+
+    // Force all menu items to have equal width within their section
+    > .menu-item {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+  }
+
+  // Mobile menu item ordering
+  .menu-item {
+    flex: 1 1 0;
+    &.profile {
+      order: 0;
+    }
+    &.directory-menu-item {
+      order: 1;
+    }
+    &.phone-menu-item {
+      order: 2;
+    }
+    &.chat-menu-item {
+      order: 3;
+    }
+    &.more-menu-item {
+      order: 4;
+    }
   }
 }

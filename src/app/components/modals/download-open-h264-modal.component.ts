@@ -23,7 +23,7 @@ import {MediaCodecType} from "../../models/media-codec-type";
         <div class="p-3">
           @if (downloading) {
             <div class="d-flex justify-content-center">
-              <ui-spinners></ui-spinners>
+              <ui-spinners />
             </div>
           } @else {
             @if (error) {

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ATTENDED_TRANSFER: Layout for held call item in transfer screen
+     Shows held call with transfer button for attended transfer
+     Created by Claude Code on 2025-11-26 -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Call on hold icon -->
+    <ImageView
+        android:id="@+id/held_call_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="8dp"
+        android:src="@drawable/pause"
+        android:background="@drawable/shape_squircle_gray_100_background"
+        app:tint="@color/dialer_accent"/>
+
+    <!-- Call info -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp">
+
+        <TextView
+            android:id="@+id/held_call_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nome Chiamante"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+
+        <TextView
+            android:id="@+id/held_call_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1234567890"
+            android:textSize="14sp"
+            android:layout_marginTop="2dp"/>
+
+        <TextView
+            android:id="@+id/held_call_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="In attesa"
+            android:textSize="12sp"
+            android:textColor="@color/dialer_accent"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
+    <!-- Transfer button -->
+    <ImageView
+        android:id="@+id/transfer_to_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="12dp"
+        android:src="@drawable/phone_transfer"
+        android:background="@drawable/shape_squircle_green_background"
+        android:contentDescription="Trasferisci a questa chiamata"
+        android:clickable="true"
+        android:focusable="true"
+        app:tint="@android:color/white"/>
+
+</LinearLayout>

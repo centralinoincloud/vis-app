@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Active state button (muted/hold/recording) - VIS blue to indicate active state -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <size android:width="55dp" android:height="55dp" />
+    <solid android:color="#4a90e2"/>
+</shape>

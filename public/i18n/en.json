@@ -1,14 +1,11 @@
 {
-  "plugin_permissions": {
-    "firebase": {
-      "postNotification": {
-        "title": "Notifications",
-        "message": "Enable notifications to receive calls"
-      }
-    }
-  },
   "auth": {
     "login": "Login",
+    "logged_out_message": "You have been logged out successfully",
+    "go_to_login": "Go to login",
+    "biometric_login": "Biometric login",
+    "biometric_failed": "Biometric authentication failed",
+    "biometric_enable_prompt": "Do you want to enable biometric access?",
     "forgot_password": "Forgot password",
     "logout": "Logout",
     "logout_confirm": "Are you sure you want to logout?",
@@ -74,11 +71,12 @@
     "no_vis_phone": "No VIS X phone available",
     "no_vis_phone_warning": "There is no VIS X phone assigned to your user. Contact your tenant administrator.",
     "select_vis_phone": "Select VIS X phone",
-    "select_vis_phone_help": "All your VIS X phones are already assigned to other devices. Select one from below to reassign it to this device."
+    "select_vis_phone_help": "All your VIS X phones are already assigned to other devices. Select one from below to reassign it to this device.",
+    "active_line": "Active line",
+    "disabled_line": "Disabled line"
   },
   "call": {
     "answer": "Answer",
-    "answer_video": "Answer (with video)",
     "reject": "Reject",
     "drop": "Drop",
     "enable_video": "Enable video",
@@ -89,19 +87,16 @@
     "unhold": "Unhold",
     "transfer": "Transfer",
     "transfer_call": "Transfer call",
-    "search_or_type_number": "Search or type number",
     "incoming_call": "Incoming call",
     "no_calls": "No ongoing call",
-    "no_call_available": "No call available",
     "no_active_call": "No active call",
     "ongoing_call": "Ongoing call",
     "ongoing_calls": "Ongoing calls",
     "unknown_number": "Unknown number",
     "pickup": "Pickup",
     "keypad": "Keypad",
-    "busy": "Busy",
-    "number_unassigned": "Number does not exists",
     "outcomes": {
+      "canceled": "Canceled",
       "terminated": "Terminated",
       "rejected": "Rejected",
       "busy": "Busy",
@@ -120,7 +115,13 @@
     "anonymous": "Anonymous call",
     "anonymous_enabled": "Anonymous call enabled",
     "microphone_volume": "Microphone volume",
-    "speaker_volume": "Speaker volume"
+    "speaker_volume": "Speaker volume",
+    "conference": "Conference",
+    "start_conference": "Start conference",
+    "select_participants": "Select participants",
+    "terminate_conference": "End conference",
+    "add_participant": "Add participant",
+    "remove_participant": "Remove participant"
   },
   "update": {
     "update_available": "Update available",
@@ -144,6 +145,13 @@
     "device": "Device",
     "floating_window": "Floating window",
     "floating_window_anchor": "Floating window position",
+    "search": "Search in \"All directories\"",
+    "search_contacts": "VIS Contacts",
+    "search_users": "Users",
+    "search_lines": "Lines",
+    "search_departments": "Departments",
+    "search_speed_dials": "Speed Dials",
+    "search_device": "Device Contacts",
     "advanced": "Advanced",
     "enable_ipv6": "Enable IPv6",
     "override_sip_server": "Override SIP server",
@@ -188,7 +196,8 @@
     "department": "Department"
   },
   "speed_dials": {
-    "speed_dials": "Speed dials"
+    "speed_dials": "Speed dials",
+    "speed_dials_short": "Sp.Dials"
   },
   "extensions": {
     "extensions": "Extensions",
@@ -196,7 +205,6 @@
   },
   "users": {
     "users": "Users",
-    "user_profile": "User profile",
     "profile": "Profile",
     "my_profile": "My profile",
     "security": "Security",
@@ -211,7 +219,6 @@
     "no_messages": "No posts",
     "new_chat": "New chat",
     "new_group": "New group",
-    "search_contact": "Search contact",
     "send": "Send",
     "message": "Message",
     "select_user": "Select user",
@@ -232,10 +239,25 @@
     "pwd_equal_previous": "You cannot set a password equal to or similar to those previously entered",
     "pwd_equal_history": "You cannot set a password equal to or similar to those previously entered",
     "invalid_code": "Invalid code",
-    "current_pwd_invalid": "Invalid password"
+    "current_pwd_invalid": "Invalid password",
+    "visxphone_notfound": "No VISx phone available, please contact your administrator"
   },
   "contacts": {
-    "address_book": "Address book"
+    "address_book": "Address book",
+    "type": {
+      "contact": "Contact",
+      "user": "User",
+      "line":  "Extension",
+      "department": "Department",
+      "speedDial":  "Speed dial"
+    },
+    "device_contacts": "Phone",
+    "permission_required": "To view phone contacts, you need to grant access to the contacts.",
+    "grant_permission": "Grant permission",
+    "search_hint": "Type at least 2 characters to search phone contacts"
+  },
+  "menu": {
+    "directories": "Directories"
   },
   "remote_destinations": {
     "remote_destinations": "Single number reach",
@@ -248,9 +270,6 @@
     "script_node_start": "Start",
     "script_node_end": "End",
     "plan_script_node": "Plan"
-  },
-  "calls": {
-    "pickup": "Pickup"
   },
   "theme": {
     "light_mode": "Light mode",
@@ -270,10 +289,13 @@
     "mark_all_read": "Mark all read",
     "position": "Position",
     "positions": {
-      "top_center": "Top center",
-      "bottom_left": "Bottom left",
-      "bottom_right": "Bottom right"
-    }
+      "top-center": "Top center",
+      "bottom-left": "Bottom left",
+      "bottom-right": "Bottom right"
+    },
+    "disable_all": "Disable all notifications",
+    "enabled": "Notifications enabled",
+    "disabled": "Notifications disabled"
   },
   "recents": {
     "recents": "Recents",
@@ -284,8 +306,6 @@
   },
   "recordings": {
     "recordings": "Recordings",
-    "no_recording_available": "No recording available",
-    "select_a_recording": "Select a recording",
     "send_recording": "Send recording",
     "recording_sent": "Recording sent",
     "delete_recording": "Delete recording",
@@ -294,8 +314,6 @@
   },
   "voicemail": {
     "voicemail": "Voicemail",
-    "no_message_available": "No message available",
-    "select_a_message": "Select a message",
     "send_message": "Send message",
     "message_sent": "Message sent",
     "delete_message": "Delete message",
@@ -321,7 +339,10 @@
     "7": "Sunday"
   },
   "changelog": {
-    "2.1.5": "Fixed phone registration bug|Fixed call audio output bu|Fixed audio muted on held call drop bug|Fixed transfer dialog bug",
+    "2.3.0": "Improved BLF feature|Added device name in manage phones dropdown",
+    "2.2.0": "Fixed incoming call popup accept bug|Fixed missing ring tone bug|Fixed attended transfer bug",
+    "2.1.6": "Added conference feature|Added support for multiple calls in incoming calls popup|Fix remote transfer displayed contact bug",
+    "2.1.0": "Fixed phone registration bug|Fixed call audio output bu|Fixed audio muted on held call drop bug|Fixed transfer dialog bug",
     "2.0.0": "Added IVR script management|Added Single Number Reach management|Fixed BLF status update issue|Fixed presence feature bug|Added Arm64 Windows support|Added floating window position option|Enhanced call transcription feature",
     "1.8.5": "Added anonymous call feature|Added device settings panel on active call|Disabled automatic redirect to phone tab on new call",
     "1.8.0": "Added floating window feature|Added call transcription feature|Fixed automatic SIP proxy selection|Enhanced media devices support|Added automatic update availability check",
@@ -332,14 +353,13 @@
     "1.1.0": "Added recordings page|Added voicemail page|Added my lines page|Added forward management on phone page|Call pickup does not show as a transferred call in recent calls anymore"
   },
   "common": {
+    "start": "Start",
     "more": "More",
     "device": "Device",
     "field_required": "This field is required",
     "invalid_format": "Invalid format",
     "invalid_value": "Invalid value",
     "status": "Status",
-    "preview": "Preview",
-    "ok": "OK",
     "yes": "Yes",
     "no": "No",
     "close": "Close",
@@ -368,8 +388,6 @@
     "mobile": "Mobile",
     "copy": "Copy",
     "do_call": "Call",
-    "do_call_video": "Call (video)",
-    "do_chat": "Chat",
     "send_email": "Send email",
     "save": "Save",
     "saved": "Saved",
@@ -378,8 +396,6 @@
     "enabled_fem": "Enabled",
     "disabled_fem": "Disabled",
     "no_item_found": "No item found",
-    "item_not_found": "Item not found",
-    "select_an_item": "Select an item",
     "expand": "Expand"
   }
 }

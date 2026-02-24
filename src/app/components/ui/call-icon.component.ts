@@ -1,6 +1,6 @@
 import {Component, computed, input, InputSignal, Signal} from '@angular/core';
 import {CallOutcome} from "../../models/call-outcome";
-import {CallType} from "../../models/call-type";
+import {CallDirection} from "../../models/call-direction";
 
 @Component({
   selector: 'ui-call-icon',
@@ -11,7 +11,7 @@ import {CallType} from "../../models/call-type";
 })
 export class CallIconComponent {
 
-  readonly type: InputSignal<CallType> = input.required<CallType>();
+  readonly type: InputSignal<CallDirection> = input.required<CallDirection>();
 
   readonly outcome: InputSignal<CallOutcome | undefined> = input<CallOutcome | undefined>();
 
@@ -21,7 +21,7 @@ export class CallIconComponent {
 
     switch (this.type()) {
 
-      case CallType.Incoming:
+      case CallDirection.Incoming:
 
         switch (outcome) {
 
@@ -38,9 +38,12 @@ export class CallIconComponent {
             return '/calls/incoming.png';
         }
 
-      case CallType.Outgoing:
+      case CallDirection.Outgoing:
 
         switch (outcome) {
+
+          case CallOutcome.Canceled:
+            return '/calls/canceled.png';
 
           case CallOutcome.Busy:
           case CallOutcome.Unassigned:

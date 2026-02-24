@@ -1,14 +1,11 @@
 {
-  "plugin_permissions": {
-    "firebase": {
-      "postNotification": {
-        "title": "Notifiche",
-        "message": "Abilita le notifiche per ricevere le telefonate"
-      }
-    }
-  },
   "auth": {
     "login": "Accedi",
+    "logged_out_message": "Disconnessione effettuata con successo",
+    "go_to_login": "Vai al login",
+    "biometric_login": "Accesso biometrico",
+    "biometric_failed": "Autenticazione biometrica fallita",
+    "biometric_enable_prompt": "Vuoi abilitare l'accesso biometrico?",
     "forgot_password": "Password dimenticata",
     "logout": "Esci",
     "logout_confirm": "Sei sicuro di voler uscire?",
@@ -74,11 +71,12 @@
     "no_vis_phone": "Nessun telefono VIS X phone disponibile",
     "no_vis_phone_warning": "Non esistono telefoni VIS X assegnati al tuo utente. Contatta l'amministratore del tuo tenant.",
     "select_vis_phone": "Seleziona telefono VIS X",
-    "select_vis_phone_help": "Tutti i tuoi telefoni VIS X sono già assegnati ad altri dispositivi. Selezionane uno qui sotto per riassegnarlo a questo dispositivo."
+    "select_vis_phone_help": "Tutti i tuoi telefoni VIS X sono già assegnati ad altri dispositivi. Selezionane uno qui sotto per riassegnarlo a questo dispositivo.",
+    "active_line": "Linea attiva",
+    "disabled_line": "Linea disattivata"
   },
   "call": {
     "answer": "Rispondi",
-    "answer_video": "Rispondi (con video)",
     "reject": "Rifiuta",
     "drop": "Termina",
     "enable_video": "Abilita video",
@@ -89,19 +87,16 @@
     "unhold": "Riprendi",
     "transfer": "Trasferisci",
     "transfer_call": "Trasferisci chiamata",
-    "search_or_type_number": "Cerca o digita numero",
     "incoming_call": "Chiamata in arrivo",
     "no_calls": "Nessuna chiamata in corso",
-    "no_call_available": "Nessuna chiamata disponibile",
     "no_active_call": "Nessuna chiamata attiva",
     "ongoing_call": "Chiamata in corso",
     "ongoing_calls": "Chiamate in corso",
     "unknown_number": "Numero sconosciuto",
     "pickup": "Pickup",
     "keypad": "Tastierino",
-    "busy": "Occupato",
-    "number_unassigned": "Numero inesistente",
     "outcomes": {
+      "canceled": "Annullata",
       "terminated": "Terminata",
       "rejected": "Rifiutata",
       "busy": "Occupato",
@@ -120,7 +115,13 @@
     "anonymous": "Chiamata anonima",
     "anonymous_enabled": "Chiamata anonima attiva",
     "microphone_volume": "Volume microfono",
-    "speaker_volume": "Volume altoparlante"
+    "speaker_volume": "Volume altoparlante",
+    "conference": "Conferenza",
+    "start_conference": "Avvia conferenza",
+    "select_participants": "Seleziona partecipanti",
+    "terminate_conference": "Termina conferenza",
+    "add_participant": "Aggiungi partecipante",
+    "remove_participant": "Rimuovi partecipante"
   },
   "update": {
     "update_available": "Aggiornamento disponibile",
@@ -144,6 +145,13 @@
     "device": "Dispositivo",
     "floating_window": "Finestra ancorata",
     "floating_window_anchor": "Posizione finestra ancorata",
+    "search": "Ricerca in \"Tutte le rubriche\"",
+    "search_contacts": "Rubrica VIS",
+    "search_users": "Utenti",
+    "search_lines": "Linee",
+    "search_departments": "Reparti",
+    "search_speed_dials": "Selezioni rapide",
+    "search_device": "Rubrica cellulare",
     "advanced": "Avanzate",
     "enable_ipv6": "Abilita IPv6",
     "override_sip_server": "Override server SIP",
@@ -188,7 +196,8 @@
     "department": "Reparto"
   },
   "speed_dials": {
-    "speed_dials": "Chiamate abbreviate"
+    "speed_dials": "Chiamate abbreviate",
+    "speed_dials_short": "Rapide"
   },
   "extensions": {
     "extensions": "Interni",
@@ -196,7 +205,6 @@
   },
   "users": {
     "users": "Utenti",
-    "user_profile": "Profilo utente",
     "profile": "Profilo",
     "my_profile": "Il mio profilo",
     "security": "Sicurezza",
@@ -211,7 +219,6 @@
     "no_messages": "Nessun messaggio",
     "new_chat": "Nuova chat",
     "new_group": "Nuovo gruppo",
-    "search_contact": "Cerca contatto",
     "send": "Invia",
     "message": "Messaggio",
     "select_user": "Seleziona utente",
@@ -232,10 +239,25 @@
     "pwd_equal_previous": "Non è possibile impostare una password uguale o simile a quelle inserite in precedenza",
     "pwd_equal_history": "Non è possibile impostare una password uguale o simile a quelle inserite in precedenza",
     "invalid_code": "Codice non valido",
-    "current_pwd_invalid": "Password non valida"
+    "current_pwd_invalid": "Password non valida",
+    "visxphone_notfound": "Nessun telefono VISx libero disponibile, contattare l'amministratore"
   },
   "contacts": {
-    "address_book": "Rubrica"
+    "address_book": "Rubrica",
+    "type": {
+      "contact": "Contatto",
+      "user": "Utente",
+      "line":  "Interno",
+      "department": "Reparto",
+      "speed_dial":  "Chiamata abbreviata"
+    },
+    "device_contacts": "Mobile",
+    "permission_required": "Per visualizzare i contatti del telefono è necessario concedere il permesso di accesso alla rubrica.",
+    "grant_permission": "Concedi permesso",
+    "search_hint": "Digita almeno 2 caratteri per cercare nei contatti del telefono"
+  },
+  "menu": {
+    "directories": "Rubriche"
   },
   "remote_destinations": {
     "remote_destinations": "Single number reach",
@@ -248,9 +270,6 @@
     "script_node_start": "Inizio",
     "script_node_end": "Fine",
     "plan_script_node": "Pianifica"
-  },
-  "calls": {
-    "pickup": "Pickup"
   },
   "theme": {
     "light_mode": "Modalità chiara",
@@ -270,10 +289,13 @@
     "mark_all_read": "Segna tutte come lette",
     "position": "Posizione",
     "positions": {
-      "top_center": "In alto al centro",
-      "bottom_left": "In basso a sinistra",
-      "bottom_right": "In basso a destra"
-    }
+      "top-center": "In alto al centro",
+      "bottom-left": "In basso a sinistra",
+      "bottom-right": "In basso a destra"
+    },
+    "disable_all": "Disattiva tutte le notifiche",
+    "enabled": "Notifiche attive",
+    "disabled": "Notifiche disattivate"
   },
   "recents": {
     "recents": "Recenti",
@@ -284,8 +306,6 @@
   },
   "recordings": {
     "recordings": "Registrazioni",
-    "no_recording_available": "Nessuna registrazione disponibile",
-    "select_a_recording": "Seleziona una registrazione",
     "send_recording": "Invia registrazione",
     "recording_sent": "Registrazione inviata",
     "delete_recording": "Elimina registrazione",
@@ -294,8 +314,6 @@
   },
   "voicemail": {
     "voicemail": "Casella vocale",
-    "no_message_available": "Nessun messaggio disponibile",
-    "select_a_message": "Seleziona un messaggio",
     "send_message": "Invia messaggio",
     "message_sent": "Messaggio inviato",
     "delete_message": "Elimina messaggio",
@@ -321,7 +339,10 @@
     "7": "Domenica"
   },
   "changelog": {
-    "2.1.5": "Risolto bug registrazione telefono|Risolto bug uscita audio chiamat|Risolto bug microfono su drop chiamata in attesa|Risolto bug finestra trasferimento",
+    "2.3.0": "Migliorata funzionalità BLF|Aggiunto nome dispositivo su menu gestione telefoni",
+    "2.2.0": "Risolto bug popup risposta chiamata in entrata|Risolto bug tono di libero assente|Risolto bug trasferimento con consultazione",
+    "2.1.6": "Aggiunta funzionalità conference|Aggiunto supporto chiamate multiple su popup chiamata in entrata|Risolto bug contatto visualizzato su trasferimento remoto",
+    "2.1.0": "Risolto bug registrazione telefono|Risolto bug uscita audio chiamata|Risolto bug microfono su drop chiamata in attesa|Risolto bug finestra trasferimento",
     "2.0.0": "Aggiunta gestione script IVR|Aggiunta gestione Single Number Reach|Risolto bug aggiornamento stato BLF|Risolto bug funzionalità presence|Aggiunto supporto per Windows Arm64|Aggiunto selettore posizione finestra ancorata|Migliorata funzionalità trascrizione chiamate",
     "1.8.5": "Aggiunta funzione chiamata anonima|Aggiunto pannello impostazioni dispositivi in chiamata|Rimosso redirect automatico alla tab telefono quando si fa partire una chiamata",
     "1.8.0": "Aggiunta funzione finestra ancorata|Aggiunta funzione trascrizione chiamate|Risolto bug selezione automatica proxy SIP|Migliorato supporto periferiche audio/video|Aggiunta verifica automatica disponibilità aggiornamenti",
@@ -332,14 +353,13 @@
     "1.1.0": "Aggiunta pagina registrazioni|Aggiunta pagina casella vocale|Aggiunta pagina gestione interni|Aggiunta funzione gestione inoltro su schermata telefono|Il call pickup non viene più visualizzato come trasferimento nelle chiamate recenti"
   },
   "common": {
+    "start": "Avvia",
     "more": "Altro",
     "device": "Dispositivo",
     "field_required": "Questo campo è obbligatorio",
     "invalid_format": "Formato non valido",
     "invalid_value": "Valore non valido",
     "status": "Stato",
-    "preview": "Anteprima",
-    "ok": "OK",
     "yes": "Sì",
     "no": "No",
     "close": "Chiudi",
@@ -368,8 +388,6 @@
     "mobile": "Cellulare",
     "copy": "Copia",
     "do_call": "Chiama",
-    "do_call_video": "Chiama (video)",
-    "do_chat": "Chatta",
     "send_email": "Invia email",
     "save": "Salva",
     "saved": "Salvato",
@@ -378,8 +396,6 @@
     "enabled_fem": "Abilitata",
     "disabled_fem": "Disablitata",
     "no_item_found": "Nessun elemento trovato",
-    "item_not_found": "Elemento non trovato",
-    "select_an_item": "Seleziona un elemento",
     "expand": "Espandi"
   }
 }

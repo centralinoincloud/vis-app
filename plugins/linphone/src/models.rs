@@ -57,11 +57,14 @@ pub struct Call {
     pub call_id: String,
     pub idkey: String,
     pub remote_address: String,
+    pub asserted_identity: Option<String>,
+    pub remote_party: Option<String>,
     pub state: CallState,
     pub direction: CallDirection,
     pub video_enabled: bool,
     pub microphone_gain: f32,
     pub speaker_gain: f32,
+    pub in_conference: bool,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
@@ -191,4 +194,32 @@ pub struct Codec {
     pub clock_rate: i32,
     pub channels: i32,
     pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConferenceParticipant {
+    pub address: String,
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ConferenceState {
+    None,
+    Instantiated,
+    CreationPending,
+    Created,
+    CreationFailed,
+    TerminationPending,
+    Terminated,
+    TerminationFailed,
+    Deleted,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Conference {
+    pub state: ConferenceState,
+    pub microphone_muted: bool,
+    pub in_conference: bool,
 }

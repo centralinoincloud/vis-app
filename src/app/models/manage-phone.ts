@@ -7,4 +7,5 @@ export interface ManagePhone {
   lineLabel: string;
   ring: boolean;
   loading: boolean;
+  deviceName?: string;
 }

@@ -1,4 +1,4 @@
-import {Component, computed, Signal} from '@angular/core';
+import {Component, computed, Signal, ViewChild} from '@angular/core';
 import {ContactViewModel} from "../models/contact-view-model";
 import {CacheService} from "../services/cache.service";
 import {ContactsViewComponent} from "./ui/contacts-view.component";
@@ -7,54 +7,44 @@ import {DEFAULT_USER_IMAGE} from "../services/user-api.service";
 import {Line} from "../models/line";
 import {User} from "../models/user";
 import {color, initials} from "../common/text-utils";
-import {TranslateService} from "@ngx-translate/core";
+import {TranslateModule} from "@ngx-translate/core";
+import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
+import {faHashtag} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
   standalone: true,
   imports: [
-    ContactsViewComponent
+    ContactsViewComponent,
+    TranslateModule,
+    FontAwesomeModule
   ],
   template: `
-    <ui-contacts-view [items]="items()" />
+    <div class="d-flex flex-column h-100">
+      <div class="d-flex align-items-center border-bottom">
+        <fa-icon [icon]="fasHashtag" class="d-block text-center fs-5 mw-4 ms-3" />
+        <div class="flex-grow-1 text-truncate user-select-none fw-semibold w-0 p-3">
+          {{ 'extensions.extensions' | translate }}
+        </div>
+      </div>
+      <ui-contacts-view #contactsView [items]="items()" class="flex-grow-1 minh-0" />
+    </div>
   `
 })
 export class ExtensionsComponent {
 
+  @ViewChild('contactsView') contactsViewComponent?: ContactsViewComponent;
+
+  protected readonly fasHashtag = faHashtag;
+
   protected readonly items: Signal<ContactViewModel[]> = computed(() => {
-
     const users = this.cacheService.users();
-
     const lines = this.cacheService.lines();
-
-    const departments = this.cacheService.departments();
-
-    return [
-      {
-        id: 'all_extensions',
-        name: ` ${this.translateService.instant('extensions.all_extensions')}`,
-        type: ContactViewModelType.Line,
-        initials: '#',
-        color: 'gray',
-        members: lines.map(line => this.getLineContactViewModel(line, users))
-      },
-      ...departments
-        .filter(department => department.answeringGroup && !!department.answeringNumber)
-        .map(department => ({
-          id: `department_${department.id}`,
-          name: department.name,
-          type: ContactViewModelType.Department,
-          initials: initials(department.name),
-          color: color(department.name),
-          departmentId: department.id,
-          answeringNumber: department.answeringNumber,
-          members: lines.filter(line => line.departmentsNames?.includes(department.name))
-            .map(line => this.getLineContactViewModel(line, users))
-        }))
-    ];
+    return lines
+      .map(line => this.getLineContactViewModel(line, users))
+      .sort((a, b) => a.name > b.name ? 1 : -1);
   });
 
-  constructor(private readonly cacheService: CacheService,
-              private readonly translateService: TranslateService) {}
+  constructor(private readonly cacheService: CacheService) {}
 
   private getLineContactViewModel(line: Line, users: User[]): ContactViewModel {
 

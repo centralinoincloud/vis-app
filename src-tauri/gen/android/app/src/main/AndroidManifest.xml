@@ -1,26 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.DISABLE_KEYGUARD"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- BATTERY_OPTIMIZATION: Disabled - FCM high-priority push should work without it -->
+    <!-- <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/> -->
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback"
                   android:required="false"/>
 
-    <application android:icon="@mipmap/ic_launcher"
+    <application android:name=".VISxApplication"
+                 android:icon="@mipmap/ic_launcher"
                  android:label="@string/app_name"
                  android:theme="@style/Theme.vis_app"
                  android:usesCleartextTraffic="${usesCleartextTraffic}"
                  android:allowBackup="false">
-        <activity android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+      <!-- SENTRY: Disable auto-init, we initialize manually in VISxApplication with DSN from BuildConfig -->
+      <meta-data android:name="io.sentry.auto-init" android:value="false"/>
+
+      <!-- ANDROID_AUTO: Declare app as phone/VoIP for Android Auto integration -->
+      <!-- Requires Google approval via Play Console to work on real devices -->
+      <!--<meta-data
+          android:name="com.google.android.gms.car.application"
+          android:resource="@xml/automotive_app_desc" />-->
+      
+      <activity android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
                   android:launchMode="singleTask"
                   android:label="@string/main_activity_title"
                   android:name=".MainActivity"
                   android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-                <!-- AndroidTV support -->
+            <!-- APP_ACTIONS: Google Assistant shortcuts and App Actions -->
+        <!--<meta-data
+            android:name="android.app.shortcuts"
+            android:resource="@xml/shortcuts" />-->
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+            <!-- AndroidTV support -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+            <!-- TEL_INTENT: Handle tel: URIs to allow calling from other apps -->
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="tel"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="tel"/>
+            </intent-filter>
+            <!-- SHARE_INTENT: Handle shared text (phone numbers) from other apps -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
             </intent-filter>
             <!-- DEEP LINK PLUGIN. AUTO-GENERATED. DO NOT REMOVE. -->
             
@@ -34,4 +86,56 @@
           <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
                      android:resource="@xml/file_paths"/>
         </provider>
+
+      <!-- Remove default Firebase service to prevent conflicts -->
+      <service android:name="com.google.firebase.messaging.FirebaseMessagingService" tools:node="remove"/>
+
+      <!-- VOIP_PROCESS: All VoIP components run in :call process for isolation -->
+      <!-- This prevents crashes when main app is swiped from recents during a call -->
+      <!-- Also ensures thread safety - WebView can't accidentally call Linphone APIs -->
+      <!-- Modified by Claude Code on 2025-11-30 -->
+
+      <!-- CallActivity - Lockscreen UI for incoming calls -->
+      <activity android:name=".CallActivity" android:exported="false" android:launchMode="singleTask" android:showWhenLocked="true" android:turnScreenOn="true" android:process=":call"/>
+
+      <!-- TransferActivity - Contact search UI for call transfer -->
+      <activity android:name=".TransferActivity" android:exported="false" android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" android:showWhenLocked="true" android:turnScreenOn="true" android:process=":call" android:taskAffinity="it.duemilanet.visx.call"/>
+
+      <!-- Firebase Cloud Messaging Service (Native VoIP implementation) -->
+      <!-- FCM_PROCESS_FIX: FCMService must run in MAIN process for Firebase to deliver messages -->
+      <service android:name=".FCMService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
+
+      <!-- VoIP Registration Service - Foreground Service for incoming calls -->
+      <!-- PUSH_FIX: VoIPRegistrationService MUST run in MAIN process (no :call) -->
+      <!-- FCMService runs in main process. If VoIPRegistrationService is in :call, -->
+      <!-- main process gets killed by Android → FCMService dies → no push reception -->
+      <!-- To revert: add android:process=":call" back -->
+      <service android:name=".VoIPRegistrationService" android:exported="false" android:foregroundServiceType="phoneCall" android:process=":call"/>
+
+      <!-- VoIP ConnectionService - SELF_MANAGED Telecom integration -->
+      <service android:name=".VoIPConnectionService" android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE" android:exported="true" android:process=":call"><intent-filter><action android:name="android.telecom.ConnectionService"/></intent-filter></service>
+
+      <!-- ANDROID_AUTO: InCallService for Android Auto call notifications -->
+      <!-- Note: INCLUDE_SELF_MANAGED_CALLS is required for VoIP calls using androidx.core.telecom -->
+      <service
+          android:name=".VISxInCallService"
+          android:permission="android.permission.BIND_INCALL_SERVICE"
+          android:exported="true">
+          <meta-data
+              android:name="android.telecom.INCLUDE_SELF_MANAGED_CALLS"
+              android:value="true" />
+          <intent-filter>
+              <action android:name="android.telecom.InCallService" />
+          </intent-filter>
+      </service>
+
+      <!-- NotificationActionReceiver - Handle notification button clicks (Accept/Decline/Hangup) -->
+      <receiver android:name=".NotificationActionReceiver" android:exported="false" android:process=":call"><intent-filter><action android:name="it.duemilanet.visx.ACTION_ACCEPT_CALL"/><action android:name="it.duemilanet.visx.ACTION_DECLINE_CALL"/><action android:name="it.duemilanet.visx.ACTION_HANGUP_CALL"/></intent-filter></receiver>
+
+      <!-- DIALER_UI: Dialer activity for making new calls and transfers -->
+      <activity android:name=".DialerActivity" android:exported="false" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:process=":call"/>
+
+      <!-- CALLS_LIST: Activity to display all current calls with status -->
+      <activity android:name=".CallsListActivity" android:exported="false" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:process=":call"/>
+    </application>
 </manifest>

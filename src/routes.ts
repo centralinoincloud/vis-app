@@ -6,6 +6,7 @@ import {ChangePasswordComponent} from "./app/components/change-password.componen
 import {EnableTfaComponent} from "./app/components/enable-tfa.component";
 import {CheckTfaComponent} from "./app/components/check-tfa.component";
 import {ResetPasswordComponent} from "./app/components/reset-password.component";
+import {LoggedOutComponent} from "./app/components/logged-out.component";
 import {MainComponent} from "./app/components/main.component";
 import {authGuard} from "./app/guards/auth.guard";
 import {PhoneComponent} from "./app/components/phone.component";
@@ -16,14 +17,16 @@ import {SettingsComponent} from "./app/components/settings.component";
 import {RecordingsComponent} from "./app/components/recordings.component";
 import {VoiceMailComponent} from "./app/components/voice-mail.component";
 import {NotificationComponent} from "./app/components/notification.component";
-import {CallIncomingComponent} from "./app/components/call-incoming.component";
+import {IncomingCallsComponent} from "./app/components/incoming-calls.component";
 import {LostCallComponent} from "./app/components/lost-call.component";
 import {PickupAlertComponent} from "./app/components/pickup-alert.component";
 import {SpeedDialsComponent} from "./app/components/speed-dials.component";
 import {ExtensionsComponent} from "./app/components/extensions.component";
+import {DepartmentsComponent} from "./app/components/departments.component";
 import {UsersComponent} from "./app/components/users.component";
 import {FloatingComponent} from "./app/components/floating.component";
 import {IvrFlowsComponent} from "./app/components/ivr-flows.component";
+import {DeviceContactsComponent} from "./app/components/device-contacts.component";
 
 export const routes: Routes = [
   {
@@ -51,6 +54,10 @@ export const routes: Routes = [
       {
         path: 'resetpassword',
         component: ResetPasswordComponent
+      },
+      {
+        path: 'logged-out',
+        component: LoggedOutComponent
       },
       {
         path: '',
@@ -90,8 +97,16 @@ export const routes: Routes = [
         component: ExtensionsComponent
       },
       {
+        path: 'departments',
+        component: DepartmentsComponent
+      },
+      {
         path: 'contacts',
         component: ContactsComponent
+      },
+      {
+        path: 'device-contacts',
+        component: DeviceContactsComponent
       },
       {
         path: 'speed-dials',
@@ -125,8 +140,8 @@ export const routes: Routes = [
     component: NotificationComponent
   },
   {
-    path: 'call-incoming',
-    component: CallIncomingComponent
+    path: 'incoming-calls',
+    component: IncomingCallsComponent
   },
   {
     path: 'lost-call',

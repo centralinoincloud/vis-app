@@ -17,4 +17,5 @@ export interface Phone {
   protocol?: string;
   srtp?: boolean;
   locationId: number;
+  jTapiEnabled?: boolean;
 }

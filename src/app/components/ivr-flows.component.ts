@@ -26,7 +26,7 @@ import {FormsModule} from "@angular/forms";
   template: `
     <div class="flex flex-column h-100">
       <div class="section-header border-bottom p-3">
-        <fa-icon [icon]="fasCodeBranch" class="me-2"></fa-icon>
+        <fa-icon [icon]="fasCodeBranch" class="me-2" />
         <span>{{ 'ivr_flows.ivr_flows' | translate }}</span>
       </div>
       <div class="flex-grow-1 overflow-y-auto minh-0">
@@ -47,12 +47,12 @@ import {FormsModule} from "@angular/forms";
                   <div class="flex-grow-1 text-truncate user-select-none minw-0 py-2">
                     <div>{{ ivrScriptNode.data.label }}</div>
                     <div class="small text-muted">
-                      <fa-icon [icon]="fasCodeBranch" class="me-1"></fa-icon>
+                      <fa-icon [icon]="fasCodeBranch" class="me-1" />
                       <span>{{ ivrScriptNode.flowName }}</span>
                     </div>
                     @if (!ivrScriptNode.flowEnabled) {
                       <div class="small text-warning">
-                        <fa-icon [icon]="fasWarning" class="me-1"></fa-icon>
+                        <fa-icon [icon]="fasWarning" class="me-1" />
                         <span>{{ 'ivr_flows.ivr_flow_disabled' | translate }}</span>
                       </div>
                     }
@@ -66,7 +66,7 @@ import {FormsModule} from "@angular/forms";
                     </div>
                     <button class="btn btn-primary rounded-circle" (click)="updateScriptNode(ivrScriptNode)"
                             [disabled]="!ivrScriptNode.flowEnabled || updatingIvrFlowsIds.includes(ivrScriptNode.flowId)">
-                      <fa-icon [icon]="fasSave"></fa-icon>
+                      <fa-icon [icon]="fasSave" />
                     </button>
                   </div>
                 </div>

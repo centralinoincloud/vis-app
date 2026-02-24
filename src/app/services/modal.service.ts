@@ -19,12 +19,13 @@ export class ModalService {
     modal.componentInstance.message = message;
   }
 
-  confirm(title: string, message: string, delegate?: ConfirmModalDelegate) {
+  confirm(title: string, message: string, delegate?: ConfirmModalDelegate, danger: boolean = false) {
 
     const modal = this.ngbModal.open(ConfirmModalComponent);
 
     modal.componentInstance.title = title;
     modal.componentInstance.message = message;
+    modal.componentInstance.danger = danger;
 
     modal.result.then(
       (result) => {

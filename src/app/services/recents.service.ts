@@ -7,6 +7,7 @@ import {nanoid} from "nanoid";
 import {User} from "../models/user";
 import {NumberParentType} from "../models/number-parent-type";
 import {CacheService} from "./cache.service";
+import {isMobile} from "../common/tauri-utils";
 
 @Injectable({
   providedIn: 'root'
@@ -38,18 +39,34 @@ export class RecentsService {
       callId: call.id,
       number: call.number,
       time: DateTime.now().toSeconds(),
-      type: call.type,
+      type: call.direction,
       anonymous: call.anonymous,
       line: call.line,
       numberInfo: call.numberInfo
     };
+
+    if (isMobile) {
+
+      // CALL_HISTORY_TIMESTAMP_FIX: Use call's original startTime if available (for native calls)
+      // Otherwise use current time (for real-time calls from WebView)
+      // Fixed by Claude Code on 2025-11-29
+      recent.time = call.startTime || DateTime.now().toSeconds();
+
+      // CALL_HISTORY_FIX: Include outcome from call (for native calls with pre-set outcome)
+      // Added by Claude Code on 2025-11-29
+      recent.outcome = call.outcome;
+    }
 
     this._recents.update(recents => ([...recents, recent]));
 
     return recent.id;
   };
 
-  readonly updateRecent: (id: string, partial: Partial<Recent>) => void =
+  remove(call: Call) {
+    this._recents.update(recents => recents.filter(recent => recent.callId != call.id));
+  }
+
+  readonly update: (id: string, partial: Partial<Recent>) => void =
     (id, partial) => this._recents.update(recents =>
       recents.map(recent => recent.id == id ? { ...recent, ...partial } : recent));
 

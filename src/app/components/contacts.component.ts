@@ -5,6 +5,7 @@ import {AuthService} from "../services/auth.service";
 import {ContactsViewComponent} from "./ui/contacts-view.component";
 import {ContactViewModelType} from "../models/contact-view-model-type";
 import {color, initials} from "../common/text-utils";
+import {faAddressBook} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
   standalone: true,
@@ -12,11 +13,13 @@ import {color, initials} from "../common/text-utils";
     ContactsViewComponent
   ],
   template: `
-    <ui-contacts-view [items]="items()" />
+    <ui-contacts-view [items]="items()" [title]="'contacts.address_book'" [icon]="fasAddressBook" />
   `,
   host: {'view': 'contacts'}
 })
 export class ContactsComponent {
+
+  protected readonly fasAddressBook = faAddressBook;
 
   protected readonly items: Signal<ContactViewModel[]> = computed<ContactViewModel[]>(() =>
     this.cacheService.contacts()

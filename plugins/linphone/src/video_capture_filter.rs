@@ -7,34 +7,30 @@ use std::thread;
 use crate::desktop::ffi;
 use crate::models::{VideoFrame, VideoFrameSource};
 
-static FRAME_CALLBACK: std::sync::OnceLock<Box<dyn Fn(VideoFrame) + Send + Sync>> = std::sync::OnceLock::new();
+static FRAME_CALLBACK: std::sync::OnceLock<Box<dyn Fn(VideoFrame) + Send + Sync>> =
+    std::sync::OnceLock::new();
 static REMOTE_SENDER: std::sync::OnceLock<SyncSender<VideoFrame>> = std::sync::OnceLock::new();
 static PREVIEW_SENDER: std::sync::OnceLock<SyncSender<VideoFrame>> = std::sync::OnceLock::new();
 
 fn init_frame_processor() {
-    
     let (remote_tx, remote_rx) = mpsc::sync_channel::<VideoFrame>(2);
-    
+
     let (preview_tx, preview_rx) = mpsc::sync_channel::<VideoFrame>(2);
 
     let _ = REMOTE_SENDER.set(remote_tx);
-    
+
     let _ = PREVIEW_SENDER.set(preview_tx);
 
     thread::spawn(move || {
-        
         while let Ok(frame) = remote_rx.recv() {
-            
             if let Some(callback) = FRAME_CALLBACK.get() {
                 callback(frame);
             }
         }
     });
-    
+
     thread::spawn(move || {
-        
         while let Ok(frame) = preview_rx.recv() {
-            
             if let Some(callback) = FRAME_CALLBACK.get() {
                 callback(frame);
             }
@@ -44,19 +40,19 @@ fn init_frame_processor() {
 
 static PIN_SOURCE_CACHE: [AtomicU8; 2] = [AtomicU8::new(0), AtomicU8::new(0)];
 
-pub fn set_frame_callback<F>(callback: F) where F: Fn(VideoFrame) + Send + Sync + 'static {
-    
+pub fn set_frame_callback<F>(callback: F)
+where
+    F: Fn(VideoFrame) + Send + Sync + 'static,
+{
     let _ = FRAME_CALLBACK.set(Box::new(callback));
-    
+
     init_frame_processor();
 }
 
 unsafe fn determine_source(input: *mut ffi::MSQueue) -> VideoFrameSource {
-
     let mut current_queue = input;
 
     for _ in 0..100 {
-
         if current_queue.is_null() {
             break;
         }
@@ -70,9 +66,8 @@ unsafe fn determine_source(input: *mut ffi::MSQueue) -> VideoFrameSource {
         let desc = (*prev_filter).desc;
 
         if !desc.is_null() && !(*desc).name.is_null() {
-            
             let name = CStr::from_ptr((*desc).name);
-            
+
             if name.to_bytes() == b"MSRtpRecv" {
                 return VideoFrameSource::Remote;
             }
@@ -92,17 +87,24 @@ unsafe fn determine_source(input: *mut ffi::MSQueue) -> VideoFrameSource {
 
 #[inline]
 unsafe fn get_cached_source(pin: usize, input: *mut ffi::MSQueue) -> VideoFrameSource {
-
     let cached = PIN_SOURCE_CACHE[pin].load(Ordering::Relaxed);
 
     if cached != 0 {
-        return if cached == 2 { VideoFrameSource::Remote } else { VideoFrameSource::Preview };
+        return if cached == 2 {
+            VideoFrameSource::Remote
+        } else {
+            VideoFrameSource::Preview
+        };
     }
 
     let source = determine_source(input);
-    
-    let value = if matches!(source, VideoFrameSource::Remote) { 2 } else { 1 };
-    
+
+    let value = if matches!(source, VideoFrameSource::Remote) {
+        2
+    } else {
+        1
+    };
+
     PIN_SOURCE_CACHE[pin].store(value, Ordering::Relaxed);
 
     source
@@ -113,7 +115,6 @@ unsafe extern "C" fn frame_capture_init(_f: *mut ffi::MSFilter) {}
 unsafe extern "C" fn frame_capture_uninit(_f: *mut ffi::MSFilter) {}
 
 unsafe extern "C" fn frame_capture_process(f: *mut ffi::MSFilter) {
-
     let inputs = (*f).inputs;
 
     if inputs.is_null() {
@@ -121,7 +122,6 @@ unsafe extern "C" fn frame_capture_process(f: *mut ffi::MSFilter) {
     }
 
     for pin in 0..2 {
-
         let input = *inputs.add(pin);
 
         if input.is_null() {
@@ -141,7 +141,6 @@ unsafe extern "C" fn frame_capture_process(f: *mut ffi::MSFilter) {
         };
 
         loop {
-
             let msg = ffi::getq(&mut (*input).q);
 
             if msg.is_null() {
@@ -153,17 +152,14 @@ unsafe extern "C" fn frame_capture_process(f: *mut ffi::MSFilter) {
             let ret = ffi::ms_yuv_buf_init_from_mblk(&mut pic, msg);
 
             if ret == 0 && pic.w > 0 && pic.h > 0 {
-
                 let data_ptr = (*msg).b_rptr;
-                
+
                 let data_end = (*msg).b_wptr;
 
                 if !data_ptr.is_null() && !data_end.is_null() && data_end > data_ptr {
-
                     let size = data_end.offset_from(data_ptr) as usize;
 
                     if size > 0 {
-
                         let data = std::slice::from_raw_parts(data_ptr, size).to_vec();
 
                         let frame = VideoFrame {
@@ -205,7 +201,6 @@ static mut FRAME_CAPTURE_DESC: ffi::MSFilterDesc = ffi::MSFilterDesc {
 };
 
 pub unsafe fn register_frame_capture_filter(core: *mut ffi::LinphoneCore) {
-
     FRAME_CAPTURE_DESC.name = FILTER_NAME.as_ptr() as *const c_char;
     FRAME_CAPTURE_DESC.text = FILTER_TEXT.as_ptr() as *const c_char;
     FRAME_CAPTURE_DESC.init = Some(frame_capture_init);
@@ -214,12 +209,8 @@ pub unsafe fn register_frame_capture_filter(core: *mut ffi::LinphoneCore) {
     FRAME_CAPTURE_DESC.methods = std::ptr::null_mut();
 
     let factory = ffi::linphone_core_get_ms_factory(core);
-    
+
     if !factory.is_null() {
-        
-        ffi::ms_factory_register_filter(
-            factory,
-            &mut FRAME_CAPTURE_DESC as *mut _,
-        );
+        ffi::ms_factory_register_filter(factory, &raw mut FRAME_CAPTURE_DESC as *mut _);
     }
 }

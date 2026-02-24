@@ -21,7 +21,7 @@ import {ModalComponent} from "../ui/modal.component";
           <form [formGroup]="form" (submit)="submit()">
             <input formControlName="email" class="form-control" type="email"
                    placeholder="{{ 'common.email_address' | translate }}"
-                   [class.is-invalid]="form.controls['email'].dirty && form.controls['email'].invalid"/>
+                   [class.is-invalid]="form.controls['email'].dirty && form.controls['email'].invalid" />
             @if (form.controls['email'].value == '' && form.controls['email'].dirty) {
               <div class="invalid-feedback">{{ 'common.field_required' | translate }}</div>
             }

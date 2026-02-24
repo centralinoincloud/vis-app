@@ -1,0 +1,1245 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00F829CAFA76AAEA0A542CEB /* CallsListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4CE34B3906AA84335BD61DC /* CallsListViewController.swift */; };
+		025B11E9D63D899ED80A81CD /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B71C02B699F3C3EE3226BA2 /* ShareViewController.swift */; };
+		02B83E6B23072847A30DEDF2 /* PushKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C85AA3C8CDDBF5B3DE45D5 /* PushKitManager.swift */; };
+		02F5C9D02F7BD96DD0421596 /* libbz2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D3E5FCBE4011D0DA8CB6B478 /* libbz2.tbd */; };
+		0A3CE4B309B39BB6EA85120C /* mbedx509.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 439AE6C14D0395B28085B2DC /* mbedx509.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		0A44BE92AC8CEB30AAE1028C /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 82139481473F7DC34CCA3512 /* libresolv.tbd */; };
+		0B7B5316AD2949760405C971 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CBA2C1173D87B75627D9E09F /* AppKit.framework */; };
+		0C27D098D014CB4DDA3B8CEA /* MobileCoreServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D4E781D61D068445973B305E /* MobileCoreServices.framework */; };
+		0C6BA1914A0C1E4D09D4BD3E /* CallKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB7F22D3E28AD9986C69F60 /* CallKitManager.swift */; };
+		133331D3DCC201004FD19B44 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0CCBB721A57CD978B4CEFCDC /* AVFoundation.framework */; };
+		17748B6AAB3732227146FC7D /* LinphoneBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88C1ADD396C957573480C15 /* LinphoneBridge.swift */; };
+		19299AE55FC79AF72F8D2814 /* Intents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 799494729121C6B035E41382 /* Intents.framework */; };
+		1E161DB9EF3A3A6597703E85 /* ContactsApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6A52F0E387390B527FE873 /* ContactsApiClient.swift */; };
+		1EDB51AA5EEB567F15FABB55 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 8DE1ED2AF7D5FB479746A5A7 /* assets */; };
+		20F2E3DD1957602D39F738D4 /* bctoolbox.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2342341536B2CC60CEA57DB0 /* bctoolbox.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		22E4F56D38EC175F020E8581 /* mscodec2.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F9BA7DF3EEDAF24A191EF88B /* mscodec2.xcframework */; };
+		23B5515363B70BA5C5421156 /* LinphoneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FDB470CD07837CD8322058F /* LinphoneManager.swift */; };
+		2E7A49116CD733F34B3E7AE6 /* mbedtls.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = D21BE1CC69888AAC46B001A1 /* mbedtls.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		33328BD6C29293AEEE5ED79A /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 31EB3F83721ADB8A385D9C43 /* libapp.a */; };
+		3399BABE31F7B6C943FEC079 /* bctoolbox-ios.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F5D09F82DC3C467B08FD5BD3 /* bctoolbox-ios.xcframework */; };
+		346C398FA02468D53174AB86 /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39FB4997C64DBD5A84188CE0 /* CallKit.framework */; };
+		36B2F7B55FAC07D768F73550 /* belle-sip.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 27608D717D4471BA9E89B08B /* belle-sip.xcframework */; };
+		37300B91CAB342DCFC943AB2 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF46278D7067B44E35B938FB /* CoreGraphics.framework */; };
+		3BBFA42E344FFCC8CD944279 /* belcard.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC0BC62F576DFAA436F27620 /* belcard.xcframework */; };
+		3F6A3841068C3A1E36735C71 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49BC3DBF985C8121CA39F3C4 /* QuartzCore.framework */; };
+		4303F1F86DC5C13BF63EBF1A /* SentryConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A265AF148870C3B6E192411 /* SentryConfig.swift */; };
+		44455BC8B9B70E24CA5F0921 /* DeviceContactsHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD63AE45A65CEFB78E437E43 /* DeviceContactsHelper.swift */; };
+		45E1603E5E53C7EB0818CE70 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48C998CC154D8F9ED878A22B /* WebKit.framework */; };
+		4847402AA45749949E399439 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0CCBB721A57CD978B4CEFCDC /* AVFoundation.framework */; };
+		4CAD95B4565BCDD37F98A97E /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 30924F86F0A45B388C066DD6 /* VideoToolbox.framework */; };
+		4E5F9CF98F13D6058CB7CD8B /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 08EC1812D4B84399FCAF5FA3 /* Security.framework */; };
+		538D839BC887EEA35649BABA /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 08EC1812D4B84399FCAF5FA3 /* Security.framework */; };
+		558750CF485B96E22C91687C /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 81DCC5CFDC00BD2EF40A5AE6 /* libz.tbd */; };
+		5A97D15831969E5E0782B414 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49BC3DBF985C8121CA39F3C4 /* QuartzCore.framework */; };
+		5B4BD2FC8FB8AF044B421416 /* CallErrorToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8509DFBB7B39002145589DE /* CallErrorToast.swift */; };
+		5D5085D5ED80DC2333225EEB /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 08EC1812D4B84399FCAF5FA3 /* Security.framework */; };
+		5F81B36EBABADCB522F4FE5C /* LinphoneBridgeLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 16B7048236848FF5543767E7 /* LinphoneBridgeLoader.m */; };
+		5FBF3EB1A09A53BC78551091 /* msopenh264.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 344969BF14D9518833565CE1 /* msopenh264.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		657B13888CA2B30585E2A75C /* LinphoneSdkInfos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303700F0D1907429DA18091A /* LinphoneSdkInfos.swift */; };
+		65D50656FD16E75F9409AE6E /* SentryConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A265AF148870C3B6E192411 /* SentryConfig.swift */; };
+		6B173298BE15262F0B2F691F /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF46278D7067B44E35B938FB /* CoreGraphics.framework */; };
+		6EF6D3947A7CA79A80876A9F /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B3B018CD312DCE7C8F672CF1 /* UserNotifications.framework */; };
+		703D420C8365A9FD976A7B3F /* msamr.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5C69C4F27F4FDD4496E2246A /* msamr.xcframework */; };
+		7121E55EDBDD1B0333327850 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 57CE7CEEAAE08E6B701B43DA /* Localizable.strings */; };
+		728191582A81756B80F1659D /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 673810CBD17FB96FACE32D95 /* KeychainManager.swift */; };
+		7689A0CE1AF7BEF37537DEEC /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = FED34C347FC81DD2B93E0E50 /* libsqlite3.tbd */; };
+		775C49C7A27B31AC8584E135 /* bctoolbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2342341536B2CC60CEA57DB0 /* bctoolbox.xcframework */; };
+		7A24511AF55BF8D2BBBC7F12 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F2EC5800AF7A8238024579FE /* Assets.xcassets */; };
+		7AD0BC41F6AF95098A425521 /* mbedcrypto.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 15905B1F8E7747551F2DFFBC /* mbedcrypto.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7BD106687312737CE123E02F /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 81DCC5CFDC00BD2EF40A5AE6 /* libz.tbd */; };
+		7D0C5D3DE3A70B5F19DBEF40 /* IntentHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABF4433F47CDFAF21850A85D /* IntentHandler.swift */; };
+		7FBC884DF1E037064C6975D8 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 85D19649866D365B9D7AC4D2 /* UniformTypeIdentifiers.framework */; };
+		82D992A745F9F86CD6350EF1 /* linphone.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 59AAD6B341F83A80E1B5F8BF /* linphone.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		83694A955BCF358E91934E07 /* libbz2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D3E5FCBE4011D0DA8CB6B478 /* libbz2.tbd */; };
+		83C6D939348E19E456638144 /* belr.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75A6A0F0E97E25AA4D3DC123 /* belr.xcframework */; };
+		8476AC127D4F0DCF6AF41295 /* bctoolbox-ios.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F5D09F82DC3C467B08FD5BD3 /* bctoolbox-ios.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		847F9C8DA529549C847736FC /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = F086FFB13FE14F5491086F77 /* README.md */; };
+		87EBD823D7FA4C23105CCF2E /* LinphoneWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85CFCACD2A3D8263A380750A /* LinphoneWrapper.swift */; };
+		88231EF2C5A8C35B66737B8B /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 48767865EEBFFCF4C7E62FDD /* LaunchScreen.storyboard */; };
+		88933993A150B6271B6E7E9F /* mbedcrypto.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 15905B1F8E7747551F2DFFBC /* mbedcrypto.xcframework */; };
+		8960D386308FD4B677B49500 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48C998CC154D8F9ED878A22B /* WebKit.framework */; };
+		8C402854105EDFCB72685622 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2F1AB23D305F071424901892 /* UIKit.framework */; };
+		8CDE7ED8DA522C7C7CC84C73 /* linphone.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59AAD6B341F83A80E1B5F8BF /* linphone.xcframework */; };
+		8ECE91F80EF513D972C2B8F1 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = D7947773C9817CB254A58AE5 /* main.mm */; };
+		8ECFDBB9A3D8196CF48181A0 /* lime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C4C427EBF5AEACBB503C9CBF /* lime.xcframework */; };
+		92FED547F11013703090EECC /* ThemeHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEAE046A71A04F0713E5B429 /* ThemeHelper.swift */; };
+		96095BBEFC9FE8A7E29CF8EC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F2EC5800AF7A8238024579FE /* Assets.xcassets */; };
+		9B8446A31169CC67C9C3BD4E /* lime.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C4C427EBF5AEACBB503C9CBF /* lime.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9CA8F50254D764175A20056A /* mediastreamer2.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = EC979EB0CAADB0CFAAC43346 /* mediastreamer2.xcframework */; };
+		A16A9BAA13475B18AC7BE3A7 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2F1AB23D305F071424901892 /* UIKit.framework */; };
+		A29202D0BF3BC04E712B698A /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FA4E146F1E1CCE65B9643A8 /* AudioToolbox.framework */; };
+		A2F7AED2AB42B4146105B020 /* belr.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 75A6A0F0E97E25AA4D3DC123 /* belr.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A604B61960ECCB7B4A736ED1 /* mediastreamer2.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = EC979EB0CAADB0CFAAC43346 /* mediastreamer2.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A74326E553ACD11AAE3FB9A9 /* mssilk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B3B290402D7463ED1148F92B /* mssilk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A95A90055EC40BE07FF1A25B /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82160DC8CD1211BE4331AAE8 /* Metal.framework */; };
+		ADE61115B81125D53382BE2C /* msopenh264.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 344969BF14D9518833565CE1 /* msopenh264.xcframework */; };
+		AE7EB3E4D326BCF2B032509D /* PushKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4EFB2DB8EFDF7E93E65D90A3 /* PushKit.framework */; };
+		B045881C9E995B2D0437E5C1 /* LocalizedStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0934372E4C2318BD98F6905 /* LocalizedStrings.swift */; };
+		B08386E3D4BC8A747D1C7E27 /* LinphoneBridgeBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED296352AE8508A2B65CA18 /* LinphoneBridgeBootstrap.swift */; };
+		B4C42ADC24FAC07D292C6D5A /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 30924F86F0A45B388C066DD6 /* VideoToolbox.framework */; };
+		B6C8841841086F642CA25DA6 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D3CAAA666358DC3A4B875C84 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B703E73A0F40B85E6A969F08 /* LinphoneWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85CFCACD2A3D8263A380750A /* LinphoneWrapper.swift */; };
+		BA0E27D2C3F35B81DA159048 /* DeviceContactsHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD63AE45A65CEFB78E437E43 /* DeviceContactsHelper.swift */; };
+		BDBF5D734BE1266846C99C30 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 69BF99BCAFF2253A79288EA4 /* MetalKit.framework */; };
+		BE01B2E5E09231A6C64437EC /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = D7947773C9817CB254A58AE5 /* main.mm */; };
+		C151776C2DB274277F435A31 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 69BF99BCAFF2253A79288EA4 /* MetalKit.framework */; };
+		C231AEDFA6009DCCE7B8B9D2 /* ortp.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42AFCF1AFB4B2BBCD4D3D13C /* ortp.xcframework */; };
+		C3EFCCE59A6CA412DAEF9CA9 /* DialerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6402A4242DEF33AE8F7A28 /* DialerViewController.swift */; };
+		C574C1307F8CB6F568D9223B /* belle-sip.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 27608D717D4471BA9E89B08B /* belle-sip.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C5AD3885B2DEC156D60D0587 /* mssilk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B3B290402D7463ED1148F92B /* mssilk.xcframework */; };
+		C9EFAC1E34EED474C1A98478 /* CallWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56CDE76E727B3423AC08ACC7 /* CallWindowController.swift */; };
+		CF30B31EB8E703260DB74CF5 /* SentryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3726955D45F44B43A9902FB1 /* SentryManager.swift */; };
+		D05E05ACE8A25E17CF2B7D88 /* CoreTelephony.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4DE1E13CC88EDB074212DC57 /* CoreTelephony.framework */; };
+		D06A28397B775AFD4D914FB7 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 2704B7958D677CF98E7EB852 /* libc++.tbd */; };
+		D3DD8D2261BC218181F5B3C2 /* msamr.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5C69C4F27F4FDD4496E2246A /* msamr.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		D4FD782EE9D702283907AE40 /* SiriIntents.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BAC9E1842AF090EE8C0168D7 /* SiriIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D9A88DB9BB8A823E707816F4 /* belcard.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FC0BC62F576DFAA436F27620 /* belcard.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		DC3553A033A6E6B36B2FA483 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 2704B7958D677CF98E7EB852 /* libc++.tbd */; };
+		DC4E7E940800F0A7190D40DB /* Intents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 799494729121C6B035E41382 /* Intents.framework */; };
+		DC5702D7A8AC639D92EB6A61 /* mbedx509.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 439AE6C14D0395B28085B2DC /* mbedx509.xcframework */; };
+		DC9A6DD812F63A055F557347 /* mscodec2.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F9BA7DF3EEDAF24A191EF88B /* mscodec2.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		DD5B61B65DB666E23BC10189 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 27C411C2633E2CA66D199E82 /* SystemConfiguration.framework */; };
+		E034E7F5561A94A189AF7EC2 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FA4E146F1E1CCE65B9643A8 /* AudioToolbox.framework */; };
+		E0BB968AC5A8883ABCC38CA3 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 27C411C2633E2CA66D199E82 /* SystemConfiguration.framework */; };
+		E21DE345847F269DE26EC870 /* SentryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3726955D45F44B43A9902FB1 /* SentryManager.swift */; };
+		E259A41CEE1008F043ED279A /* LinphoneBridge-macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081BDC6F84CA0B23246DCE59 /* LinphoneBridge-macOS.swift */; };
+		E5A73AB77632E85F6CCA6DA3 /* ortp.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 42AFCF1AFB4B2BBCD4D3D13C /* ortp.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E7A0CFB4D7F7B92998FDA788 /* LocalizedStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0934372E4C2318BD98F6905 /* LocalizedStrings.swift */; };
+		E8A15DFCFE9CCE715E973CF3 /* LinphoneSdkInfos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303700F0D1907429DA18091A /* LinphoneSdkInfos.swift */; };
+		EAFC82F25BC69B910171459F /* CallViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1799B413A55A6BF00C13675C /* CallViewController.swift */; };
+		EB7C073A221261162AC10992 /* Contacts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9250DCB05B00CCF6BDD9C61 /* Contacts.framework */; };
+		EBC208EF84E3F3B3BF96283D /* ContactsApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6A52F0E387390B527FE873 /* ContactsApiClient.swift */; };
+		EDFAC086AD197B11201BA969 /* Contacts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9250DCB05B00CCF6BDD9C61 /* Contacts.framework */; };
+		F15E09E9B1CA3FF6E4591D97 /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 82139481473F7DC34CCA3512 /* libresolv.tbd */; };
+		F2487E7E679555592FB8A9D0 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = FED34C347FC81DD2B93E0E50 /* libsqlite3.tbd */; };
+		F5AA737B27CCEA6293BCA76E /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82160DC8CD1211BE4331AAE8 /* Metal.framework */; };
+		F922EB72ECACAE0B5E34995C /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 673810CBD17FB96FACE32D95 /* KeychainManager.swift */; };
+		FA80293BD5CF7414444CC80F /* mbedtls.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D21BE1CC69888AAC46B001A1 /* mbedtls.xcframework */; };
+		FB90DCB17693D927B27E6DCD /* AppIntentVocabulary.plist in Resources */ = {isa = PBXBuildFile; fileRef = 82980E2D0F89BFE2A06AD220 /* AppIntentVocabulary.plist */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		94630B8A03D8AB6BC8B791CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 876AF5703E4AD9CE5E4BA2DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 789BCB3F308ACC1DD4C72F38;
+			remoteInfo = SiriIntents;
+		};
+		C6895F190F6D55ECE6C3583D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 876AF5703E4AD9CE5E4BA2DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD6CBAA5A7B6B33420CA0023;
+			remoteInfo = ShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9F07666C1C48409570DD12F1 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				82D992A745F9F86CD6350EF1 /* linphone.xcframework in Embed Frameworks */,
+				C574C1307F8CB6F568D9223B /* belle-sip.xcframework in Embed Frameworks */,
+				D9A88DB9BB8A823E707816F4 /* belcard.xcframework in Embed Frameworks */,
+				A2F7AED2AB42B4146105B020 /* belr.xcframework in Embed Frameworks */,
+				20F2E3DD1957602D39F738D4 /* bctoolbox.xcframework in Embed Frameworks */,
+				8476AC127D4F0DCF6AF41295 /* bctoolbox-ios.xcframework in Embed Frameworks */,
+				E5A73AB77632E85F6CCA6DA3 /* ortp.xcframework in Embed Frameworks */,
+				A604B61960ECCB7B4A736ED1 /* mediastreamer2.xcframework in Embed Frameworks */,
+				9B8446A31169CC67C9C3BD4E /* lime.xcframework in Embed Frameworks */,
+				7AD0BC41F6AF95098A425521 /* mbedcrypto.xcframework in Embed Frameworks */,
+				2E7A49116CD733F34B3E7AE6 /* mbedtls.xcframework in Embed Frameworks */,
+				0A3CE4B309B39BB6EA85120C /* mbedx509.xcframework in Embed Frameworks */,
+				D3DD8D2261BC218181F5B3C2 /* msamr.xcframework in Embed Frameworks */,
+				DC9A6DD812F63A055F557347 /* mscodec2.xcframework in Embed Frameworks */,
+				5FBF3EB1A09A53BC78551091 /* msopenh264.xcframework in Embed Frameworks */,
+				A74326E553ACD11AAE3FB9A9 /* mssilk.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D274EBF15980DAB11781E256 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D4FD782EE9D702283907AE40 /* SiriIntents.appex in Embed Foundation Extensions */,
+				B6C8841841086F642CA25DA6 /* ShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		081BDC6F84CA0B23246DCE59 /* LinphoneBridge-macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LinphoneBridge-macOS.swift"; sourceTree = "<group>"; };
+		08EC1812D4B84399FCAF5FA3 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		0AAF34FE27BE091B75095ABC /* vis-app_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "vis-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0B153C4E96A8FEAC5237BD1F /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		0CCBB721A57CD978B4CEFCDC /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		15905B1F8E7747551F2DFFBC /* mbedcrypto.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mbedcrypto.xcframework; path = Frameworks/mbedcrypto.xcframework; sourceTree = "<group>"; };
+		16B7048236848FF5543767E7 /* LinphoneBridgeLoader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LinphoneBridgeLoader.m; sourceTree = "<group>"; };
+		17748DB565897C925306DD1F /* vis-app_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "vis-app_iOS.entitlements"; sourceTree = "<group>"; };
+		1799B413A55A6BF00C13675C /* CallViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallViewController.swift; sourceTree = "<group>"; };
+		1CB213ACF526290DF699D2FA /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		1FDB470CD07837CD8322058F /* LinphoneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinphoneManager.swift; sourceTree = "<group>"; };
+		2342341536B2CC60CEA57DB0 /* bctoolbox.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = bctoolbox.xcframework; path = Frameworks/bctoolbox.xcframework; sourceTree = "<group>"; };
+		26AC2A10D70DFED358F7F7F2 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = en; path = en.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+		2704B7958D677CF98E7EB852 /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
+		27608D717D4471BA9E89B08B /* belle-sip.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = "belle-sip.xcframework"; path = "Frameworks/belle-sip.xcframework"; sourceTree = "<group>"; };
+		27C411C2633E2CA66D199E82 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		2F1AB23D305F071424901892 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		303700F0D1907429DA18091A /* LinphoneSdkInfos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinphoneSdkInfos.swift; sourceTree = "<group>"; };
+		30924F86F0A45B388C066DD6 /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
+		31EB3F83721ADB8A385D9C43 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		344969BF14D9518833565CE1 /* msopenh264.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = msopenh264.xcframework; path = Frameworks/msopenh264.xcframework; sourceTree = "<group>"; };
+		35D743CCEBA0FB4BE0142E70 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3726955D45F44B43A9902FB1 /* SentryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentryManager.swift; sourceTree = "<group>"; };
+		38A0AC588149A51FF53EA5BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		38F18850A3E69C2A61E96F39 /* SiriIntents.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SiriIntents.entitlements; sourceTree = "<group>"; };
+		39FB4997C64DBD5A84188CE0 /* CallKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CallKit.framework; path = System/Library/Frameworks/CallKit.framework; sourceTree = SDKROOT; };
+		3D6402A4242DEF33AE8F7A28 /* DialerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialerViewController.swift; sourceTree = "<group>"; };
+		42AFCF1AFB4B2BBCD4D3D13C /* ortp.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = ortp.xcframework; path = Frameworks/ortp.xcframework; sourceTree = "<group>"; };
+		439AE6C14D0395B28085B2DC /* mbedx509.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mbedx509.xcframework; path = Frameworks/mbedx509.xcframework; sourceTree = "<group>"; };
+		48767865EEBFFCF4C7E62FDD /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		48C998CC154D8F9ED878A22B /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		49BC3DBF985C8121CA39F3C4 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		4A265AF148870C3B6E192411 /* SentryConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentryConfig.swift; sourceTree = "<group>"; };
+		4DE1E13CC88EDB074212DC57 /* CoreTelephony.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreTelephony.framework; path = System/Library/Frameworks/CoreTelephony.framework; sourceTree = SDKROOT; };
+		4EFB2DB8EFDF7E93E65D90A3 /* PushKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PushKit.framework; path = System/Library/Frameworks/PushKit.framework; sourceTree = SDKROOT; };
+		511B8BB18C45C535EF3AC642 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		56CDE76E727B3423AC08ACC7 /* CallWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallWindowController.swift; sourceTree = "<group>"; };
+		59AAD6B341F83A80E1B5F8BF /* linphone.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = linphone.xcframework; path = Frameworks/linphone.xcframework; sourceTree = "<group>"; };
+		5B71C02B699F3C3EE3226BA2 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5C69C4F27F4FDD4496E2246A /* msamr.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = msamr.xcframework; path = Frameworks/msamr.xcframework; sourceTree = "<group>"; };
+		673810CBD17FB96FACE32D95 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		69BF99BCAFF2253A79288EA4 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		75A6A0F0E97E25AA4D3DC123 /* belr.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = belr.xcframework; path = Frameworks/belr.xcframework; sourceTree = "<group>"; };
+		799494729121C6B035E41382 /* Intents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Intents.framework; path = System/Library/Frameworks/Intents.framework; sourceTree = SDKROOT; };
+		7A216D17DC3981F66E922EA5 /* vis-app_macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "vis-app_macOS.entitlements"; sourceTree = "<group>"; };
+		7BEA5477FD3234372D2128AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		81DCC5CFDC00BD2EF40A5AE6 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+		82139481473F7DC34CCA3512 /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
+		82160DC8CD1211BE4331AAE8 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		85CFCACD2A3D8263A380750A /* LinphoneWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinphoneWrapper.swift; sourceTree = "<group>"; };
+		85D19649866D365B9D7AC4D2 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		8DE1ED2AF7D5FB479746A5A7 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		8ED296352AE8508A2B65CA18 /* LinphoneBridgeBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinphoneBridgeBootstrap.swift; sourceTree = "<group>"; };
+		8FA4E146F1E1CCE65B9643A8 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
+		9AB7F22D3E28AD9986C69F60 /* CallKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallKitManager.swift; sourceTree = "<group>"; };
+		A3C6256840BB7C867FA400B6 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = it; path = it.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+		ABF4433F47CDFAF21850A85D /* IntentHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentHandler.swift; sourceTree = "<group>"; };
+		AF46278D7067B44E35B938FB /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		B3B018CD312DCE7C8F672CF1 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		B3B290402D7463ED1148F92B /* mssilk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mssilk.xcframework; path = Frameworks/mssilk.xcframework; sourceTree = "<group>"; };
+		B4D40F68F38244E895D6D881 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		BAC9E1842AF090EE8C0168D7 /* SiriIntents.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SiriIntents.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4C427EBF5AEACBB503C9CBF /* lime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = lime.xcframework; path = Frameworks/lime.xcframework; sourceTree = "<group>"; };
+		CA6A52F0E387390B527FE873 /* ContactsApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsApiClient.swift; sourceTree = "<group>"; };
+		CBA2C1173D87B75627D9E09F /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		D21BE1CC69888AAC46B001A1 /* mbedtls.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mbedtls.xcframework; path = Frameworks/mbedtls.xcframework; sourceTree = "<group>"; };
+		D3CAAA666358DC3A4B875C84 /* ShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3E5FCBE4011D0DA8CB6B478 /* libbz2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libbz2.tbd; path = usr/lib/libbz2.tbd; sourceTree = SDKROOT; };
+		D4732458BA2DC9AA22049EC4 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
+		D4E781D61D068445973B305E /* MobileCoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MobileCoreServices.framework; path = System/Library/Frameworks/MobileCoreServices.framework; sourceTree = SDKROOT; };
+		D4F91A7343212F1515B0893D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D7947773C9817CB254A58AE5 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		D88C1ADD396C957573480C15 /* LinphoneBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinphoneBridge.swift; sourceTree = "<group>"; };
+		D9250DCB05B00CCF6BDD9C61 /* Contacts.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Contacts.framework; path = System/Library/Frameworks/Contacts.framework; sourceTree = SDKROOT; };
+		D9BEFEC3F38099857124AB59 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/Localizable.strings; sourceTree = "<group>"; };
+		E8509DFBB7B39002145589DE /* CallErrorToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallErrorToast.swift; sourceTree = "<group>"; };
+		E8A700F6398D81D4F0431738 /* vis-app_macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "vis-app_macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC979EB0CAADB0CFAAC43346 /* mediastreamer2.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mediastreamer2.xcframework; path = Frameworks/mediastreamer2.xcframework; sourceTree = "<group>"; };
+		EEAE046A71A04F0713E5B429 /* ThemeHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeHelper.swift; sourceTree = "<group>"; };
+		F086FFB13FE14F5491086F77 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		F0934372E4C2318BD98F6905 /* LocalizedStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizedStrings.swift; sourceTree = "<group>"; };
+		F2C85AA3C8CDDBF5B3DE45D5 /* PushKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushKitManager.swift; sourceTree = "<group>"; };
+		F2EC5800AF7A8238024579FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F4CE34B3906AA84335BD61DC /* CallsListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsListViewController.swift; sourceTree = "<group>"; };
+		F5D09F82DC3C467B08FD5BD3 /* bctoolbox-ios.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = "bctoolbox-ios.xcframework"; path = "Frameworks/bctoolbox-ios.xcframework"; sourceTree = "<group>"; };
+		F9BA7DF3EEDAF24A191EF88B /* mscodec2.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mscodec2.xcframework; path = Frameworks/mscodec2.xcframework; sourceTree = "<group>"; };
+		FC0BC62F576DFAA436F27620 /* belcard.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = belcard.xcframework; path = Frameworks/belcard.xcframework; sourceTree = "<group>"; };
+		FD63AE45A65CEFB78E437E43 /* DeviceContactsHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContactsHelper.swift; sourceTree = "<group>"; };
+		FED34C347FC81DD2B93E0E50 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3DD148AD9365D4BBBDE1AD68 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33328BD6C29293AEEE5ED79A /* libapp.a in Frameworks */,
+				37300B91CAB342DCFC943AB2 /* CoreGraphics.framework in Frameworks */,
+				A95A90055EC40BE07FF1A25B /* Metal.framework in Frameworks */,
+				BDBF5D734BE1266846C99C30 /* MetalKit.framework in Frameworks */,
+				5A97D15831969E5E0782B414 /* QuartzCore.framework in Frameworks */,
+				538D839BC887EEA35649BABA /* Security.framework in Frameworks */,
+				8C402854105EDFCB72685622 /* UIKit.framework in Frameworks */,
+				45E1603E5E53C7EB0818CE70 /* WebKit.framework in Frameworks */,
+				133331D3DCC201004FD19B44 /* AVFoundation.framework in Frameworks */,
+				E034E7F5561A94A189AF7EC2 /* AudioToolbox.framework in Frameworks */,
+				346C398FA02468D53174AB86 /* CallKit.framework in Frameworks */,
+				AE7EB3E4D326BCF2B032509D /* PushKit.framework in Frameworks */,
+				D05E05ACE8A25E17CF2B7D88 /* CoreTelephony.framework in Frameworks */,
+				B4C42ADC24FAC07D292C6D5A /* VideoToolbox.framework in Frameworks */,
+				DD5B61B65DB666E23BC10189 /* SystemConfiguration.framework in Frameworks */,
+				DC4E7E940800F0A7190D40DB /* Intents.framework in Frameworks */,
+				D06A28397B775AFD4D914FB7 /* libc++.tbd in Frameworks */,
+				F15E09E9B1CA3FF6E4591D97 /* libresolv.tbd in Frameworks */,
+				F2487E7E679555592FB8A9D0 /* libsqlite3.tbd in Frameworks */,
+				558750CF485B96E22C91687C /* libz.tbd in Frameworks */,
+				83694A955BCF358E91934E07 /* libbz2.tbd in Frameworks */,
+				8CDE7ED8DA522C7C7CC84C73 /* linphone.xcframework in Frameworks */,
+				36B2F7B55FAC07D768F73550 /* belle-sip.xcframework in Frameworks */,
+				3BBFA42E344FFCC8CD944279 /* belcard.xcframework in Frameworks */,
+				83C6D939348E19E456638144 /* belr.xcframework in Frameworks */,
+				775C49C7A27B31AC8584E135 /* bctoolbox.xcframework in Frameworks */,
+				3399BABE31F7B6C943FEC079 /* bctoolbox-ios.xcframework in Frameworks */,
+				C231AEDFA6009DCCE7B8B9D2 /* ortp.xcframework in Frameworks */,
+				9CA8F50254D764175A20056A /* mediastreamer2.xcframework in Frameworks */,
+				8ECFDBB9A3D8196CF48181A0 /* lime.xcframework in Frameworks */,
+				88933993A150B6271B6E7E9F /* mbedcrypto.xcframework in Frameworks */,
+				FA80293BD5CF7414444CC80F /* mbedtls.xcframework in Frameworks */,
+				DC5702D7A8AC639D92EB6A61 /* mbedx509.xcframework in Frameworks */,
+				703D420C8365A9FD976A7B3F /* msamr.xcframework in Frameworks */,
+				22E4F56D38EC175F020E8581 /* mscodec2.xcframework in Frameworks */,
+				ADE61115B81125D53382BE2C /* msopenh264.xcframework in Frameworks */,
+				C5AD3885B2DEC156D60D0587 /* mssilk.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E87382F2CC35BB1C729AB10 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A16A9BAA13475B18AC7BE3A7 /* UIKit.framework in Frameworks */,
+				0C27D098D014CB4DDA3B8CEA /* MobileCoreServices.framework in Frameworks */,
+				7FBC884DF1E037064C6975D8 /* UniformTypeIdentifiers.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99D813E612A599A751A8DAF1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				19299AE55FC79AF72F8D2814 /* Intents.framework in Frameworks */,
+				EB7C073A221261162AC10992 /* Contacts.framework in Frameworks */,
+				5D5085D5ED80DC2333225EEB /* Security.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8F4E839D8317B529AAC24CC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B173298BE15262F0B2F691F /* CoreGraphics.framework in Frameworks */,
+				F5AA737B27CCEA6293BCA76E /* Metal.framework in Frameworks */,
+				C151776C2DB274277F435A31 /* MetalKit.framework in Frameworks */,
+				3F6A3841068C3A1E36735C71 /* QuartzCore.framework in Frameworks */,
+				4E5F9CF98F13D6058CB7CD8B /* Security.framework in Frameworks */,
+				0B7B5316AD2949760405C971 /* AppKit.framework in Frameworks */,
+				8960D386308FD4B677B49500 /* WebKit.framework in Frameworks */,
+				4847402AA45749949E399439 /* AVFoundation.framework in Frameworks */,
+				A29202D0BF3BC04E712B698A /* AudioToolbox.framework in Frameworks */,
+				4CAD95B4565BCDD37F98A97E /* VideoToolbox.framework in Frameworks */,
+				E0BB968AC5A8883ABCC38CA3 /* SystemConfiguration.framework in Frameworks */,
+				EDFAC086AD197B11201BA969 /* Contacts.framework in Frameworks */,
+				6EF6D3947A7CA79A80876A9F /* UserNotifications.framework in Frameworks */,
+				DC3553A033A6E6B36B2FA483 /* libc++.tbd in Frameworks */,
+				0A44BE92AC8CEB30AAE1028C /* libresolv.tbd in Frameworks */,
+				7689A0CE1AF7BEF37537DEEC /* libsqlite3.tbd in Frameworks */,
+				7BD106687312737CE123E02F /* libz.tbd in Frameworks */,
+				02F5C9D02F7BD96DD0421596 /* libbz2.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		038C19ACC971A8019DFB6397 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				CBA2C1173D87B75627D9E09F /* AppKit.framework */,
+				8FA4E146F1E1CCE65B9643A8 /* AudioToolbox.framework */,
+				0CCBB721A57CD978B4CEFCDC /* AVFoundation.framework */,
+				F5D09F82DC3C467B08FD5BD3 /* bctoolbox-ios.xcframework */,
+				2342341536B2CC60CEA57DB0 /* bctoolbox.xcframework */,
+				FC0BC62F576DFAA436F27620 /* belcard.xcframework */,
+				27608D717D4471BA9E89B08B /* belle-sip.xcframework */,
+				75A6A0F0E97E25AA4D3DC123 /* belr.xcframework */,
+				39FB4997C64DBD5A84188CE0 /* CallKit.framework */,
+				D9250DCB05B00CCF6BDD9C61 /* Contacts.framework */,
+				AF46278D7067B44E35B938FB /* CoreGraphics.framework */,
+				4DE1E13CC88EDB074212DC57 /* CoreTelephony.framework */,
+				799494729121C6B035E41382 /* Intents.framework */,
+				31EB3F83721ADB8A385D9C43 /* libapp.a */,
+				D3E5FCBE4011D0DA8CB6B478 /* libbz2.tbd */,
+				2704B7958D677CF98E7EB852 /* libc++.tbd */,
+				82139481473F7DC34CCA3512 /* libresolv.tbd */,
+				FED34C347FC81DD2B93E0E50 /* libsqlite3.tbd */,
+				81DCC5CFDC00BD2EF40A5AE6 /* libz.tbd */,
+				C4C427EBF5AEACBB503C9CBF /* lime.xcframework */,
+				59AAD6B341F83A80E1B5F8BF /* linphone.xcframework */,
+				15905B1F8E7747551F2DFFBC /* mbedcrypto.xcframework */,
+				D21BE1CC69888AAC46B001A1 /* mbedtls.xcframework */,
+				439AE6C14D0395B28085B2DC /* mbedx509.xcframework */,
+				EC979EB0CAADB0CFAAC43346 /* mediastreamer2.xcframework */,
+				82160DC8CD1211BE4331AAE8 /* Metal.framework */,
+				69BF99BCAFF2253A79288EA4 /* MetalKit.framework */,
+				D4E781D61D068445973B305E /* MobileCoreServices.framework */,
+				5C69C4F27F4FDD4496E2246A /* msamr.xcframework */,
+				F9BA7DF3EEDAF24A191EF88B /* mscodec2.xcframework */,
+				344969BF14D9518833565CE1 /* msopenh264.xcframework */,
+				B3B290402D7463ED1148F92B /* mssilk.xcframework */,
+				42AFCF1AFB4B2BBCD4D3D13C /* ortp.xcframework */,
+				4EFB2DB8EFDF7E93E65D90A3 /* PushKit.framework */,
+				49BC3DBF985C8121CA39F3C4 /* QuartzCore.framework */,
+				08EC1812D4B84399FCAF5FA3 /* Security.framework */,
+				27C411C2633E2CA66D199E82 /* SystemConfiguration.framework */,
+				2F1AB23D305F071424901892 /* UIKit.framework */,
+				85D19649866D365B9D7AC4D2 /* UniformTypeIdentifiers.framework */,
+				B3B018CD312DCE7C8F672CF1 /* UserNotifications.framework */,
+				30924F86F0A45B388C066DD6 /* VideoToolbox.framework */,
+				48C998CC154D8F9ED878A22B /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		0C1B2EE8586A0808B970C1EB /* vis-app_macOS */ = {
+			isa = PBXGroup;
+			children = (
+				D4F91A7343212F1515B0893D /* Info.plist */,
+				7A216D17DC3981F66E922EA5 /* vis-app_macOS.entitlements */,
+			);
+			path = "vis-app_macOS";
+			sourceTree = "<group>";
+		};
+		265BC1CB3318D1698921717A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D3CAAA666358DC3A4B875C84 /* ShareExtension.appex */,
+				BAC9E1842AF090EE8C0168D7 /* SiriIntents.appex */,
+				0AAF34FE27BE091B75095ABC /* vis-app_iOS.app */,
+				E8A700F6398D81D4F0431738 /* vis-app_macOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8573829A063F11B921837A2C /* SiriIntents */ = {
+			isa = PBXGroup;
+			children = (
+				82980E2D0F89BFE2A06AD220 /* AppIntentVocabulary.plist */,
+				38A0AC588149A51FF53EA5BB /* Info.plist */,
+				ABF4433F47CDFAF21850A85D /* IntentHandler.swift */,
+				38F18850A3E69C2A61E96F39 /* SiriIntents.entitlements */,
+			);
+			path = SiriIntents;
+			sourceTree = "<group>";
+		};
+		8A1B4D0F1F9055DF8B2309F5 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				1CB213ACF526290DF699D2FA /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		986958B5133A2A8FE99E68C7 /* vis-app_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				7BEA5477FD3234372D2128AB /* Info.plist */,
+				17748DB565897C925306DD1F /* vis-app_iOS.entitlements */,
+			);
+			path = "vis-app_iOS";
+			sourceTree = "<group>";
+		};
+		A55CDD9932157BD701809EE8 /* linphonesw */ = {
+			isa = PBXGroup;
+			children = (
+				303700F0D1907429DA18091A /* LinphoneSdkInfos.swift */,
+				85CFCACD2A3D8263A380750A /* LinphoneWrapper.swift */,
+			);
+			name = linphonesw;
+			path = Sources/linphonesw;
+			sourceTree = "<group>";
+		};
+		B608922F32C4EB8FB1493A7B = {
+			isa = PBXGroup;
+			children = (
+				8DE1ED2AF7D5FB479746A5A7 /* assets */,
+				F2EC5800AF7A8238024579FE /* Assets.xcassets */,
+				48767865EEBFFCF4C7E62FDD /* LaunchScreen.storyboard */,
+				C7BB911771CE7BA78D94690B /* LinphoneBridge-iOS */,
+				E556101C93E8AA4634F58E8A /* LinphoneBridge-macOS */,
+				FA3A5852FED3BB08FCBDF3A0 /* LinphoneBridge-Shared */,
+				A55CDD9932157BD701809EE8 /* linphonesw */,
+				D7AFF900FA968870F2B2EAB5 /* ShareExtension */,
+				8573829A063F11B921837A2C /* SiriIntents */,
+				F7E5CD3C25A5BE1F03145449 /* src */,
+				F0DA6D23EB6B26FE645FEBD6 /* vis-app */,
+				986958B5133A2A8FE99E68C7 /* vis-app_iOS */,
+				0C1B2EE8586A0808B970C1EB /* vis-app_macOS */,
+				038C19ACC971A8019DFB6397 /* Frameworks */,
+				265BC1CB3318D1698921717A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C7BB911771CE7BA78D94690B /* LinphoneBridge-iOS */ = {
+			isa = PBXGroup;
+			children = (
+				E8509DFBB7B39002145589DE /* CallErrorToast.swift */,
+				9AB7F22D3E28AD9986C69F60 /* CallKitManager.swift */,
+				F4CE34B3906AA84335BD61DC /* CallsListViewController.swift */,
+				1799B413A55A6BF00C13675C /* CallViewController.swift */,
+				3D6402A4242DEF33AE8F7A28 /* DialerViewController.swift */,
+				D88C1ADD396C957573480C15 /* LinphoneBridge.swift */,
+				8ED296352AE8508A2B65CA18 /* LinphoneBridgeBootstrap.swift */,
+				16B7048236848FF5543767E7 /* LinphoneBridgeLoader.m */,
+				1FDB470CD07837CD8322058F /* LinphoneManager.swift */,
+				F2C85AA3C8CDDBF5B3DE45D5 /* PushKitManager.swift */,
+				EEAE046A71A04F0713E5B429 /* ThemeHelper.swift */,
+			);
+			name = "LinphoneBridge-iOS";
+			path = "Sources/LinphoneBridge-iOS";
+			sourceTree = "<group>";
+		};
+		D7AFF900FA968870F2B2EAB5 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				35D743CCEBA0FB4BE0142E70 /* Info.plist */,
+				57CE7CEEAAE08E6B701B43DA /* Localizable.strings */,
+				B4D40F68F38244E895D6D881 /* ShareExtension.entitlements */,
+				5B71C02B699F3C3EE3226BA2 /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		E556101C93E8AA4634F58E8A /* LinphoneBridge-macOS */ = {
+			isa = PBXGroup;
+			children = (
+				56CDE76E727B3423AC08ACC7 /* CallWindowController.swift */,
+				081BDC6F84CA0B23246DCE59 /* LinphoneBridge-macOS.swift */,
+				F086FFB13FE14F5491086F77 /* README.md */,
+			);
+			name = "LinphoneBridge-macOS";
+			path = "Sources/LinphoneBridge-macOS";
+			sourceTree = "<group>";
+		};
+		F0DA6D23EB6B26FE645FEBD6 /* vis-app */ = {
+			isa = PBXGroup;
+			children = (
+				D7947773C9817CB254A58AE5 /* main.mm */,
+				8A1B4D0F1F9055DF8B2309F5 /* bindings */,
+			);
+			name = "vis-app";
+			path = "Sources/vis-app";
+			sourceTree = "<group>";
+		};
+		F7E5CD3C25A5BE1F03145449 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				0B153C4E96A8FEAC5237BD1F /* lib.rs */,
+				511B8BB18C45C535EF3AC642 /* main.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		FA3A5852FED3BB08FCBDF3A0 /* LinphoneBridge-Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CA6A52F0E387390B527FE873 /* ContactsApiClient.swift */,
+				FD63AE45A65CEFB78E437E43 /* DeviceContactsHelper.swift */,
+				673810CBD17FB96FACE32D95 /* KeychainManager.swift */,
+				F0934372E4C2318BD98F6905 /* LocalizedStrings.swift */,
+				4A265AF148870C3B6E192411 /* SentryConfig.swift */,
+				3726955D45F44B43A9902FB1 /* SentryManager.swift */,
+			);
+			name = "LinphoneBridge-Shared";
+			path = "Sources/LinphoneBridge-Shared";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		789BCB3F308ACC1DD4C72F38 /* SiriIntents */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 53B9B0CF1F6688CE12714402 /* Build configuration list for PBXNativeTarget "SiriIntents" */;
+			buildPhases = (
+				80AAA138CCB9B42139497403 /* Sources */,
+				782B7A8F0207BD11CF909964 /* Resources */,
+				99D813E612A599A751A8DAF1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SiriIntents;
+			packageProductDependencies = (
+			);
+			productName = SiriIntents;
+			productReference = BAC9E1842AF090EE8C0168D7 /* SiriIntents.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9E4C87A49E56B779824F26BC /* vis-app_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 092FEE0197FCD8150AB518AA /* Build configuration list for PBXNativeTarget "vis-app_iOS" */;
+			buildPhases = (
+				AD42A1789A296A2E8910EE3B /* Build Rust Code */,
+				C3B1A2682A298BF2F6F7B47B /* Sources */,
+				C17339F86BC5CFA5A7EC983E /* Resources */,
+				3DD148AD9365D4BBBDE1AD68 /* Frameworks */,
+				D274EBF15980DAB11781E256 /* Embed Foundation Extensions */,
+				9F07666C1C48409570DD12F1 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				65CAA160A5D41FC68C181647 /* PBXTargetDependency */,
+				2B441E0DEC3BCA9945358F23 /* PBXTargetDependency */,
+			);
+			name = "vis-app_iOS";
+			packageProductDependencies = (
+			);
+			productName = "vis-app_iOS";
+			productReference = 0AAF34FE27BE091B75095ABC /* vis-app_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AD6CBAA5A7B6B33420CA0023 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 62B32277F871299F37460267 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				04348A3B3F37773053EA0A4C /* Sources */,
+				87FB217DF6C3C5507C2E08B0 /* Resources */,
+				4E87382F2CC35BB1C729AB10 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShareExtension;
+			packageProductDependencies = (
+			);
+			productName = ShareExtension;
+			productReference = D3CAAA666358DC3A4B875C84 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D53EBF4930D43A40B64F1A21 /* vis-app_macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7FE3E6DDB53561665EE1069A /* Build configuration list for PBXNativeTarget "vis-app_macOS" */;
+			buildPhases = (
+				28243ADF9C34C3C97DAFE42E /* Sources */,
+				84B473E2240F19B6A8A09742 /* Resources */,
+				C8F4E839D8317B529AAC24CC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "vis-app_macOS";
+			packageProductDependencies = (
+			);
+			productName = "vis-app_macOS";
+			productReference = E8A700F6398D81D4F0431738 /* vis-app_macOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		876AF5703E4AD9CE5E4BA2DF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					789BCB3F308ACC1DD4C72F38 = {
+						DevelopmentTeam = 4NW9EYV9FX;
+					};
+					9E4C87A49E56B779824F26BC = {
+						DevelopmentTeam = 4NW9EYV9FX;
+					};
+					AD6CBAA5A7B6B33420CA0023 = {
+						DevelopmentTeam = 4NW9EYV9FX;
+					};
+				};
+			};
+			buildConfigurationList = 9D65255FC5E86ADAFCA47B4D /* Build configuration list for PBXProject "vis-app" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				it,
+			);
+			mainGroup = B608922F32C4EB8FB1493A7B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AD6CBAA5A7B6B33420CA0023 /* ShareExtension */,
+				789BCB3F308ACC1DD4C72F38 /* SiriIntents */,
+				9E4C87A49E56B779824F26BC /* vis-app_iOS */,
+				D53EBF4930D43A40B64F1A21 /* vis-app_macOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		782B7A8F0207BD11CF909964 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB90DCB17693D927B27E6DCD /* AppIntentVocabulary.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		84B473E2240F19B6A8A09742 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A24511AF55BF8D2BBBC7F12 /* Assets.xcassets in Resources */,
+				847F9C8DA529549C847736FC /* README.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		87FB217DF6C3C5507C2E08B0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7121E55EDBDD1B0333327850 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C17339F86BC5CFA5A7EC983E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96095BBEFC9FE8A7E29CF8EC /* Assets.xcassets in Resources */,
+				88231EF2C5A8C35B66737B8B /* LaunchScreen.storyboard in Resources */,
+				1EDB51AA5EEB567F15FABB55 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AD42A1789A296A2E8910EE3B /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cargo tauri ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		04348A3B3F37773053EA0A4C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				025B11E9D63D899ED80A81CD /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		28243ADF9C34C3C97DAFE42E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C9EFAC1E34EED474C1A98478 /* CallWindowController.swift in Sources */,
+				EBC208EF84E3F3B3BF96283D /* ContactsApiClient.swift in Sources */,
+				44455BC8B9B70E24CA5F0921 /* DeviceContactsHelper.swift in Sources */,
+				F922EB72ECACAE0B5E34995C /* KeychainManager.swift in Sources */,
+				E259A41CEE1008F043ED279A /* LinphoneBridge-macOS.swift in Sources */,
+				657B13888CA2B30585E2A75C /* LinphoneSdkInfos.swift in Sources */,
+				B703E73A0F40B85E6A969F08 /* LinphoneWrapper.swift in Sources */,
+				E7A0CFB4D7F7B92998FDA788 /* LocalizedStrings.swift in Sources */,
+				4303F1F86DC5C13BF63EBF1A /* SentryConfig.swift in Sources */,
+				CF30B31EB8E703260DB74CF5 /* SentryManager.swift in Sources */,
+				BE01B2E5E09231A6C64437EC /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		80AAA138CCB9B42139497403 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D0C5D3DE3A70B5F19DBEF40 /* IntentHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3B1A2682A298BF2F6F7B47B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B4BD2FC8FB8AF044B421416 /* CallErrorToast.swift in Sources */,
+				0C6BA1914A0C1E4D09D4BD3E /* CallKitManager.swift in Sources */,
+				EAFC82F25BC69B910171459F /* CallViewController.swift in Sources */,
+				00F829CAFA76AAEA0A542CEB /* CallsListViewController.swift in Sources */,
+				1E161DB9EF3A3A6597703E85 /* ContactsApiClient.swift in Sources */,
+				BA0E27D2C3F35B81DA159048 /* DeviceContactsHelper.swift in Sources */,
+				C3EFCCE59A6CA412DAEF9CA9 /* DialerViewController.swift in Sources */,
+				728191582A81756B80F1659D /* KeychainManager.swift in Sources */,
+				17748B6AAB3732227146FC7D /* LinphoneBridge.swift in Sources */,
+				B08386E3D4BC8A747D1C7E27 /* LinphoneBridgeBootstrap.swift in Sources */,
+				5F81B36EBABADCB522F4FE5C /* LinphoneBridgeLoader.m in Sources */,
+				23B5515363B70BA5C5421156 /* LinphoneManager.swift in Sources */,
+				E8A15DFCFE9CCE715E973CF3 /* LinphoneSdkInfos.swift in Sources */,
+				87EBD823D7FA4C23105CCF2E /* LinphoneWrapper.swift in Sources */,
+				B045881C9E995B2D0437E5C1 /* LocalizedStrings.swift in Sources */,
+				02B83E6B23072847A30DEDF2 /* PushKitManager.swift in Sources */,
+				65D50656FD16E75F9409AE6E /* SentryConfig.swift in Sources */,
+				E21DE345847F269DE26EC870 /* SentryManager.swift in Sources */,
+				92FED547F11013703090EECC /* ThemeHelper.swift in Sources */,
+				8ECE91F80EF513D972C2B8F1 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2B441E0DEC3BCA9945358F23 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD6CBAA5A7B6B33420CA0023 /* ShareExtension */;
+			targetProxy = C6895F190F6D55ECE6C3583D /* PBXContainerItemProxy */;
+		};
+		65CAA160A5D41FC68C181647 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 789BCB3F308ACC1DD4C72F38 /* SiriIntents */;
+			targetProxy = 94630B8A03D8AB6BC8B791CB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		57CE7CEEAAE08E6B701B43DA /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				D9BEFEC3F38099857124AB59 /* Base */,
+				D4732458BA2DC9AA22049EC4 /* it */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		82980E2D0F89BFE2A06AD220 /* AppIntentVocabulary.plist */ = {
+			isa = PBXVariantGroup;
+			children = (
+				26AC2A10D70DFED358F7F7F2 /* en */,
+				A3C6256840BB7C867FA400B6 /* it */,
+			);
+			name = AppIntentVocabulary.plist;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		133AAAD9C94C630C7F85F3C9 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		1E6F896F4501535ED13250DB /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				CODE_SIGN_ENTITLEMENTS = "vis-app_iOS/vis-app_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "4NW9EYV9FX";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(PROJECT_DIR)/Frameworks",
+					"\".\"",
+					"\"Frameworks\"",
+				);
+				INFOPLIST_FILE = "vis-app_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx;
+				PRODUCT_NAME = "VISx";
+				PROVISIONING_PROFILE_SPECIFIER = "VISx Dist";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		3671ED96E3AA136589B7BCD1 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4NW9EYV9FX;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx.ShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		3F621CF5A3A6D94488CD723E /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				CODE_SIGN_ENTITLEMENTS = "vis-app_iOS/vis-app_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "4NW9EYV9FX";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(PROJECT_DIR)/Frameworks",
+					"\".\"",
+					"\"Frameworks\"",
+				);
+				INFOPLIST_FILE = "vis-app_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx;
+				PRODUCT_NAME = "VISx";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		46F864B4AEF57A10E04EFE86 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		4B4AAF4D6365C0236D342F5C /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = 4NW9EYV9FX;
+				INFOPLIST_FILE = SiriIntents/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx.SiriIntents;
+				PROVISIONING_PROFILE_SPECIFIER = "VISx Dist SiriIntents";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		6AA9E14998AD485AEA2BC804 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = 4NW9EYV9FX;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx.ShareExtension;
+				PROVISIONING_PROFILE_SPECIFIER = "VISx Dist ShareExtension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		7B58B9BB9AC8170FDA514820 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				CODE_SIGN_ENTITLEMENTS = "vis-app_macOS/vis-app_macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(PROJECT_DIR)/Frameworks-macOS";
+				INFOPLIST_FILE = "vis-app_macOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx;
+				PRODUCT_NAME = "vis-app";
+				SDKROOT = macosx;
+			};
+			name = release;
+		};
+		9CE2E9837E0EAE536B12E5AE /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4NW9EYV9FX;
+				INFOPLIST_FILE = SiriIntents/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx.SiriIntents;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		D404EDBCA803BC4C99EBCBC8 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				CODE_SIGN_ENTITLEMENTS = "vis-app_macOS/vis-app_macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(PROJECT_DIR)/Frameworks-macOS";
+				INFOPLIST_FILE = "vis-app_macOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				PRODUCT_BUNDLE_IDENTIFIER = it.duemilanet.visx;
+				PRODUCT_NAME = "vis-app";
+				SDKROOT = macosx;
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		092FEE0197FCD8150AB518AA /* Build configuration list for PBXNativeTarget "vis-app_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F621CF5A3A6D94488CD723E /* debug */,
+				1E6F896F4501535ED13250DB /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		53B9B0CF1F6688CE12714402 /* Build configuration list for PBXNativeTarget "SiriIntents" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9CE2E9837E0EAE536B12E5AE /* debug */,
+				4B4AAF4D6365C0236D342F5C /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		62B32277F871299F37460267 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3671ED96E3AA136589B7BCD1 /* debug */,
+				6AA9E14998AD485AEA2BC804 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		7FE3E6DDB53561665EE1069A /* Build configuration list for PBXNativeTarget "vis-app_macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D404EDBCA803BC4C99EBCBC8 /* debug */,
+				7B58B9BB9AC8170FDA514820 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		9D65255FC5E86ADAFCA47B4D /* Build configuration list for PBXProject "vis-app" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				133AAAD9C94C630C7F85F3C9 /* debug */,
+				46F864B4AEF57A10E04EFE86 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 876AF5703E4AD9CE5E4BA2DF /* Project object */;
+}

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, HostListener, OnDestroy, OnInit, Signal} from "@angular/core";
+import {Component, DestroyRef, HostListener, NgZone, OnInit, Signal} from "@angular/core";
 import {TranslateModule} from "@ngx-translate/core";
 import {TopbarComponent} from "./topbar.component";
 import {Router, RouterOutlet} from "@angular/router";
@@ -6,20 +6,23 @@ import {ToastsComponent} from "./toasts.component";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 import {faTimes} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
-import {timer} from "rxjs";
+import {interval, timer} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {SettingsService} from "../services/settings.service";
-import {TauriService} from "../services/tauri.service";
 import {AuthService} from "../services/auth.service";
 import {SplashComponent} from "./splash.component";
-import {Position} from "@tauri-apps/plugin-positioner";
+import {moveWindow, Position} from "@tauri-apps/plugin-positioner";
 import {PhysicalPosition} from "@tauri-apps/api/dpi";
 import {WindowAnchor} from "../models/window-anchor";
 import {LayoutService} from "../services/layout.service";
 import {StorageService} from "../services/storage.service";
 import {Language} from "../models/language";
 import {attachConsole} from "@tauri-apps/plugin-log";
-import {UnlistenFn} from "@tauri-apps/api/event";
+import {emit} from "@tauri-apps/api/event";
+import {Logger} from "../../logger";
+import {getCurrentWindow} from "@tauri-apps/api/window";
+import {isMobile, listenAsObservable} from "../common/tauri-utils";
+import {platform} from "@tauri-apps/plugin-os";
 
 @Component({
   selector: 'app-root',
@@ -49,13 +52,13 @@ import {UnlistenFn} from "@tauri-apps/api/event";
       <app-toasts />
     } @else if (initialized) {
       <div class="bg-body rounded-{{ isFloatingWindow ? 4 : 3 }} overflow-hidden h-100
-           {{ isFloatingWindow ? ('anchor-' + floatingAnchor()) : '' }}">
+           {{ isFloatingWindow ? ('anchor-' + floatingWindowAnchor()) : '' }}">
         <router-outlet />
       </div>
     }
   `
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit {
 
   protected initialized: boolean = false;
 
@@ -63,33 +66,34 @@ export class AppComponent implements OnInit, OnDestroy {
 
   protected isFloatingWindow: boolean = false;
 
-  protected readonly isMobile: boolean = this.tauriService.isMobile;
+  protected readonly isMobile: boolean = isMobile;
 
-  protected readonly floatingAnchor: Signal<WindowAnchor> = this.settingsService.floatingWindowAnchor;
+  protected readonly floatingWindowAnchor: Signal<WindowAnchor> = this.settingsService.floatingWindowAnchor;
 
   protected readonly fasTimes: IconDefinition = faTimes;
-
-  private detachConsole?: UnlistenFn;
 
   constructor(private readonly router: Router,
               private readonly authService: AuthService,
               private readonly settingsService: SettingsService,
-              private readonly tauriService: TauriService,
               private readonly layoutService: LayoutService,
               private readonly storageService: StorageService,
-              private readonly destroyRef: DestroyRef) {}
+              private readonly destroyRef: DestroyRef,
+              private readonly ngZone: NgZone,
+              private readonly logger: Logger) {}
 
   async ngOnInit() {
 
-    this.detachConsole = await attachConsole();
+    if (!isMobile)
+      await attachConsole();
 
     this.layoutService.updateBreakpoint();
 
     await this.settingsService.init();
 
-    await this.updateSafeArea();
+    if (isMobile) {
 
-    if (this.tauriService.isMobile) {
+      if (platform() == 'android')
+        await this.layoutService.updateInsets()
 
       this.isMainWindow = true;
 
@@ -100,35 +104,35 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.tauriService.listen<Position>(`${this.tauriService.getWindow().label}_move`).pipe(
+    listenAsObservable<Position>(this.ngZone, `${getCurrentWindow().label}_move`).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: async position => {
 
-        await this.tauriService.moveWindow(position);
+        await moveWindow(position);
 
-        const window = this.tauriService.getWindow();
+        const currentWindow = getCurrentWindow();
 
-        const windowPosition = await window.outerPosition();
+        const windowPosition = await currentWindow.outerPosition();
 
         switch (position) {
 
           case Position.TopCenter:
-            await window.setPosition(new PhysicalPosition(windowPosition.x, windowPosition.y + 5));
+            await currentWindow.setPosition(new PhysicalPosition(windowPosition.x, windowPosition.y + 5));
             break;
 
           case Position.BottomRight:
-            await window.setPosition(new PhysicalPosition(windowPosition.x - 5, windowPosition.y - 50));
+            await currentWindow.setPosition(new PhysicalPosition(windowPosition.x - 5, windowPosition.y - 50));
             break;
 
           case Position.BottomLeft:
-            await window.setPosition(new PhysicalPosition(windowPosition.x + 5, windowPosition.y - 50));
+            await currentWindow.setPosition(new PhysicalPosition(windowPosition.x + 5, windowPosition.y - 50));
             break;
         }
       }
     });
 
-    await this.tauriService.emit(`${this.tauriService.getWindow().label}_window_ready`);
+    await emit(`${getCurrentWindow().label}_window_ready`);
 
     timer(100).pipe(
       takeUntilDestroyed(this.destroyRef)
@@ -138,7 +142,7 @@ export class AppComponent implements OnInit, OnDestroy {
         if (this.router.url == '/floating')
           this.isFloatingWindow = true;
 
-        if (['/notification', '/call-incoming', '/lost-call', '/pickup-alert', '/floating'].includes(this.router.url)) {
+        if (['/notification', '/incoming-calls', '/lost-call', '/pickup-alert', '/floating'].includes(this.router.url)) {
           this.initialized = true;
           this.storageService.readOnly = true;
           return;
@@ -156,29 +160,29 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.tauriService.windowListen<Language>('language_changed').pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: language => {
+    if (!this.isMainWindow) {
 
-        if (!this.isMainWindow)
-          this.settingsService.setLanguage(language);
-      }
-    })
+      listenAsObservable<Language>(this.ngZone, 'language_changed').pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
+        next: language => this.settingsService.setLanguage(language)
+      });
 
-    this.tauriService.windowListen<boolean>('dark_mode_changed').pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: darkMode => {
+      listenAsObservable<boolean>(this.ngZone, 'dark_mode_changed').pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
+        next: darkMode => this.settingsService.setDarkMode(darkMode)
+      });
+    }
 
-        if (!this.isMainWindow)
-          this.settingsService.toggleDarkMode(darkMode);
-      }
-    })
-  }
+    if (!isMobile) {
 
-  ngOnDestroy() {
-    this.detachConsole?.();
+      interval(60000).pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
+        next: () => this.logger.cleanup()
+      });
+    }
   }
 
   @HostListener('window:resize')
@@ -186,19 +190,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.layoutService.updateBreakpoint();
 
-    await this.updateSafeArea();
-  }
-
-  private async updateSafeArea() {
-
-    if (!this.tauriService.isMobile)
-      return;
-
-    const insets = await this.tauriService.getInsets();
-
-    const root: HTMLElement = document.querySelector(':root')!;
-
-    for (const direction of ['top', 'right', 'bottom', 'left'])
-      root.style.setProperty(`--safe-area-inset-${direction}`, `${(insets as any)[direction]}px`);
+    if (platform() == 'android')
+      await this.layoutService.updateInsets();
   }
 }

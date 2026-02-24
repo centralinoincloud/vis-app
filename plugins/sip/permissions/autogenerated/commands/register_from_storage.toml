@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-register-from-storage"
+description = "Enables the register_from_storage command without any pre-configured scope."
+commands.allow = ["register_from_storage"]
+
+[[permission]]
+identifier = "deny-register-from-storage"
+description = "Denies the register_from_storage command without any pre-configured scope."
+commands.deny = ["register_from_storage"]

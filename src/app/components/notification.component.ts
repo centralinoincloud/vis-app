@@ -1,15 +1,17 @@
-import {Component, DestroyRef, OnInit} from '@angular/core';
+import {Component, DestroyRef, NgZone, OnInit} from '@angular/core';
 import {faComments, faPhone, faTimes} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
-import {TauriService} from "../services/tauri.service";
 import {NotificationType} from "../models/notification-type";
 import {Notification} from "../models/notification";
 import {TranslateModule} from "@ngx-translate/core";
 import {NotificationPayload} from "../models/notification-payload";
-import {first, timer} from "rxjs";
+import {timer} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {SmartDateTimePipe} from "../pipes/smart-date-time.pipe";
+import {getCurrentWindow} from "@tauri-apps/api/window";
+import {isMobile, onceAsObservable} from "../common/tauri-utils";
+import {emit} from "@tauri-apps/api/event";
 
 @Component({
   standalone: true,
@@ -58,32 +60,31 @@ export class NotificationComponent implements OnInit {
 
   protected notification?: Notification;
 
-  protected readonly notificationTypes = NotificationType;
+  protected readonly notificationTypes: typeof NotificationType = NotificationType;
 
   protected readonly fasComments: IconDefinition = faComments;
   protected readonly fasTimes: IconDefinition = faTimes;
   protected readonly fasPhone: IconDefinition = faPhone;
 
-  constructor(private readonly tauriService: TauriService,
-              private readonly destroyRef: DestroyRef) {}
+  constructor(private readonly destroyRef: DestroyRef,
+              private readonly ngZone: NgZone) {}
 
   async ngOnInit() {
 
-    this.tauriService.listen<NotificationPayload>(`${this.tauriService.getWindow().label}_init`).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      first()
+    onceAsObservable<NotificationPayload>(this.ngZone, `${getCurrentWindow().label}_init`).pipe(
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: async payload => {
+      next: payload => async () => {
 
         this.notification = payload.notification;
 
-        await this.tauriService.show();
+        await getCurrentWindow().show();
 
         const audio = new Audio('/notification.mp3');
 
         audio.volume = payload.volume;
 
-        if (!this.tauriService.isMobile && payload.output)
+        if (!isMobile && payload.output)
           await audio.setSinkId(payload.output);
 
         await audio.play();
@@ -96,17 +97,17 @@ export class NotificationComponent implements OnInit {
       next: async () => {
 
         if (!this.notification)
-          await this.tauriService.close();
+          await getCurrentWindow().close();
       }
     });
 
-    await this.tauriService.emit(`${this.tauriService.getWindow().label}_ready`);
+    await emit(`${getCurrentWindow().label}_ready`);
   }
 
-  async click() {
-    await this.tauriService.emit('notification_click', this.notification);
-    await this.tauriService.close();
+  protected async click() {
+    await emit<Notification>('notification_click', this.notification);
+    await getCurrentWindow().close();
   }
 
-  close = () => this.tauriService.close();
+  protected readonly close: () => Promise<void> = () => getCurrentWindow().close();
 }

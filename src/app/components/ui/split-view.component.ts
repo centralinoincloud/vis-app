@@ -36,12 +36,12 @@ import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} fr
         <div class="split-view-header d-block d-md-block" [class.d-none]="_selectedItem()">
           @if (headerTemplateRef) {
             <div class="border-bottom">
-              <ng-container *ngTemplateOutlet="headerTemplateRef"/>
+              <ng-container *ngTemplateOutlet="headerTemplateRef" />
             </div>
           } @else if (title()) {
             <div class="d-flex d-md-flex align-items-center text-truncate user-select-none border-bottom">
               @if (icon()) {
-                <fa-icon [icon]="icon()!" class="d-block text-center fs-5 mw-4 ms-3"></fa-icon>
+                <fa-icon [icon]="icon()!" class="d-block text-center fs-5 mw-4 ms-3" />
               }
               <div class="fw-semibold p-3">{{ title()! | translate }}</div>
             </div>
@@ -54,14 +54,14 @@ import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} fr
                     ? trackBy()!(0, item) == trackBy()!(0, _selectedItem()!) : item == _selectedItem()"
                  (click)="_selectedItem.set(item)" [ngStyle]="{ 'height': itemSize() + 'px' }">
               @if (listItemTemplateRef) {
-                <ng-container *ngTemplateOutlet="listItemTemplateRef; context: { $implicit: item }"/>
+                <ng-container *ngTemplateOutlet="listItemTemplateRef; context: { $implicit: item }" />
               }
             </div>
           </cdk-virtual-scroll-viewport>
         </div>
         @if (footerTemplateRef) {
           <div class="split-view-footer border-top">
-            <ng-container *ngTemplateOutlet="footerTemplateRef"/>
+            <ng-container *ngTemplateOutlet="footerTemplateRef" />
           </div>
         }
       </div>
@@ -72,15 +72,15 @@ import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} fr
             <div class="d-flex d-md-none align-items-center justify-content-center clickable
                         text-center user-select-none border-end mw-6 h-100 p-3"
                  (click)="_selectedItem.set(null)">
-              <fa-icon [icon]="fasChevronLeft"></fa-icon>
+              <fa-icon [icon]="fasChevronLeft" />
             </div>
             @if (itemDetailHeaderTemplateRef) {
-              <ng-container *ngTemplateOutlet="itemDetailHeaderTemplateRef; context: { $implicit: _selectedItem() }"/>
+              <ng-container *ngTemplateOutlet="itemDetailHeaderTemplateRef; context: { $implicit: _selectedItem() }" />
             }
           </div>
           <div class="flex-grow-1 overflow-y-auto minh-0">
             @if (itemDetailContentTemplateRef) {
-              <ng-container *ngTemplateOutlet="itemDetailContentTemplateRef; context: { $implicit: _selectedItem() }"/>
+              <ng-container *ngTemplateOutlet="itemDetailContentTemplateRef; context: { $implicit: _selectedItem() }" />
             }
           </div>
         }
@@ -90,15 +90,15 @@ import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} fr
 })
 export class SplitViewComponent<T> implements OnInit {
 
-  @ContentChild('splitViewListItem') listItemTemplateRef?: TemplateRef<{ $implicit: T }>;
+  @ContentChild('splitViewListItem') protected readonly listItemTemplateRef?: TemplateRef<{ $implicit: T }>;
 
-  @ContentChild('splitViewItemDetailHeader') itemDetailHeaderTemplateRef?: TemplateRef<{ $implicit: T }>;
+  @ContentChild('splitViewItemDetailHeader') protected readonly itemDetailHeaderTemplateRef?: TemplateRef<{ $implicit: T }>;
 
-  @ContentChild('splitViewItemDetailContent') itemDetailContentTemplateRef?: TemplateRef<{ $implicit: T }>;
+  @ContentChild('splitViewItemDetailContent') protected readonly itemDetailContentTemplateRef?: TemplateRef<{ $implicit: T }>;
 
-  @ContentChild('splitViewHeader') headerTemplateRef?: TemplateRef<any>;
+  @ContentChild('splitViewHeader') protected readonly headerTemplateRef?: TemplateRef<any>;
 
-  @ContentChild('splitViewFooter') footerTemplateRef?: TemplateRef<any>;
+  @ContentChild('splitViewFooter') protected readonly footerTemplateRef?: TemplateRef<any>;
 
   readonly title: InputSignal<string | null> = input<string | null>(null);
 

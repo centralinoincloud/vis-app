@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LANDSCAPE Bottom sheet - Centered with fixed width -->
+<!-- Fixed by Claude Code on 2025-11-28 -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_sheet_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:background="@android:color/transparent"
+    app:behavior_hideable="false"
+    app:behavior_peekHeight="220dp"
+    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+    <!-- Content wrapper - NARROW centered with background for landscape -->
+    <!-- Handle is INSIDE so background covers it too -->
+    <LinearLayout
+        android:id="@+id/content_wrapper"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginStart="100dp"
+        android:layout_marginEnd="100dp"
+        android:background="@drawable/shape_call_bottom_sheet_background"
+        app:layout_constraintWidth_max="420dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Handle container for expand/collapse - inside content_wrapper -->
+        <LinearLayout
+            android:id="@+id/call_actions_handle_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/call_actions_handle"
+                android:layout_width="40dp"
+                android:layout_height="5dp"
+                android:src="@drawable/drawer_handle_collapsed"
+                android:contentDescription="Drag handle"
+                app:tint="@color/call_text_secondary_dark" />
+        </LinearLayout>
+
+        <!-- Row 1: Video, Hold, Speaker -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <!-- Video -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/toggle_video_button"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/video_camera"
+                    android:contentDescription="Video"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/video_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Video"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- New Call (swapped with Hold) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/new_call_button"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/phone_plus"
+                    android:contentDescription="New call"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/new_call_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Nuova"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Speaker -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/toggle_speaker_button"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/speaker_high"
+                    android:contentDescription="Speaker"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/speaker_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Vivavoce"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Row 2: Mute, Hangup, Numpad -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingBottom="8dp">
+
+            <!-- Mute -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/toggle_mute_button"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/microphone"
+                    android:contentDescription="Mute"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/mute_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Muto"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Hangup -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/hangupButton"
+                    android:layout_width="64dp"
+                    android:layout_height="52dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:background="@drawable/call_button_red"
+                    android:src="@android:drawable/ic_menu_call"
+                    android:contentDescription="Hang up"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/hangup_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Chiudi"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Numpad -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/numpad_button"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/numpad"
+                    android:contentDescription="Numpad"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/numpad_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Tastiera"
+                    android:textSize="11sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Row 3 (extra): Transfer, Add call, Calls list, Record -->
+        <LinearLayout
+            android:id="@+id/extra_buttons_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="12dp">
+
+            <!-- Transfer -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/transfer_button"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/phone_transfer"
+                    android:contentDescription="Transfer"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/transfer_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Trasferisci"
+                    android:textSize="10sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Hold/Pause (swapped with New Call) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/pause_button"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/pause"
+                    android:contentDescription="Hold"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/pause_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Attesa"
+                    android:textSize="10sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Calls list -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/calls_list_button"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/phone_list"
+                    android:contentDescription="Calls list"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/calls_list_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Chiamate"
+                    android:textSize="10sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+
+            <!-- Record -->
+            <LinearLayout
+                android:id="@+id/record_container"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/record_button"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:background="@drawable/call_button_gray"
+                    android:src="@drawable/record_fill"
+                    android:contentDescription="Record"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="@color/call_icon_tint_dark" />
+
+                <TextView
+                    android:id="@+id/record_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Registra"
+                    android:textSize="10sp"
+                    android:textColor="@color/call_text_secondary_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

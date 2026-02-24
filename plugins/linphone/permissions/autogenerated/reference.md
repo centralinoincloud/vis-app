@@ -39,6 +39,14 @@ Default permissions for the plugin
 - `allow-set-video-enabled`
 - `allow-receive-video-frames`
 - `allow-subscribe`
+- `allow-start-conference`
+- `allow-terminate-conference`
+- `allow-add-participant`
+- `allow-remove-participant`
+- `allow-set-conference-microphone-muted`
+- `allow-get-conference`
+- `allow-leave-conference`
+- `allow-enter-conference`
 
 ## Permission Table
 
@@ -71,6 +79,32 @@ Enables the accept command without any pre-configured scope.
 <td>
 
 Denies the accept command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:allow-add-participant`
+
+</td>
+<td>
+
+Enables the add_participant command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-add-participant`
+
+</td>
+<td>
+
+Denies the add_participant command without any pre-configured scope.
 
 </td>
 </tr>
@@ -208,6 +242,32 @@ Denies the download_openh264 command without any pre-configured scope.
 <tr>
 <td>
 
+`linphone:allow-enter-conference`
+
+</td>
+<td>
+
+Enables the enter_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-enter-conference`
+
+</td>
+<td>
+
+Denies the enter_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `linphone:allow-get-accounts`
 
 </td>
@@ -312,6 +372,32 @@ Denies the get_calls command without any pre-configured scope.
 <tr>
 <td>
 
+`linphone:allow-get-conference`
+
+</td>
+<td>
+
+Enables the get_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-get-conference`
+
+</td>
+<td>
+
+Denies the get_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `linphone:allow-get-video-codecs`
 
 </td>
@@ -383,6 +469,32 @@ Enables the initialize command without any pre-configured scope.
 <td>
 
 Denies the initialize command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:allow-leave-conference`
+
+</td>
+<td>
+
+Enables the leave_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-leave-conference`
+
+</td>
+<td>
+
+Denies the leave_conference command without any pre-configured scope.
 
 </td>
 </tr>
@@ -494,6 +606,32 @@ Denies the reload_ms_plugins command without any pre-configured scope.
 <tr>
 <td>
 
+`linphone:allow-remove-participant`
+
+</td>
+<td>
+
+Enables the remove_participant command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-remove-participant`
+
+</td>
+<td>
+
+Denies the remove_participant command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `linphone:allow-resume`
 
 </td>
@@ -565,6 +703,32 @@ Enables the set_audio_codecs command without any pre-configured scope.
 <td>
 
 Denies the set_audio_codecs command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:allow-set-conference-microphone-muted`
+
+</td>
+<td>
+
+Enables the set_conference_microphone_muted command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-set-conference-microphone-muted`
+
+</td>
+<td>
+
+Denies the set_conference_microphone_muted command without any pre-configured scope.
 
 </td>
 </tr>
@@ -832,6 +996,32 @@ Denies the set_video_enabled command without any pre-configured scope.
 <tr>
 <td>
 
+`linphone:allow-start-conference`
+
+</td>
+<td>
+
+Enables the start_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-start-conference`
+
+</td>
+<td>
+
+Denies the start_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `linphone:allow-subscribe`
 
 </td>
@@ -877,6 +1067,32 @@ Enables the terminate command without any pre-configured scope.
 <td>
 
 Denies the terminate command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:allow-terminate-conference`
+
+</td>
+<td>
+
+Enables the terminate_conference command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`linphone:deny-terminate-conference`
+
+</td>
+<td>
+
+Denies the terminate_conference command without any pre-configured scope.
 
 </td>
 </tr>

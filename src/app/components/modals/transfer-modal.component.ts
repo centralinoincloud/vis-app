@@ -1,9 +1,9 @@
 import {
-  Component, CUSTOM_ELEMENTS_SCHEMA,
+  Component, computed, CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef, effect,
   ElementRef,
-  OnInit, Signal, untracked,
-  ViewChild
+  OnInit, signal, Signal, untracked,
+  ViewChild, WritableSignal
 } from '@angular/core';
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 import {
@@ -35,7 +35,7 @@ import {ElapsedPipe} from "../../pipes/elapsed.pipe";
 import {PresenceInfo} from "../../models/presence-info";
 import {PresenceService} from "../../services/presence.service";
 import {CallIconComponent} from "../ui/call-icon.component";
-import {CallType} from "../../models/call-type";
+import {CallDirection} from "../../models/call-direction";
 import {AsyncPipe} from "@angular/common";
 import {ModalComponent} from "../ui/modal.component";
 import {presenceColor} from "../../common/presence-utils";
@@ -65,55 +65,55 @@ import {presenceColor} from "../../common/presence-utils";
       <modal-body>
         @if (loading) {
           <div class="d-flex justify-content-center p-3">
-            <ui-spinners />
+            <ui-spinners/>
           </div>
         } @else {
           <div class="d-flex flex-column align-items-center w-100 p-3">
-            @if (newCall) {
+            @if (newCall()) {
               <div class="d-flex align-items-center" style="max-width: 500px;">
                 <div class="d-flex flex-column me-3">
                   <div class="d-flex align-items-center">
-                    @if (newCall.numberInfo) {
-                      <ui-item-circle [imageUrl]="newCall.numberInfo.imageUrl"
-                                      [text]="newCall.numberInfo.name" class="me-2" />
+                    @if (newCall()!.numberInfo) {
+                      <ui-item-circle [imageUrl]="newCall()!.numberInfo!.imageUrl ?? null"
+                                      [text]="newCall()!.numberInfo!.name" class="me-2"/>
                     }
                     <div class="d-flex flex-column" style="max-width: 300px;">
-                      @if (newCall.numberInfo) {
-                        <span class="text-truncate">{{ newCall.numberInfo.name }}</span>
+                      @if (newCall()!.numberInfo) {
+                        <span class="text-truncate">{{ newCall()!.numberInfo!.name }}</span>
                       }
                       <div class="d-flex align-items-center">
-                        <ui-call-icon [type]="newCall.type" class="me-2" />
-                        <div class="flex-grow-1 text-truncate minw-0" [class.small]="newCall.numberInfo">
-                          @if (newCall.numberInfo && newCall.startTime) {
-                            <span>{{ newCall.startTime | elapsed | async | time }} - </span>
+                        <ui-call-icon [type]="newCall()!.direction" class="me-2"/>
+                        <div class="flex-grow-1 text-truncate minw-0" [class.small]="newCall()!.numberInfo">
+                          @if (newCall()!.numberInfo && newCall()!.startTime) {
+                            <span>{{ newCall()!.startTime! | elapsed | async | time }} - </span>
                           }
-                          <span>{{ newCall.line.number }}</span>
-                          <fa-icon [icon]="newCall.type == callType.Incoming ? fasArrowLeft : fasArrowRight"
-                                   class="small mx-1" />
-                          <span>{{ newCall.anonymous ? ('call.unknown_number' | translate) : newCall.number }}</span>
+                          <span>{{ newCall()!.line.number }}</span>
+                          <fa-icon [icon]="newCall()!.direction == callType.Incoming ? fasArrowLeft : fasArrowRight"
+                                   class="small mx-1"/>
+                          <span>{{ newCall()!.anonymous ? ('call.unknown_number' | translate) : newCall()!.number }}</span>
                         </div>
                       </div>
-                      @if (!newCall.numberInfo && newCall.startTime) {
-                        <small>{{ newCall.startTime | elapsed | async | time }}</small>
+                      @if (!newCall()!.numberInfo && newCall()!.startTime) {
+                        <small>{{ newCall()!.startTime! | elapsed | async | time }}</small>
                       }
                     </div>
                   </div>
                 </div>
-                @if (newCall.status == callStatus.Established) {
+                @if (newCall()!.status == callStatus.Established) {
                   <button class="btn btn-primary rounded-circle me-2" (click)="transfer(); modal.dismiss();"
                           [ngbTooltip]="'call.transfer' | translate" [triggers]="'hover'">
-                    <fa-icon [icon]="fasArrowRight" />
+                    <fa-icon [icon]="fasArrowRight"/>
                   </button>
                   <button class="btn btn-danger rounded-circle" (click)="drop(); modal.dismiss();"
                           [ngbTooltip]="'call.drop' | translate" [triggers]="'hover'">
-                    <fa-icon [icon]="fasPhoneSlash" />
+                    <fa-icon [icon]="fasPhoneSlash"/>
                   </button>
                 }
-                @if (newCall.status == callStatus.Establishing || newCall.status == callStatus.Initial) {
-                  <ui-spinners class="me-3" />
+                @if (newCall()!.status == callStatus.Establishing || newCall()!.status == callStatus.Initial) {
+                  <ui-spinners class="me-3"/>
                   <button class="btn btn-danger rounded-circle" (click)="cancel(); modal.dismiss();"
                           [ngbTooltip]="'common.cancel' | translate" [triggers]="'hover'">
-                    <fa-icon [icon]="fasPhoneSlash" />
+                    <fa-icon [icon]="fasPhoneSlash"/>
                   </button>
                 }
               </div>
@@ -121,7 +121,7 @@ import {presenceColor} from "../../common/presence-utils";
               <div class="d-flex align-items-center" style="width: 400px;">
                 <div class="input-group">
                   <div class="phone-search-icon border border-end-0 rounded-start-5 px-3 py-2">
-                    <fa-icon [icon]="fasSearch" />
+                    <fa-icon [icon]="fasSearch"/>
                   </div>
                   <input #contactSearchInput class="form-control rounded-end-5" [(ngModel)]="searchQuery"
                          (ngModelChange)="searchQueryChanged()" [placeholder]="'phone.search_or_call' | translate"
@@ -138,12 +138,12 @@ import {presenceColor} from "../../common/presence-utils";
                         <button class="btn btn-success rounded-circle me-2" [triggers]="'hover'"
                                 [ngbTooltip]="'common.do_call' | translate" [placement]="'top'" [container]="'body'"
                                 (click)="contactSearchDropdown.close(); call(numberToCall)">
-                          <fa-icon [icon]="fasPhone" />
+                          <fa-icon [icon]="fasPhone"/>
                         </button>
                         <button class="btn btn-primary rounded-circle" [triggers]="'hover'"
                                 [ngbTooltip]="'call.transfer' | translate" [placement]="'top'" [container]="'body'"
                                 (click)="contactSearchDropdown.close(); blindTransfer(numberToCall)">
-                          <fa-icon [icon]="fasArrowRight" />
+                          <fa-icon [icon]="fasArrowRight"/>
                         </button>
                       </div>
                     }
@@ -152,15 +152,15 @@ import {presenceColor} from "../../common/presence-utils";
                            class="search-item d-flex align-items-center w-100 px-2 py-1"
                            [class.border-top]="i > 0 || numberToCall">
                         <div class="flex-grow-1 d-flex align-items-center minw-0 me-2">
-                          <ui-item-circle [imageUrl]="searchItem.imageUrl" [text]="searchItem.name" size="sm"
-                                          class="me-2" [dotColor]="presenceColor(searchItem.presenceStatus)" />
+                          <ui-item-circle [imageUrl]="searchItem.imageUrl ?? null" [text]="searchItem.name" size="sm"
+                                          class="me-2" [dotColor]="presenceColor(searchItem.presenceStatus)"/>
                           <div class="d-flex flex-column text-truncate">
                             <span style="line-height: 1.25rem;">{{ searchItem.name }}</span>
                             <div style="line-height: 1.25rem;">
                               <fa-icon [icon]="searchItem.type == numberType.Mobile ? fasMobilePhone
                              : searchItem.type == numberType.Line ? fasHashtag
                              : searchItem.type == numberType.Department ? fasArrowsSplitUpAndLeft : fasPhone"
-                                       class="text-muted small me-2" />
+                                       class="text-muted small me-2"/>
                               <small class="text-muted">{{ searchItem.number }}</small>
                             </div>
                           </div>
@@ -168,12 +168,12 @@ import {presenceColor} from "../../common/presence-utils";
                         <button class="btn btn-success rounded-circle me-2" [triggers]="'hover'"
                                 [ngbTooltip]="'common.do_call' | translate" [placement]="'top'" [container]="'body'"
                                 (click)="contactSearchDropdown.close(); call(searchItem.number)">
-                          <fa-icon [icon]="fasPhone" />
+                          <fa-icon [icon]="fasPhone"/>
                         </button>
                         <button class="btn btn-primary rounded-circle" [triggers]="'hover'"
                                 [ngbTooltip]="'call.transfer' | translate" [placement]="'top'" [container]="'body'"
                                 (click)="contactSearchDropdown.close(); blindTransfer(searchItem.number)">
-                          <fa-icon [icon]="fasArrowRight" />
+                          <fa-icon [icon]="fasArrowRight"/>
                         </button>
                       </div>
                     </cdk-virtual-scroll-viewport>
@@ -200,8 +200,6 @@ export class TransferModalComponent implements OnInit {
 
   protected loading: boolean = false;
 
-  protected newCall?: Call;
-
   protected contactSearchItems: ContactSearchItem[] = [];
 
   protected searchQuery: string = '';
@@ -212,13 +210,25 @@ export class TransferModalComponent implements OnInit {
 
   protected readonly lines: Signal<PhoneLine[]> = this.phoneService.lines;
 
-  protected readonly numberType = NumberType;
+  private readonly calledNumber: WritableSignal<string | null> = signal<string | null>(null);
 
-  protected readonly callType = CallType;
+  protected readonly newCall: Signal<Call | null> = computed<Call | null>(() => {
 
-  protected readonly callStatus = CallStatus;
+    const calls = this.phoneService.calls();
 
-  protected readonly presenceStatus = PresenceStatus;
+    const calledNumber = this.calledNumber();
+
+    return !calledNumber ? null : calls.find(call =>
+      call.lineId == this.callToTransfer.lineId && call.number == calledNumber) ?? null;
+  });
+
+  protected readonly numberType: typeof NumberType = NumberType;
+
+  protected readonly callType: typeof CallDirection = CallDirection;
+
+  protected readonly callStatus: typeof CallStatus = CallStatus;
+
+  protected readonly presenceStatus: typeof PresenceStatus = PresenceStatus;
 
   protected readonly presenceColor = presenceColor;
 
@@ -238,14 +248,6 @@ export class TransferModalComponent implements OnInit {
               private readonly destroyRef: DestroyRef) {
 
     effect(() => this.updateSearchItemsPresenceInfo(this.presenceService.presenceInfo()));
-
-    effect(() => {
-
-      const call = this.phoneService.calls().find(call => call.id == this.newCall?.id);
-
-      if (call)
-        this.newCall = {...call};
-    });
 
     effect(() => {
 
@@ -271,7 +273,7 @@ export class TransferModalComponent implements OnInit {
     ).subscribe({
       next: call => {
 
-        if ([this.callToTransfer.id, this.newCall?.id].includes(call.id))
+        if ([this.callToTransfer.id, this.newCall()?.id].includes(call.id))
           this.modal?.dismiss();
       }
     });
@@ -331,33 +333,33 @@ export class TransferModalComponent implements OnInit {
 
     number = sanitizePhoneNumber(number);
 
-    this.loading = true;
+    this.calledNumber.set(number);
 
     await this.phoneService.call(number);
-
-    this.newCall = await this.findNewCall(number);
-
-    this.loading = false;
   }
 
   protected async drop() {
 
-    if (this.newCall)
-      await this.phoneService.drop(this.newCall);
+    const newCall = this.newCall();
+
+    if (newCall)
+      await this.phoneService.drop(newCall);
   }
 
   protected async cancel() {
 
-    if (this.newCall)
-      await this.phoneService.cancel(this.newCall);
+    const newCall = this.newCall();
+
+    if (newCall)
+      await this.phoneService.cancel(newCall);
   }
 
   protected async transfer() {
 
-    if (!this.newCall)
-      return;
+    const newCall = this.newCall();
 
-    await this.phoneService.transfer(this.callToTransfer, this.newCall);
+    if (newCall)
+      await this.phoneService.transfer(this.callToTransfer, newCall);
   }
 
   protected async blindTransfer(number: string) {
@@ -379,27 +381,5 @@ export class TransferModalComponent implements OnInit {
 
       searchItem.presenceStatus = presenceInfo ? this.presenceService.getComputedPresenceStatus(presenceInfo) : undefined;
     }
-  }
-
-  private findNewCall(number: string, retry = 10): Promise<Call | undefined> {
-
-    return new Promise<Call | undefined>(resolve => {
-
-      if (retry < 1) {
-        resolve(undefined);
-        return;
-      }
-
-      setTimeout(async () => {
-
-        const call = this.phoneService.calls().find(call => call.number == number);
-
-        if (call) {
-          resolve(call);
-        } else {
-          await this.findNewCall(number, retry - 1);
-        }
-      }, 100);
-    });
   }
 }

@@ -4,7 +4,7 @@ import {NgbToast, NgbToastHeader} from "@ng-bootstrap/ng-bootstrap";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {TranslateModule} from "@ngx-translate/core";
 import {Toast} from "../models/toast";
-import {TauriService} from "../services/tauri.service";
+import {isMobile} from "../common/tauri-utils";
 
 @Component({
   selector: 'app-toasts',
@@ -50,10 +50,9 @@ export class ToastsComponent {
 
   protected readonly toasts: Signal<Toast[]> = this.toastService.toasts;
 
-  protected readonly isMobile: boolean = this.tauriService.isMobile;
+  protected readonly isMobile: boolean = isMobile;
 
-  constructor(private readonly toastService: ToastService,
-              private readonly tauriService: TauriService) {}
+  constructor(private readonly toastService: ToastService) {}
 
   protected readonly remove = (toast: Toast) => this.toastService.remove(toast);
 }

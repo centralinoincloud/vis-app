@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, DestroyRef, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {faRightToBracket, faSpinner} from "@fortawesome/free-solid-svg-icons";
 import {IconDefinition} from "@fortawesome/fontawesome-common-types";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
@@ -10,6 +10,8 @@ import {StorageService} from "../services/storage.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {AuthService} from "../services/auth.service";
 import {CheckTfaMode} from "../models/check-tfa-mode";
+import {invoke} from "@tauri-apps/api/core";
+import {isMobile} from "../common/tauri-utils";
 
 @Component({
   standalone: true,
@@ -25,7 +27,7 @@ import {CheckTfaMode} from "../models/check-tfa-mode";
       <small
         class="text-center mb-3">{{ ('auth.' + (mode == 'otp' ? 'check_2fa_otp_help' : 'check_2fa_backup_code_help')) | translate }}</small>
       <div class="w-75 mb-3">
-        <input #codeInput formControlName="code" type="text"
+        <input #codeInput formControlName="code" type="text" inputmode="numeric"
                [class.is-invalid]="form.controls['code'].dirty && form.controls['code'].invalid"
                class="form-control text-center" [placeholder]="'common.code' | translate">
       </div>
@@ -84,7 +86,54 @@ export class CheckTfaComponent implements OnInit, AfterViewInit {
               private readonly userApiService: UserApiService,
               private readonly authService: AuthService,
               private readonly storageService: StorageService,
+              private readonly translateService: TranslateService,
               private readonly destroyRef: DestroyRef) {}
+
+  /**
+   * BIOMETRIC_LOGIN: Prompt user to enable biometric login after 2FA verification
+   * Retrieves temp credentials from sessionStorage (stored by login.component)
+   */
+  private async promptAndSaveBiometricCredentials() {
+    // Only on mobile platforms
+    if (!isMobile) return;
+
+    // Get temp credentials stored by login.component
+    const email = sessionStorage.getItem('biometric_temp_email');
+    const password = sessionStorage.getItem('biometric_temp_password');
+
+    // Clear temp credentials regardless of outcome
+    sessionStorage.removeItem('biometric_temp_email');
+    sessionStorage.removeItem('biometric_temp_password');
+
+    if (!email || !password) {
+      console.log('[BiometricLogin] No temp credentials found, skipping prompt');
+      return;
+    }
+
+    try {
+      // Check if user already has biometric credentials
+      const hasCredentials = await invoke<boolean>('plugin:sip|has_biometric_credentials');
+      if (hasCredentials) {
+        console.log('[BiometricLogin] Credentials already exist, skipping prompt');
+        return;
+      }
+
+      // Ask user if they want to enable biometric login
+      const promptMessage = this.translateService.instant('auth.biometric_enable_prompt');
+      const userConfirmed = window.confirm(promptMessage);
+
+      if (!userConfirmed) {
+        console.log('[BiometricLogin] User declined biometric login');
+        return;
+      }
+
+      console.log('[BiometricLogin] User accepted, saving credentials after 2FA');
+      await invoke<boolean>('plugin:sip|save_biometric_credentials', { email, password });
+      console.log('[BiometricLogin] Credentials saved successfully');
+    } catch (error) {
+      console.warn('[BiometricLogin] Failed to save credentials:', error);
+    }
+  }
 
   ngOnInit() {
 
@@ -140,6 +189,9 @@ export class CheckTfaComponent implements OnInit, AfterViewInit {
           this.form.enable();
           return;
         }
+
+        // BIOMETRIC_LOGIN: Prompt user to enable biometric after 2FA success
+        await this.promptAndSaveBiometricCredentials();
 
         await this.authService.login(result.element.token, result.element.refreshToken, result.element.id);
 

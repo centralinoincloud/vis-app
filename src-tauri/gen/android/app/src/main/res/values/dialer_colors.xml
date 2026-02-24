@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DIALER_UI: Colors for dialer/transfer screens -->
+    <!-- Created by Claude Code on 2025-11-26 -->
+
+    <!-- Primary accent (VIS blue) -->
+    <color name="dialer_accent">#193760</color>
+    <color name="dialer_accent_dark">#0f2340</color>
+
+    <!-- FAB button (blue from screenshot) -->
+    <color name="dialer_fab">#2196F3</color>
+    <color name="dialer_fab_pressed">#1976D2</color>
+
+    <!-- Call button (VIS blue) -->
+    <color name="dialer_call_green">#193760</color>
+
+    <!-- Light theme -->
+    <color name="dialer_bg_light">#FFFFFF</color>
+    <color name="dialer_bg_secondary_light">#F5F5F5</color>
+    <color name="dialer_text_primary_light">#212121</color>
+    <color name="dialer_text_secondary_light">#757575</color>
+    <color name="dialer_search_bg_light">#e8eef5</color>
+    <color name="dialer_search_border_light">#193760</color>
+    <color name="dialer_divider_light">#E0E0E0</color>
+    <color name="dialer_avatar_bg_light">#e8eef5</color>
+    <color name="dialer_avatar_text_light">#193760</color>
+
+    <!-- Dark theme -->
+    <color name="dialer_bg_dark">#121212</color>
+    <color name="dialer_bg_secondary_dark">#1E1E1E</color>
+    <color name="dialer_text_primary_dark">#FFFFFF</color>
+    <color name="dialer_text_secondary_dark">#B0B0B0</color>
+    <color name="dialer_search_bg_dark">#1a2736</color>
+    <color name="dialer_search_border_dark">#3a5a8a</color>
+    <color name="dialer_divider_dark">#333333</color>
+    <color name="dialer_avatar_bg_dark">#1a2736</color>
+    <color name="dialer_avatar_text_dark">#6a9ad0</color>
+
+    <!-- Letter index -->
+    <color name="dialer_letter_index_light">#BDBDBD</color>
+    <color name="dialer_letter_index_dark">#616161</color>
+</resources>

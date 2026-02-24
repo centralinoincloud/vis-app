@@ -86,11 +86,14 @@ export interface LinphoneCall {
     callId: string,
     idkey: string,
     remoteAddress: string,
+    assertedIdentity: string | null,
+    remoteParty: string | null,
     state: LinphoneCallState,
     direction: LinphoneCallDirection,
     videoEnabled: boolean,
     microphoneGain: number,
     speakerGain: number,
+    inConference: boolean,
 }
 
 export interface LinphoneVideoFrame {
@@ -136,6 +139,28 @@ export interface LinphoneSubscriptionStateChangedEvent {
     uri: string,
     event: string,
     state: LinphoneSubscriptionState,
+}
+
+export interface LinphoneConferenceParticipant {
+    address: string,
+}
+
+export enum LinphoneConferenceState {
+    None = 'none',
+    Instantiated = 'instantiated',
+    CreationPending = 'creationPending',
+    Created = 'created',
+    CreationFailed = 'creationFailed',
+    TerminationPending = 'terminationPending',
+    Terminated = 'terminated',
+    TerminationFailed = 'terminationFailed',
+    Deleted = 'deleted',
+}
+
+export interface LinphoneConference {
+    state: LinphoneConferenceState,
+    microphoneMuted: boolean,
+    inConference: boolean,
 }
 
 export interface LinphoneCodec {
@@ -227,9 +252,6 @@ export const onCallStateChanged: (handler: (event: Event<LinphoneCall>) => void)
 export const onCallIdUpdated: (handler: (event: Event<LinphoneCallIdUpdatedEvent>) => void) => Promise<UnlistenFn> =
     handler => listen<LinphoneCallIdUpdatedEvent>('linphone:call-id-updated', handler);
 
-export const onAudioDevicesListUpdated: (handler: (event: Event<void>) => void) => Promise<UnlistenFn> =
-    handler => listen<void>('linphone:audio-devices-list-updated', handler);
-
 export const receiveRemoteVideoFrames: (channel: Channel<LinphoneVideoFrame>) => Promise<void> =
     channel => invoke("plugin:linphone|receive_video_frames", { channel, source: 'remote' });
 
@@ -242,8 +264,41 @@ export const onLogMessage: (handler: (event: Event<LinphoneLogMessage>) => void)
 export const subscribe: (uri: string, event: string, expires: number) => Promise<LinphoneSubscriptionState> =
     (uri, event, expires) => invoke("plugin:linphone|subscribe", { uri, event, expires });
 
+export const startConference: (callIds: string[]) => Promise<void> =
+    (callIds) => invoke("plugin:linphone|start_conference", { callIds });
+
+export const terminateConference: () => Promise<void> =
+    () => invoke("plugin:linphone|terminate_conference");
+
+export const addParticipant: (callId: string) => Promise<void> =
+    (callId) => invoke("plugin:linphone|add_participant", { callId });
+
+export const removeParticipant: (callId: string) => Promise<void> =
+    (callId) => invoke("plugin:linphone|remove_participant", { callId });
+
+export const setConferenceMicrophoneMuted: (muted: boolean) => Promise<void> =
+    (muted) => invoke("plugin:linphone|set_conference_microphone_muted", { muted });
+
+export const getConference: () => Promise<LinphoneConference | null> =
+    () => invoke("plugin:linphone|get_conference");
+
+export const leaveConference: () => Promise<void> =
+    () => invoke("plugin:linphone|leave_conference");
+
+export const enterConference: () => Promise<void> =
+    () => invoke("plugin:linphone|enter_conference");
+
 export const onNotifyEvent: (handler: (event: Event<LinphoneNotifyEvent>) => void) => Promise<UnlistenFn> =
     handler => listen<LinphoneNotifyEvent>('linphone:notify-event', handler);
 
 export const onSubscriptionStateChanged: (handler: (event: Event<LinphoneSubscriptionStateChangedEvent>) => void) => Promise<UnlistenFn> =
     handler => listen<LinphoneSubscriptionStateChangedEvent>('linphone:subscription-state-changed', handler);
+
+export const onConferenceParticipantAdded: (handler: (event: Event<LinphoneConferenceParticipant>) => void) => Promise<UnlistenFn> =
+    handler => listen<LinphoneConferenceParticipant>('linphone:conference-participant-added', handler);
+
+export const onConferenceParticipantRemoved: (handler: (event: Event<LinphoneConferenceParticipant>) => void) => Promise<UnlistenFn> =
+    handler => listen<LinphoneConferenceParticipant>('linphone:conference-participant-removed', handler);
+
+export const onConferenceStateChanged: (handler: (event: Event<LinphoneConference>) => void) => Promise<UnlistenFn> =
+    handler => listen<LinphoneConference>('linphone:conference-state-changed', handler);

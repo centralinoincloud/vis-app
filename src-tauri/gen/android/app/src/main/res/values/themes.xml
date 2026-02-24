@@ -1,6 +1,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme - Light mode -->
     <style name="Theme.vis_app" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- System bars colors matching Angular app theme -->
+        <item name="android:statusBarColor">#f7f9fc</item>
+        <item name="android:navigationBarColor">#eef3f9</item>
+        <!-- Light status bar icons (dark icons on light background) -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 </resources>

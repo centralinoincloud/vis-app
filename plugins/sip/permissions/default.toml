@@ -1,0 +1,18 @@
+[default]
+description = "Default permissions for the SIP plugin"
+permissions = [
+    "allow-init-core",
+    "allow-register-from-storage",
+    "allow-unregister-all",
+    "allow-register-line",
+    "allow-unregister-line",
+    "allow-check-and-register-line",
+    "allow-shutdown-core",
+    "allow-make-call",
+    "allow-biometric-login",
+    "allow-save-biometric-credentials",
+    "allow-has-biometric-credentials",
+    "allow-clear-biometric-credentials",
+    "allow-request-registration-states",
+    "allow-get-device-name"
+]

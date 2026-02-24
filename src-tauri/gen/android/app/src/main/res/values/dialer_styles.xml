@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DIALER_UI: Styles for dialer/transfer screens -->
+    <!-- Created by Claude Code on 2025-11-26 -->
+
+    <style name="DialerNumpadButton" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="rippleColor">@color/dialer_accent</item>
+    </style>
+
+    <!-- DTMF_NUMPAD: Style for DTMF buttons in call screen -->
+    <!-- Added by Claude Code on 2025-11-28 -->
+    <style name="DtmfNumpadButton" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">#374151</item>
+        <item name="rippleColor">#60a5fa</item>
+        <item name="cornerRadius">8dp</item>
+    </style>
+</resources>

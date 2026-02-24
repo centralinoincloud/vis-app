@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  APP_ACTIONS: Google Assistant integration for voice commands
+  Allows users to say "Call [contact] with VIS X" to make calls
+
+  Note: Full functionality requires app to be published on Play Store
+  and App Actions to be approved by Google.
+
+  For testing, use the App Actions Test Tool in Android Studio.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Built-in Intent: Make a call -->
+    <capability android:name="actions.intent.CALL">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.duemilanet.visx"
+            android:targetClass="it.duemilanet.visx.MainActivity">
+            <!-- Map the contact name parameter to intent extra -->
+            <parameter
+                android:name="call.contact.name"
+                android:key="contactName" />
+        </intent>
+    </capability>
+
+    <!-- Static shortcut for quick access -->
+    <shortcut
+        android:shortcutId="make_call"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_call_short"
+        android:shortcutLongLabel="@string/shortcut_call_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="it.duemilanet.visx"
+            android:targetClass="it.duemilanet.visx.MainActivity" />
+        <capability-binding android:key="actions.intent.CALL" />
+    </shortcut>
+
+</shortcuts>

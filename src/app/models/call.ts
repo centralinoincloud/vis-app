@@ -1,5 +1,5 @@
 import {CallStatus} from "./call-status";
-import {CallType} from "./call-type";
+import {CallDirection} from "./call-direction";
 import {NumberInfo} from "./number-info";
 import {CallLine} from "./call-line";
 import {CallOutcome} from "./call-outcome";
@@ -10,7 +10,7 @@ export interface Call {
   line: CallLine;
   callId: string;
   status: CallStatus;
-  type: CallType;
+  direction: CallDirection;
   number: string;
   anonymous?: boolean;
   numberInfo?: NumberInfo;
@@ -23,4 +23,5 @@ export interface Call {
   recentId?: string;
   inputVolume: number;
   outputVolume: number;
+  inConference: boolean;
 }

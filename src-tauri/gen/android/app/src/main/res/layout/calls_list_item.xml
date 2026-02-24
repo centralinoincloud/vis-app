@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CALLS_LIST: Layout for single call item in calls list
+     Shows avatar, name, status, call icon, and transfer button (when applicable)
+     Modified by Claude Code on 2025-11-28: Added transfer button -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Avatar circle -->
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
+
+        <View
+            android:id="@+id/avatar_background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/dialer_avatar_bg"/>
+
+        <TextView
+            android:id="@+id/avatar_initials"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="MC"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/dialer_accent"/>
+    </FrameLayout>
+
+    <!-- Caller info -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp">
+
+        <TextView
+            android:id="@+id/caller_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nome Chiamante"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+
+    </LinearLayout>
+
+    <!-- Call status -->
+    <TextView
+        android:id="@+id/call_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Attiva"
+        android:textSize="14sp"
+        android:textColor="#193760"
+        android:layout_marginEnd="12dp"/>
+
+    <!-- Call icon -->
+    <ImageView
+        android:id="@+id/call_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="12dp"
+        android:src="@drawable/phone"
+        app:tint="#757575"/>
+
+    <!-- Transfer button - visible only when 2 calls (1 active, 1 paused) on active call -->
+    <ImageView
+        android:id="@+id/transfer_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="8dp"
+        android:src="@drawable/phone_transfer"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Transfer call"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        app:tint="#193760"/>
+
+</LinearLayout>

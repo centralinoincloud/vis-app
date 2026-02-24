@@ -34,7 +34,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
         <small class="text-center mb-3">{{ 'auth.enable_2fa_help' | translate }}</small>
         @if (image) {
           <div class="rounded overflow-hidden mb-3" style="width: 200px;">
-            <img [src]="image" class="w-100"/>
+            <img [src]="image" class="w-100" />
           </div>
         }
         @if (secret) {

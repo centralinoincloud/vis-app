@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>IntentPhrases</key>
+    <array>
+        <dict>
+            <key>IntentName</key>
+            <string>INStartCallIntent</string>
+            <key>IntentExamples</key>
+            <array>
+                <string>Chiama Mario con VISx</string>
+                <string>Fai una chiamata con VISx</string>
+                <string>Telefona a Maria usando VISx</string>
+            </array>
+        </dict>
+        <dict>
+            <key>IntentName</key>
+            <string>INSearchCallHistoryIntent</string>
+            <key>IntentExamples</key>
+            <array>
+                <string>Mostra le chiamate recenti su VISx</string>
+                <string>Cerca le chiamate perse su VISx</string>
+                <string>Cronologia chiamate VISx</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

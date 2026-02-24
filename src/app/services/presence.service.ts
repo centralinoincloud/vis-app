@@ -1,7 +1,7 @@
 import {effect, Injectable, signal, Signal, WritableSignal} from '@angular/core';
 import {PresenceInfo} from "../models/presence-info";
 import {PresenceStatus} from "../models/presence-status";
-import {TauriService} from "./tauri.service";
+import {emit} from "@tauri-apps/api/event";
 
 @Injectable({
   providedIn: 'root'
@@ -10,9 +10,9 @@ export class PresenceService {
 
   private readonly _presenceInfo: WritableSignal<PresenceInfo[]> = signal<PresenceInfo[]>([]);
 
-  constructor(private readonly tauriService: TauriService) {
+  constructor() {
 
-    effect(() => this.tauriService.emit<PresenceInfo[]>('presence_info', this.presenceInfo()));
+    effect(() => emit<PresenceInfo[]>('presence_info', this.presenceInfo()));
   }
 
   get presenceInfo(): Signal<PresenceInfo[]> {

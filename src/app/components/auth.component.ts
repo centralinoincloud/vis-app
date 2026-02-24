@@ -2,7 +2,7 @@ import {Component, OnInit, Signal} from '@angular/core';
 import {NgOptimizedImage} from '@angular/common';
 import {RouterOutlet} from "@angular/router";
 import {SettingsService} from "../services/settings.service";
-import {TauriService} from "../services/tauri.service";
+import {getVersion} from "@tauri-apps/api/app";
 
 @Component({
   standalone: true,
@@ -40,10 +40,9 @@ export class AuthComponent implements OnInit {
 
   protected readonly darkMode: Signal<boolean> = this.settingsService.darkMode;
 
-  constructor(private readonly settingsService: SettingsService,
-              private readonly tauriService: TauriService) {}
+  constructor(private readonly settingsService: SettingsService) {}
 
   async ngOnInit() {
-    this.version = await this.tauriService.getVersion();
+    this.version = await getVersion();
   }
 }

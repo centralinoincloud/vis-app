@@ -52,7 +52,7 @@ import {LayoutService} from "../services/layout.service";
                 <div class="small text-muted"><span class="code">{{ user.tenantCode }}</span> - {{ user.tenantName }}</div>
               </div>
               <button class="btn btn-primary rounded-circle" (click)="impersonate(user.id)">
-                <fa-icon [icon]="fasRightToBracket"></fa-icon>
+                <fa-icon [icon]="fasRightToBracket" />
               </button>
             </div>
           </cdk-virtual-scroll-viewport>
